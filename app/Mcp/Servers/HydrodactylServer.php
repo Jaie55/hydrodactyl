@@ -14,11 +14,17 @@ use Pterodactyl\Mcp\Tools\DeleteFilesTool;
 use Pterodactyl\Mcp\Tools\ListServersTool;
 use Pterodactyl\Mcp\Tools\GetServerLogsTool;
 use Pterodactyl\Mcp\Tools\CreateDirectoryTool;
+use Pterodactyl\Mcp\Tools\ListAllocationsTool;
 use Pterodactyl\Mcp\Tools\SendPowerActionTool;
 use Laravel\Mcp\Server\Attributes\Instructions;
+use Pterodactyl\Mcp\Tools\CreateAllocationTool;
+use Pterodactyl\Mcp\Tools\DeleteAllocationTool;
 use Pterodactyl\Mcp\Tools\GetServerStartupTool;
+use Pterodactyl\Mcp\Tools\UpdateAllocationTool;
+use Pterodactyl\Mcp\Tools\GetServerActivityTool;
 use Pterodactyl\Mcp\Tools\GetServerResourcesTool;
 use Pterodactyl\Mcp\Tools\SendConsoleCommandTool;
+use Pterodactyl\Mcp\Tools\SetPrimaryAllocationTool;
 
 #[Name('Hydrodactyl')]
 #[Version('1.0.0')]
@@ -36,6 +42,12 @@ class HydrodactylServer extends Server
         ListFilesTool::class,
         ReadFileTool::class,
         GetServerLogsTool::class,
+        GetServerActivityTool::class,
+        ListAllocationsTool::class,
+        CreateAllocationTool::class,
+        UpdateAllocationTool::class,
+        SetPrimaryAllocationTool::class,
+        DeleteAllocationTool::class,
         SendPowerActionTool::class,
         SendConsoleCommandTool::class,
         WriteFileTool::class,

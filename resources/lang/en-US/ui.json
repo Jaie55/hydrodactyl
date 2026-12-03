@@ -2157,6 +2157,7 @@
         },
         "mcp": {
             "account_required": "This tool requires an authenticated account.",
+            "allocation_not_found": "Allocation not found for this server.",
             "content_too_large": "The content exceeds the maximum edit size of :bytes bytes.",
             "empty_command": "The command cannot be empty.",
             "files_required": "At least one file or directory must be specified.",

@@ -4,6 +4,7 @@ namespace Pterodactyl\Mcp\Support;
 
 use Pterodactyl\Models\User;
 use Pterodactyl\Models\Server;
+use Pterodactyl\Models\Allocation;
 use Pterodactyl\Exceptions\DisplayException;
 use Pterodactyl\Exceptions\Http\Server\ServerStateConflictException;
 
@@ -50,5 +51,20 @@ class ServerAccess
         } catch (ServerStateConflictException $exception) {
             throw new DisplayException($exception->getMessage(), $exception);
         }
+    }
+
+    /**
+     * Find an allocation that belongs to the server.
+     */
+    public function allocation(Server $server, int $allocationId): Allocation
+    {
+        /** @var Allocation|null $allocation */
+        $allocation = $server->allocations()->whereKey($allocationId)->first();
+
+        if (is_null($allocation)) {
+            throw new DisplayException(__('exceptions.mcp.allocation_not_found'));
+        }
+
+        return $allocation;
     }
 }
