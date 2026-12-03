@@ -15,6 +15,22 @@ const ApiKeyModalContent = ({ apiKey }: Props) => {
     const { t } = useTranslation();
     const { dismiss } = useContext(ModalContext);
 
+    const mcpConfig = JSON.stringify(
+        {
+            mcpServers: {
+                hydrodactyl: {
+                    type: 'http',
+                    url: `${window.location.origin}/mcp`,
+                    headers: {
+                        Authorization: `Bearer ${apiKey}`,
+                    },
+                },
+            },
+        },
+        null,
+        2,
+    );
+
     return (
         <div className='p-6 space-y-6 max-w-lg mx-auto rounded-lg shadow-lg'>
             {/* Flash message section */}
@@ -32,6 +48,16 @@ const ApiKeyModalContent = ({ apiKey }: Props) => {
 
                     {/* Copy button with icon */}
                     <div className='absolute top-2 right-2'></div>
+                </pre>
+            </div>
+
+            {/* Action Buttons */}
+            <div className='mt-6'>
+                <p className='text-sm text-white-600 mb-2'>{t('ui.account.api_keys.mcp_config_label')}</p>
+                <pre className='bg-gray-900 text-primary p-4 rounded-lg font-mono overflow-x-auto'>
+                    <CopyOnClick text={mcpConfig}>
+                        <code className='text-xs whitespace-pre-wrap break-words'>{mcpConfig}</code>
+                    </CopyOnClick>
                 </pre>
             </div>
 

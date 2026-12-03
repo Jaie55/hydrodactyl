@@ -2664,6 +2664,7 @@
                 "heading": "API Keys",
                 "key_label": "Key:",
                 "last_used": "Last used:",
+                "mcp_config_label": "MCP client configuration:",
                 "mcp_endpoint_copy": "Copy endpoint",
                 "mcp_endpoint_helper": "Point your MCP client at this URL and authenticate with one of your API keys.",
                 "mcp_endpoint_title": "MCP endpoint",

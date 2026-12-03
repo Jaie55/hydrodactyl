@@ -2629,6 +2629,7 @@
                 "heading": "Claves de API",
                 "key_label": "Clave:",
                 "last_used": "Último uso:",
+                "mcp_config_label": "Configuración del cliente MCP:",
                 "mcp_endpoint_copy": "Copiar endpoint",
                 "mcp_endpoint_helper": "Apunta tu cliente MCP a esta URL y autentícate con una de tus claves de API.",
                 "mcp_endpoint_title": "Endpoint MCP",
