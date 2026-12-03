@@ -16,6 +16,8 @@ class AuditServerPrompt extends Prompt
 {
     protected string $name = 'audit-server';
 
+    protected string $title = 'Audit Server';
+
     public function handle(Request $request): Response
     {
         $user = $request->user();

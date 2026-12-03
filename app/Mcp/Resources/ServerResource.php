@@ -19,6 +19,8 @@ class ServerResource extends Resource implements HasUriTemplate
 {
     protected string $name = 'server';
 
+    protected string $title = 'Server';
+
     public function uriTemplate(): UriTemplate
     {
         return new UriTemplate('hydrodactyl://servers/{server}');

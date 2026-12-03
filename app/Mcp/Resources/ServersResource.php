@@ -19,6 +19,8 @@ class ServersResource extends Resource
 {
     protected string $name = 'servers';
 
+    protected string $title = 'Servers';
+
     public function handle(Request $request): Response
     {
         $user = $request->user();

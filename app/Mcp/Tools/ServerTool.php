@@ -20,7 +20,10 @@ abstract class ServerTool extends Tool
 {
     public function __construct(protected ServerAccess $access)
     {
-        $this->name = Str::kebab(Str::replaceLast('Tool', '', class_basename(static::class)));
+        $base = Str::replaceLast('Tool', '', class_basename(static::class));
+
+        $this->name = Str::kebab($base);
+        $this->title = Str::headline($base);
     }
 
     final public function handle(Request $request): Response|ResponseFactory

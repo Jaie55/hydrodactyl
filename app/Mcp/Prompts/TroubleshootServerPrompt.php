@@ -16,6 +16,8 @@ class TroubleshootServerPrompt extends Prompt
 {
     protected string $name = 'troubleshoot-server';
 
+    protected string $title = 'Troubleshoot Server';
+
     public function handle(Request $request): Response
     {
         $user = $request->user();
