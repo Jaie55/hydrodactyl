@@ -4,14 +4,13 @@ namespace Pterodactyl\Tests\Integration\Mcp;
 
 use Pterodactyl\Models\User;
 use Pterodactyl\Models\ApiKey;
-use Pterodactyl\Tests\Integration\IntegrationTestCase;
+use Pterodactyl\Tests\Integration\Api\Client\ClientApiIntegrationTestCase;
 
-class McpEndpointTest extends IntegrationTestCase
+class McpEndpointTest extends ClientApiIntegrationTestCase
 {
     protected function tearDown(): void
     {
         ApiKey::query()->forceDelete();
-        User::query()->forceDelete();
 
         parent::tearDown();
     }
