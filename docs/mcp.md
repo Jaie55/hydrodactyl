@@ -215,6 +215,7 @@ The endpoint is checked against the official [`@modelcontextprotocol/conformance
 
 ## Security notes
 
+- MCP authorization is optional. The 2026-07-28 architecture explicitly supports bearer tokens, API keys and custom headers; OAuth is recommended but not required. Hydrodactyl uses the panel's account API keys so MCP access inherits the panel's permissions, 2FA, IP allowlist and revocation.
 - Account API keys only. Application API keys and session-authenticated requests are rejected.
 - The panel's 2FA requirement, API key IP allowlist and client API rate limit apply to `/mcp`.
 - MCP scopes restrict what a key can do on `/mcp`; server permissions are still enforced per tool.
