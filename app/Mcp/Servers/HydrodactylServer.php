@@ -33,11 +33,14 @@ use Pterodactyl\Mcp\Tools\UpdateNodeTool;
 use Pterodactyl\Mcp\Tools\UpdateUserTool;
 use Laravel\Mcp\Server\Attributes\Version;
 use Pterodactyl\Mcp\Tools\DeleteFilesTool;
+use Pterodactyl\Mcp\Tools\GetSettingsTool;
 use Pterodactyl\Mcp\Tools\ListBackupsTool;
 use Pterodactyl\Mcp\Tools\ListServersTool;
 use Pterodactyl\Mcp\Tools\RunScheduleTool;
 use Pterodactyl\Mcp\Tools\CreateBackupTool;
+use Pterodactyl\Mcp\Tools\CreateServerTool;
 use Pterodactyl\Mcp\Tools\DeleteBackupTool;
+use Pterodactyl\Mcp\Tools\DeleteServerTool;
 use Pterodactyl\Mcp\Tools\ListSubusersTool;
 use Pterodactyl\Mcp\Tools\RenameServerTool;
 use Pterodactyl\Mcp\Tools\CompressFilesTool;
@@ -57,6 +60,7 @@ use Pterodactyl\Mcp\Tools\DeleteScheduleTool;
 use Pterodactyl\Mcp\Tools\DownloadBackupTool;
 use Pterodactyl\Mcp\Tools\SetDockerImageTool;
 use Pterodactyl\Mcp\Tools\UpdateScheduleTool;
+use Pterodactyl\Mcp\Tools\UpdateSettingsTool;
 use Pterodactyl\Mcp\Tools\CreateDirectoryTool;
 use Pterodactyl\Mcp\Tools\ListAllocationsTool;
 use Pterodactyl\Mcp\Tools\ReinstallServerTool;
@@ -66,6 +70,7 @@ use Pterodactyl\Mcp\Tools\CreateAllocationTool;
 use Pterodactyl\Mcp\Tools\DeleteAllocationTool;
 use Pterodactyl\Mcp\Tools\GetFileUploadUrlTool;
 use Pterodactyl\Mcp\Tools\GetServerStartupTool;
+use Pterodactyl\Mcp\Tools\ListAdminServersTool;
 use Pterodactyl\Mcp\Tools\ToggleBackupLockTool;
 use Pterodactyl\Mcp\Tools\UpdateAllocationTool;
 use Pterodactyl\Mcp\Tools\GetServerActivityTool;
@@ -164,5 +169,10 @@ class HydrodactylServer extends Server
         CreateEggTool::class,
         UpdateEggTool::class,
         DeleteEggTool::class,
+        ListAdminServersTool::class,
+        CreateServerTool::class,
+        DeleteServerTool::class,
+        GetSettingsTool::class,
+        UpdateSettingsTool::class,
     ];
 }
