@@ -26,6 +26,7 @@ const CreateApiKeyModal = lazy(() => import('./CreateApiKeyModal'));
 interface CreateValues {
     description: string;
     allowedIps: string;
+    mcpScopes: string[];
 }
 
 const AccountApiContainer = () => {
@@ -61,7 +62,7 @@ const AccountApiContainer = () => {
 
     const submitCreate = (values: CreateValues, { setSubmitting, resetForm }: FormikHelpers<CreateValues>) => {
         clearFlashes('account:api-keys');
-        createApiKey(values.description, values.allowedIps)
+        createApiKey(values.description, values.allowedIps, values.mcpScopes)
             .then(({ secretToken, ...key }) => {
                 resetForm();
                 setSubmitting(false);
@@ -88,6 +89,18 @@ const AccountApiContainer = () => {
             <FlashMessageRender byKey='account:api-keys' />
             <ApiKeyModal visible={apiKey.length > 0} onModalDismissed={() => setApiKey('')} apiKey={apiKey} />
             <ServerHeader title={t('ui.account.api_keys.heading')} />
+
+            <div className='rounded-xl border border-mocha-200 bg-mocha-400/30 p-4 mb-4'>
+                <h3 className='text-sm font-medium text-cream-50 mb-1'>
+                    {t('ui.account.api_keys.mcp_endpoint_title')}
+                </h3>
+                <p className='text-xs text-text/50 mb-2'>{t('ui.account.api_keys.mcp_endpoint_helper')}</p>
+                <CopyOnClick text={`${window.location.origin}/mcp`}>
+                    <code className='inline-block font-mono text-xs px-2 py-1 rounded bg-mocha-400 border border-mocha-200 text-zinc-300'>
+                        {window.location.origin}/mcp
+                    </code>
+                </CopyOnClick>
+            </div>
 
             <CreateApiKeyModal
                 open={showCreateModal}
@@ -138,6 +151,11 @@ const AccountApiContainer = () => {
                                             </h4>
                                         </div>
                                         <div className='flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-large text-text/20'>
+                                            {key.mcpScopes && key.mcpScopes.length > 0 && (
+                                                <span>
+                                                    {t('ui.account.api_keys.scopes_label')} {key.mcpScopes.join(', ')}
+                                                </span>
+                                            )}
                                             <span>
                                                 {t('ui.account.api_keys.last_used')}{' '}
                                                 {key.lastUsedAt

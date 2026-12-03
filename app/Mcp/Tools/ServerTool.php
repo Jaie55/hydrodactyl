@@ -12,6 +12,8 @@ use Laravel\Mcp\ResponseFactory;
 use Pterodactyl\Mcp\Support\ServerAccess;
 use Pterodactyl\Exceptions\DisplayException;
 use Illuminate\Validation\ValidationException;
+use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
+use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
 
 abstract class ServerTool extends Tool
 {
@@ -22,6 +24,8 @@ abstract class ServerTool extends Tool
     final public function handle(Request $request): Response|ResponseFactory
     {
         try {
+            $this->ensureScope($request);
+
             return $this->execute($request);
         } catch (DisplayException $exception) {
             return Response::error($exception->getMessage());
@@ -30,6 +34,61 @@ abstract class ServerTool extends Tool
 
             return Response::error(is_string($message) ? $message : $exception->getMessage());
         }
+    }
+
+    /**
+     * Enforce the MCP scopes attached to the account API key, when it has any.
+     *
+     * A key without scopes keeps full access, matching the behaviour before
+     * scopes existed. A key with scopes only reaches the tools they cover.
+     */
+    private function ensureScope(Request $request): void
+    {
+        $user = $request->user();
+
+        if (!$user instanceof User) {
+            return;
+        }
+
+        $stored = data_get($user->currentAccessToken(), 'mcp_scopes');
+
+        if (is_null($stored)) {
+            return;
+        }
+
+        $scopes = array_values(array_filter((array) $stored, 'is_string'));
+
+        $effective = match (true) {
+            in_array('admin', $scopes, true) => ['read', 'write', 'destructive', 'admin'],
+            in_array('destructive', $scopes, true) => ['read', 'write', 'destructive'],
+            in_array('write', $scopes, true) => ['read', 'write'],
+            default => in_array('read', $scopes, true) ? ['read'] : [],
+        };
+
+        $required = $this->requiredScope();
+
+        if (!in_array($required, $effective, true)) {
+            throw new DisplayException(__('exceptions.mcp.scope_denied', ['scope' => $required]));
+        }
+    }
+
+    private function requiredScope(): string
+    {
+        if ($this instanceof AdminTool) {
+            return 'admin';
+        }
+
+        $reflection = new \ReflectionClass($this);
+
+        if ($reflection->getAttributes(IsDestructive::class) !== []) {
+            return 'destructive';
+        }
+
+        if ($reflection->getAttributes(IsReadOnly::class) !== []) {
+            return 'read';
+        }
+
+        return 'write';
     }
 
     abstract protected function execute(Request $request): Response|ResponseFactory;

@@ -10,7 +10,10 @@ import { useTranslation } from '@/i18n/I18nProvider';
 interface CreateValues {
     description: string;
     allowedIps: string;
+    mcpScopes: string[];
 }
+
+const MCP_SCOPES = ['read', 'write', 'destructive', 'admin'];
 
 interface CreateApiKeyModalProps {
     open: boolean;
@@ -51,7 +54,7 @@ export default function CreateApiKeyModal({ open, onClose, onSubmit, isSubmittin
             confirmDisabled={isSubmitting}
         >
             <Formik
-                initialValues={{ description: '', allowedIps: '' }}
+                initialValues={{ description: '', allowedIps: '', mcpScopes: [...MCP_SCOPES] }}
                 validationSchema={validationSchema}
                 onSubmit={onSubmit}
             >
@@ -78,6 +81,31 @@ export default function CreateApiKeyModal({ open, onClose, onSubmit, isSubmittin
                                 rows={4}
                                 className='w-full rounded bg-[#ffffff0d] border border-[#ffffff12] p-3 text-sm text-zinc-100 focus:outline-none focus:border-blue-500'
                             />
+                        </FormikFieldWrapper>
+
+                        <FormikFieldWrapper
+                            label={t('ui.account.api_keys.mcp_scopes_label')}
+                            name='mcpScopes'
+                            description={t('ui.account.api_keys.mcp_scopes_helper')}
+                        >
+                            <div className='grid grid-cols-1 sm:grid-cols-2 gap-2'>
+                                {MCP_SCOPES.map((scope) => (
+                                    <label
+                                        key={scope}
+                                        htmlFor={`mcp-scope-${scope}`}
+                                        className='flex items-center gap-2 text-sm text-zinc-200 cursor-pointer'
+                                    >
+                                        <Field
+                                            id={`mcp-scope-${scope}`}
+                                            type='checkbox'
+                                            name='mcpScopes'
+                                            value={scope}
+                                            className='h-4 w-4 rounded border-zinc-600 bg-transparent'
+                                        />
+                                        {t(`ui.account.api_keys.scope_${scope}`)}
+                                    </label>
+                                ))}
+                            </div>
                         </FormikFieldWrapper>
 
                         {/* Hidden submit button — triggered by Dialog confirm */}

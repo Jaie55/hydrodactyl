@@ -35,7 +35,8 @@ class ApiKeyController extends ClientApiController
 
         $token = $request->user()->createToken(
             $request->input('description'),
-            $request->input('allowed_ips')
+            $request->input('allowed_ips'),
+            $request->input('mcp_scopes')
         );
 
         Activity::event('user:api-key.create')

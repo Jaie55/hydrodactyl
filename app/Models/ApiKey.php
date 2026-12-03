@@ -17,6 +17,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
  * @property string $identifier
  * @property string $token
  * @property array|null $allowed_ips
+ * @property array|null $mcp_scopes
  * @property string|null $memo
  * @property \Illuminate\Support\Carbon|null $last_used_at
  * @property \Illuminate\Support\Carbon|null $expires_at
@@ -101,6 +102,7 @@ class ApiKey extends Model
    */
   protected $casts = [
     'allowed_ips' => 'array',
+    'mcp_scopes' => 'array',
     'user_id' => 'int',
     'last_used_at' => 'datetime',
     'expires_at' => 'datetime',
@@ -124,6 +126,7 @@ class ApiKey extends Model
     'identifier',
     'token',
     'allowed_ips',
+    'mcp_scopes',
     'memo',
     'last_used_at',
     'expires_at',
@@ -146,6 +149,8 @@ class ApiKey extends Model
     'memo' => 'required|nullable|string|max:500',
     'allowed_ips' => 'nullable|array',
     'allowed_ips.*' => 'string',
+    'mcp_scopes' => 'nullable|array',
+    'mcp_scopes.*' => 'string|in:read,write,destructive,admin',
     'last_used_at' => 'nullable|date',
     'expires_at' => 'nullable|date',
     'r_' . AdminAcl::RESOURCE_USERS => 'integer|min:0|max:3',
