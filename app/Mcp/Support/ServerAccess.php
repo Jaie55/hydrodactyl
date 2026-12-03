@@ -2,6 +2,7 @@
 
 namespace Pterodactyl\Mcp\Support;
 
+use Pterodactyl\Models\Task;
 use Pterodactyl\Models\User;
 use Pterodactyl\Models\Backup;
 use Pterodactyl\Models\Server;
@@ -130,5 +131,20 @@ class ServerAccess
         }
 
         return $backup;
+    }
+
+    /**
+     * Find a task that belongs to the schedule.
+     */
+    public function task(Schedule $schedule, int $taskId): Task
+    {
+        /** @var Task|null $task */
+        $task = $schedule->tasks()->whereKey($taskId)->first();
+
+        if (is_null($task)) {
+            throw new DisplayException(__('exceptions.mcp.task_not_found'));
+        }
+
+        return $task;
     }
 }

@@ -44,8 +44,11 @@ use Pterodactyl\Mcp\Tools\GetServerStartupTool;
 use Pterodactyl\Mcp\Tools\ToggleBackupLockTool;
 use Pterodactyl\Mcp\Tools\UpdateAllocationTool;
 use Pterodactyl\Mcp\Tools\GetServerActivityTool;
+use Pterodactyl\Mcp\Tools\CreateScheduleTaskTool;
+use Pterodactyl\Mcp\Tools\DeleteScheduleTaskTool;
 use Pterodactyl\Mcp\Tools\GetServerResourcesTool;
 use Pterodactyl\Mcp\Tools\SendConsoleCommandTool;
+use Pterodactyl\Mcp\Tools\UpdateScheduleTaskTool;
 use Pterodactyl\Mcp\Tools\SetPrimaryAllocationTool;
 use Pterodactyl\Mcp\Tools\UpdateStartupCommandTool;
 use Pterodactyl\Mcp\Tools\UpdateStartupVariableTool;
@@ -94,6 +97,9 @@ class HydrodactylServer extends Server
         UpdateScheduleTool::class,
         DeleteScheduleTool::class,
         RunScheduleTool::class,
+        CreateScheduleTaskTool::class,
+        UpdateScheduleTaskTool::class,
+        DeleteScheduleTaskTool::class,
         ListBackupsTool::class,
         CreateBackupTool::class,
         DeleteBackupTool::class,

@@ -2132,7 +2132,8 @@
             "schedule_not_found": "No se encontró la tarea programada para este servidor.",
             "server_not_found": "No se encontró el servidor o no tienes acceso a él.",
             "server_offline": "El servidor está apagado y no puede aceptar comandos de consola.",
-            "subuser_not_found": "No se encontró el subusuario para este servidor."
+            "subuser_not_found": "No se encontró el subusuario para este servidor.",
+            "task_not_found": "No se encontró la tarea para esta programación."
         },
         "middleware": {
             "application_api_forbidden": "Esta cuenta no tiene permiso para acceder a la API.",

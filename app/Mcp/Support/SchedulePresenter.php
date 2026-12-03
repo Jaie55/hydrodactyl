@@ -29,16 +29,10 @@ class SchedulePresenter
             'is_processing' => $schedule->is_processing,
             'last_run_at' => $schedule->last_run_at?->toAtomString(),
             'next_run_at' => $schedule->next_run_at?->toAtomString(),
-            'tasks' => $schedule->tasks->map(fn (Task $task) => [
-                'id' => $task->id,
-                'sequence_id' => $task->sequence_id,
-                'action' => $task->action,
-                'payload' => $task->payload,
-                'time_offset' => $task->time_offset,
-                'continue_on_failure' => $task->continue_on_failure,
-                'is_queued' => $task->is_queued,
-                'is_processing' => $task->is_processing,
-            ])->values()->all(),
+            'tasks' => $schedule->tasks
+                ->map(fn (Task $task) => TaskPresenter::present($task))
+                ->values()
+                ->all(),
         ];
     }
 }

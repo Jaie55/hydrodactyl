@@ -5,6 +5,7 @@ namespace Pterodactyl\Mcp\Tools;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\Server\Tool;
+use Pterodactyl\Models\Task;
 use Pterodactyl\Models\User;
 use Pterodactyl\Models\Server;
 use Laravel\Mcp\ResponseFactory;
@@ -53,5 +54,14 @@ abstract class ServerTool extends Tool
         }
 
         return $server;
+    }
+
+    protected function authorizeAction(User $user, Server $server, string $action, ?string $payload = null): void
+    {
+        $permission = Task::permissionForAction($action, $payload);
+
+        if (!is_null($permission) && $user->cannot($permission, $server)) {
+            throw new DisplayException(__('exceptions.mcp.permission_denied', ['permission' => $permission]));
+        }
     }
 }
