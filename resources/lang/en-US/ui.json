@@ -3686,6 +3686,8 @@
                 "logo_restored": "Logo restored.",
                 "logo_update_failed": "Failed to update logo.",
                 "logo_updated": "Logo updated.",
+                "mcp_hint": "Enable the Model Context Protocol endpoint at /mcp. Create an account API key in Account > API Keys and send it as a Bearer token.",
+                "mcp_title": "MCP Server",
                 "nav_icons": {
                     "book": "Book",
                     "discord": "Discord",
@@ -5601,6 +5603,7 @@
             "pterodactyl:client_features:schedules:stuck_timeout": "Stuck Schedule Timeout",
             "pterodactyl:guzzle:connect_timeout": "HTTP Connection Timeout",
             "pterodactyl:guzzle:timeout": "HTTP Request Timeout",
+            "pterodactyl:mcp:enabled": "MCP Server Enabled",
             "public": "Node Visibility",
             "public_key": "public key",
             "read_only": "read only",

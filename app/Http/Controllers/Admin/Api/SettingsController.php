@@ -74,6 +74,7 @@ class SettingsController extends Controller
                 'pterodactyl:client_features:schedules:stuck_timeout' => (int) $this->config->get('pterodactyl.client_features.schedules.stuck_timeout', 1800),
                 'pterodactyl:client_features:resource_history:enabled' => (bool) $this->config->get('pterodactyl.client_features.resource_history.enabled', true),
                 'pterodactyl:client_features:resource_history:samples' => (int) $this->config->get('pterodactyl.client_features.resource_history.samples', 20),
+                'pterodactyl:mcp:enabled' => (bool) $this->config->get('pterodactyl.mcp.enabled', false),
             ],
             'mail' => [
                 'enabled' => $this->config->get('mail.default') === 'smtp',

@@ -33,6 +33,7 @@ class AdvancedSettingsFormRequest extends AdminFormRequest
       'pterodactyl:client_features:schedules:stuck_timeout' => 'required|integer|between:901,86400',
       'pterodactyl:client_features:resource_history:enabled' => 'required|in:true,false',
       'pterodactyl:client_features:resource_history:samples' => 'required|integer|between:20,2147483647',
+      'pterodactyl:mcp:enabled' => 'required|in:true,false',
     ];
   }
 
@@ -49,6 +50,7 @@ class AdvancedSettingsFormRequest extends AdminFormRequest
       'pterodactyl:client_features:schedules:stuck_timeout' => __('validation.attributes.pterodactyl:client_features:schedules:stuck_timeout'),
       'pterodactyl:client_features:resource_history:enabled' => __('validation.attributes.pterodactyl:client_features:resource_history:enabled'),
       'pterodactyl:client_features:resource_history:samples' => __('validation.attributes.pterodactyl:client_features:resource_history:samples'),
+      'pterodactyl:mcp:enabled' => __('validation.attributes.pterodactyl:mcp:enabled'),
     ];
   }
 }
