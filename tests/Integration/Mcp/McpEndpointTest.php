@@ -69,7 +69,7 @@ class McpEndpointTest extends ClientApiIntegrationTestCase
         $this->withHeader('Authorization', 'Bearer ' . $key->identifier . decrypt($key->token))
             ->postJson('/mcp', $this->initializePayload())
             ->assertForbidden()
-            ->assertJsonPath('errors.0.detail', 'El endpoint MCP requiere una API key personal de cuenta enviada como Bearer token.');
+            ->assertJsonPath('errors.0.detail', 'El endpoint MCP requiere una clave de API personal de la cuenta enviada como Bearer token.');
     }
 
     public function testInitializeSucceedsWithAnAccountApiKey(): void
