@@ -26,7 +26,7 @@ use Pterodactyl\Mcp\Tools\SendConsoleCommandTool;
 class HydrodactylServer extends Server
 {
     /**
-     * @var array<int, class-string<\Laravel\Mcp\Server\Tool>>
+     * @var array<int, class-string<Server\Tool>>
      */
     protected array $tools = [
         ListServersTool::class,

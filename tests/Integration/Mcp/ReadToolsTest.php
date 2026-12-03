@@ -2,7 +2,6 @@
 
 namespace Pterodactyl\Tests\Integration\Mcp;
 
-use Mockery;
 use Pterodactyl\Models\User;
 use Pterodactyl\Models\ApiKey;
 use Pterodactyl\Models\Server;
@@ -82,12 +81,12 @@ class ReadToolsTest extends ClientApiIntegrationTestCase
         $user = User::factory()->create();
         $server = $this->createServerModel(['owner_id' => $user->id]);
 
-        $repository = Mockery::mock(DaemonServerRepository::class);
+        $repository = \Mockery::mock(DaemonServerRepository::class);
         $this->app->instance(DaemonServerRepository::class, $repository);
 
         $repository->shouldReceive('setServer')
             ->once()
-            ->with(Mockery::on(fn (Server $value) => $value->is($server)))
+            ->with(\Mockery::on(fn (Server $value) => $value->is($server)))
             ->andReturnSelf();
         $repository->shouldReceive('getDetails')->once()->andReturn([
             'state' => 'running',
@@ -120,7 +119,7 @@ class ReadToolsTest extends ClientApiIntegrationTestCase
         $user = User::factory()->create();
         $server = $this->createServerModel(['owner_id' => $user->id]);
 
-        $repository = Mockery::mock(DaemonFileRepository::class);
+        $repository = \Mockery::mock(DaemonFileRepository::class);
         $this->app->instance(DaemonFileRepository::class, $repository);
 
         $repository->shouldReceive('setServer')->andReturnSelf();
@@ -170,7 +169,7 @@ class ReadToolsTest extends ClientApiIntegrationTestCase
         $user = User::factory()->create();
         $server = $this->createServerModel(['owner_id' => $user->id]);
 
-        $repository = Mockery::mock(DaemonFileRepository::class);
+        $repository = \Mockery::mock(DaemonFileRepository::class);
         $this->app->instance(DaemonFileRepository::class, $repository);
 
         $repository->shouldReceive('setServer')->andReturnSelf();
@@ -198,7 +197,7 @@ class ReadToolsTest extends ClientApiIntegrationTestCase
         $user = User::factory()->create();
         $server = $this->createServerModel(['owner_id' => $user->id]);
 
-        $repository = Mockery::mock(DaemonFileRepository::class);
+        $repository = \Mockery::mock(DaemonFileRepository::class);
         $this->app->instance(DaemonFileRepository::class, $repository);
 
         $repository->shouldReceive('setServer')->andReturnSelf();

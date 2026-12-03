@@ -39,7 +39,7 @@ class SendConsoleCommandTool extends ServerTool
         } catch (DaemonConnectionException $exception) {
             $previous = $exception->getPrevious();
 
-            if ($previous instanceof BadResponseException && $previous->getResponse()?->getStatusCode() === 502) {
+            if ($previous instanceof BadResponseException && $previous->getResponse()->getStatusCode() === 502) {
                 throw new DisplayException(__('exceptions.mcp.server_offline'), $exception);
             }
 

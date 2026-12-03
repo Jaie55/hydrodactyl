@@ -2,7 +2,6 @@
 
 namespace Pterodactyl\Tests\Integration\Mcp;
 
-use Mockery;
 use Pterodactyl\Models\User;
 use Pterodactyl\Models\ApiKey;
 use Pterodactyl\Models\Permission;
@@ -35,12 +34,12 @@ class WriteToolsTest extends ClientApiIntegrationTestCase
         $user = User::factory()->create();
         $server = $this->createServerModel(['owner_id' => $user->id]);
 
-        $repository = Mockery::mock(DaemonPowerRepository::class);
+        $repository = \Mockery::mock(DaemonPowerRepository::class);
         $this->app->instance(DaemonPowerRepository::class, $repository);
 
         $repository->shouldReceive('setServer')
             ->once()
-            ->with(Mockery::on(fn ($value) => $value->is($server)))
+            ->with(\Mockery::on(fn ($value) => $value->is($server)))
             ->andReturnSelf();
         $repository->shouldReceive('send')->once()->with('restart')->andReturn(new GuzzleResponse());
 
@@ -89,12 +88,12 @@ class WriteToolsTest extends ClientApiIntegrationTestCase
         $user = User::factory()->create();
         $server = $this->createServerModel(['owner_id' => $user->id]);
 
-        $repository = Mockery::mock(DaemonCommandRepository::class);
+        $repository = \Mockery::mock(DaemonCommandRepository::class);
         $this->app->instance(DaemonCommandRepository::class, $repository);
 
         $repository->shouldReceive('setServer')
             ->once()
-            ->with(Mockery::on(fn ($value) => $value->is($server)))
+            ->with(\Mockery::on(fn ($value) => $value->is($server)))
             ->andReturnSelf();
         $repository->shouldReceive('send')->once()->with('say hello')->andReturn(new GuzzleResponse());
 
@@ -117,7 +116,7 @@ class WriteToolsTest extends ClientApiIntegrationTestCase
         $user = User::factory()->create();
         $server = $this->createServerModel(['owner_id' => $user->id]);
 
-        $repository = Mockery::mock(DaemonFileRepository::class);
+        $repository = \Mockery::mock(DaemonFileRepository::class);
         $this->app->instance(DaemonFileRepository::class, $repository);
 
         $repository->shouldReceive('setServer')->andReturnSelf();
@@ -146,7 +145,7 @@ class WriteToolsTest extends ClientApiIntegrationTestCase
         $user = User::factory()->create();
         $server = $this->createServerModel(['owner_id' => $user->id]);
 
-        $repository = Mockery::mock(DaemonFileRepository::class);
+        $repository = \Mockery::mock(DaemonFileRepository::class);
         $this->app->instance(DaemonFileRepository::class, $repository);
 
         $repository->shouldReceive('setServer')->andReturnSelf();
@@ -175,7 +174,7 @@ class WriteToolsTest extends ClientApiIntegrationTestCase
         $user = User::factory()->create();
         $server = $this->createServerModel(['owner_id' => $user->id]);
 
-        $repository = Mockery::mock(DaemonFileRepository::class);
+        $repository = \Mockery::mock(DaemonFileRepository::class);
         $this->app->instance(DaemonFileRepository::class, $repository);
 
         $repository->shouldReceive('setServer')->andReturnSelf();
@@ -205,7 +204,7 @@ class WriteToolsTest extends ClientApiIntegrationTestCase
         $user = User::factory()->create();
         $server = $this->createServerModel(['owner_id' => $user->id]);
 
-        $repository = Mockery::mock(DaemonFileRepository::class);
+        $repository = \Mockery::mock(DaemonFileRepository::class);
         $this->app->instance(DaemonFileRepository::class, $repository);
 
         $repository->shouldReceive('setServer')->andReturnSelf();
