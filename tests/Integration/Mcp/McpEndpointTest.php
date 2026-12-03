@@ -111,6 +111,7 @@ class McpEndpointTest extends ClientApiIntegrationTestCase
 
         $response->assertJsonPath('result.supportedVersions.0', '2026-07-28')
             ->assertJsonPath('result.resultType', 'complete')
+            ->assertJsonPath('result.ttlMs', 300000)
             ->assertJsonPath('result.cacheScope', 'private');
 
         /** @var array<string, mixed> $meta */

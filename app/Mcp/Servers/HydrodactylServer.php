@@ -3,6 +3,7 @@
 namespace Pterodactyl\Mcp\Servers;
 
 use Laravel\Mcp\Server;
+use Laravel\Mcp\Enums\CacheScope;
 use Pterodactyl\Mcp\Tools\GetEggTool;
 use Pterodactyl\Mcp\Tools\SetEggTool;
 use Pterodactyl\Mcp\Tools\GetNodeTool;
@@ -44,6 +45,7 @@ use Pterodactyl\Mcp\Tools\DeleteServerTool;
 use Pterodactyl\Mcp\Tools\GetServerTpsTool;
 use Pterodactyl\Mcp\Tools\ListSubusersTool;
 use Pterodactyl\Mcp\Tools\RenameServerTool;
+use Laravel\Mcp\Server\Attributes\Cacheable;
 use Pterodactyl\Mcp\Tools\CompressFilesTool;
 use Pterodactyl\Mcp\Tools\CreateSubuserTool;
 use Pterodactyl\Mcp\Tools\DeleteSubuserTool;
@@ -94,6 +96,7 @@ use Pterodactyl\Mcp\Tools\RotateDatabasePasswordTool;
 
 #[Name('Hydrodactyl')]
 #[Version('1.0.0')]
+#[Cacheable(ttlMs: 300000, scope: CacheScope::Private)]
 #[Instructions('This server exposes Hydrodactyl game servers to MCP clients. Use list-servers to discover the UUID of a server, then pass that UUID to the other tools. Read hydrodactyl://servers or hydrodactyl://servers/{uuid} for a JSON overview. Access is scoped to the permissions of the account API key used to connect, and the key may also carry MCP scopes. Power and file write tools change server state; only use them when the user explicitly asks.')]
 class HydrodactylServer extends Server
 {
