@@ -7,16 +7,22 @@ use Laravel\Mcp\Server\Attributes\Name;
 use Pterodactyl\Mcp\Tools\ReadFileTool;
 use Pterodactyl\Mcp\Tools\GetServerTool;
 use Pterodactyl\Mcp\Tools\ListFilesTool;
+use Pterodactyl\Mcp\Tools\WriteFileTool;
+use Pterodactyl\Mcp\Tools\RenameFileTool;
 use Laravel\Mcp\Server\Attributes\Version;
+use Pterodactyl\Mcp\Tools\DeleteFilesTool;
 use Pterodactyl\Mcp\Tools\ListServersTool;
 use Pterodactyl\Mcp\Tools\GetServerLogsTool;
+use Pterodactyl\Mcp\Tools\CreateDirectoryTool;
+use Pterodactyl\Mcp\Tools\SendPowerActionTool;
 use Laravel\Mcp\Server\Attributes\Instructions;
 use Pterodactyl\Mcp\Tools\GetServerStartupTool;
 use Pterodactyl\Mcp\Tools\GetServerResourcesTool;
+use Pterodactyl\Mcp\Tools\SendConsoleCommandTool;
 
 #[Name('Hydrodactyl')]
 #[Version('1.0.0')]
-#[Instructions('This server exposes Hydrodactyl game servers to MCP clients. Use list-servers to discover the UUID of a server, then pass that UUID to the other tools. Access is scoped to the permissions of the account API key used to connect.')]
+#[Instructions('This server exposes Hydrodactyl game servers to MCP clients. Use list-servers to discover the UUID of a server, then pass that UUID to the other tools. Access is scoped to the permissions of the account API key used to connect. Power and file write tools change server state; only use them when the user explicitly asks.')]
 class HydrodactylServer extends Server
 {
     /**
@@ -30,5 +36,11 @@ class HydrodactylServer extends Server
         ListFilesTool::class,
         ReadFileTool::class,
         GetServerLogsTool::class,
+        SendPowerActionTool::class,
+        SendConsoleCommandTool::class,
+        WriteFileTool::class,
+        CreateDirectoryTool::class,
+        RenameFileTool::class,
+        DeleteFilesTool::class,
     ];
 }
