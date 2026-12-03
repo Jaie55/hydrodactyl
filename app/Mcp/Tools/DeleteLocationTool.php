@@ -1,0 +1,44 @@
+<?php
+
+namespace Pterodactyl\Mcp\Tools;
+
+use Laravel\Mcp\Request;
+use Laravel\Mcp\Response;
+use Laravel\Mcp\ResponseFactory;
+use Pterodactyl\Mcp\Support\ServerAccess;
+use Laravel\Mcp\Server\Attributes\Description;
+use Illuminate\Contracts\JsonSchema\JsonSchema;
+use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
+use Pterodactyl\Services\Locations\LocationDeletionService;
+
+#[Description('Delete a location without nodes. Requires a root administrator.')]
+#[IsDestructive]
+class DeleteLocationTool extends AdminTool
+{
+    public function __construct(
+        ServerAccess $access,
+        private LocationDeletionService $locations,
+    ) {
+        parent::__construct($access);
+    }
+
+    protected function execute(Request $request): Response|ResponseFactory
+    {
+        $this->admin($request);
+        $location = $this->findLocation($request->get('location'));
+
+        $this->locations->handle($location);
+
+        return Response::structured([
+            'location_id' => $location->id,
+            'status' => 'deleted',
+        ]);
+    }
+
+    public function schema(JsonSchema $schema): array
+    {
+        return [
+            'location' => $schema->string()->description('Location ID or short code.')->required(),
+        ];
+    }
+}

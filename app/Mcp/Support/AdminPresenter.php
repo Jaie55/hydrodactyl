@@ -8,6 +8,7 @@ use Pterodactyl\Models\Node;
 use Pterodactyl\Models\User;
 use Pterodactyl\Models\Server;
 use Pterodactyl\Models\Location;
+use Pterodactyl\Models\Allocation;
 
 class AdminPresenter
 {
@@ -70,12 +71,39 @@ class AdminPresenter
     /**
      * @return array<string, mixed>
      */
+    public static function allocation(Allocation $allocation, bool $withServer = false): array
+    {
+        $data = [
+            'id' => $allocation->id,
+            'ip' => $allocation->ip,
+            'ip_alias' => $allocation->ip_alias,
+            'port' => (int) $allocation->port,
+            'server_id' => $allocation->server_id,
+        ];
+
+        if ($withServer) {
+            $allocation->loadMissing('server:id,name');
+            $data['server'] = $allocation->server ? [
+                'id' => $allocation->server->id,
+                'name' => $allocation->server->name,
+            ] : null;
+        }
+
+        return $data;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
     public static function location(Location $location): array
     {
         return [
             'id' => $location->id,
             'short' => $location->short,
             'long' => $location->long,
+            'region' => $location->region(),
+            'nodes_count' => isset($location->nodes_count) ? (int) $location->nodes_count : null,
+            'servers_count' => isset($location->servers_count) ? (int) $location->servers_count : null,
         ];
     }
 

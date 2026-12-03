@@ -58,14 +58,17 @@ use Pterodactyl\Mcp\Tools\RestoreBackupTool;
 use Pterodactyl\Mcp\Tools\UpdateSubuserTool;
 use Pterodactyl\Mcp\Resources\ServerResource;
 use Pterodactyl\Mcp\Tools\CreateDatabaseTool;
+use Pterodactyl\Mcp\Tools\CreateLocationTool;
 use Pterodactyl\Mcp\Tools\CreateScheduleTool;
 use Pterodactyl\Mcp\Tools\DecompressFileTool;
 use Pterodactyl\Mcp\Tools\DeleteDatabaseTool;
+use Pterodactyl\Mcp\Tools\DeleteLocationTool;
 use Pterodactyl\Mcp\Tools\DeleteScheduleTool;
 use Pterodactyl\Mcp\Tools\DownloadBackupTool;
 use Pterodactyl\Mcp\Tools\ListElytraJobsTool;
 use Pterodactyl\Mcp\Tools\SetDockerImageTool;
 use Pterodactyl\Mcp\Tools\TransferServerTool;
+use Pterodactyl\Mcp\Tools\UpdateLocationTool;
 use Pterodactyl\Mcp\Tools\UpdateScheduleTool;
 use Pterodactyl\Mcp\Tools\UpdateSettingsTool;
 use Pterodactyl\Mcp\Prompts\AuditServerPrompt;
@@ -92,10 +95,14 @@ use Pterodactyl\Mcp\Tools\GetFileDownloadUrlTool;
 use Pterodactyl\Mcp\Tools\GetServerResourcesTool;
 use Pterodactyl\Mcp\Tools\SendConsoleCommandTool;
 use Pterodactyl\Mcp\Tools\UpdateScheduleTaskTool;
+use Pterodactyl\Mcp\Tools\ListNodeAllocationsTool;
 use Pterodactyl\Mcp\Tools\SetServerSuspensionTool;
 use Pterodactyl\Mcp\Tools\UpdateServerDetailsTool;
+use Pterodactyl\Mcp\Tools\DeleteNodeAllocationTool;
 use Pterodactyl\Mcp\Tools\SetPrimaryAllocationTool;
+use Pterodactyl\Mcp\Tools\UpdateNodeAllocationTool;
 use Pterodactyl\Mcp\Tools\UpdateStartupCommandTool;
+use Pterodactyl\Mcp\Tools\CreateNodeAllocationsTool;
 use Pterodactyl\Mcp\Tools\UpdateStartupVariableTool;
 use Pterodactyl\Mcp\Prompts\TroubleshootServerPrompt;
 use Pterodactyl\Mcp\Tools\GetDatabaseCredentialsTool;
@@ -180,6 +187,13 @@ class HydrodactylServer extends Server
         UpdateNodeTool::class,
         DeleteNodeTool::class,
         ListLocationsTool::class,
+        CreateLocationTool::class,
+        UpdateLocationTool::class,
+        DeleteLocationTool::class,
+        ListNodeAllocationsTool::class,
+        CreateNodeAllocationsTool::class,
+        UpdateNodeAllocationTool::class,
+        DeleteNodeAllocationTool::class,
         ListNestsTool::class,
         CreateNestTool::class,
         UpdateNestTool::class,

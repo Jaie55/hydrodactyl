@@ -8,6 +8,7 @@ use Pterodactyl\Models\Nest;
 use Pterodactyl\Models\Node;
 use Pterodactyl\Models\User;
 use Pterodactyl\Models\Location;
+use Pterodactyl\Models\Allocation;
 use Pterodactyl\Exceptions\DisplayException;
 
 abstract class AdminTool extends ServerTool
@@ -91,5 +92,17 @@ abstract class AdminTool extends ServerTool
         }
 
         return $location;
+    }
+
+    protected function findAllocation(Node $node, int $id): Allocation
+    {
+        /** @var Allocation|null $allocation */
+        $allocation = $node->allocations()->whereKey($id)->first();
+
+        if (is_null($allocation)) {
+            throw new DisplayException(__('exceptions.mcp.node_allocation_not_found'));
+        }
+
+        return $allocation;
     }
 }

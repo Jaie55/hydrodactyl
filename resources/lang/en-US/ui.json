@@ -2174,6 +2174,7 @@
             "location_not_found": "Location not found.",
             "logs_missing": "No log files were found in /logs. Pass an explicit path to read another file.",
             "nest_not_found": "Nest not found.",
+            "node_allocation_not_found": "Allocation not found for this node.",
             "node_not_found": "Node not found.",
             "permission_denied": "You do not have the [:permission] permission for this server.",
             "root_admin_only": "Only root administrators can list every server on the panel.",
