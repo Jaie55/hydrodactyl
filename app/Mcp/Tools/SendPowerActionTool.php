@@ -31,7 +31,7 @@ class SendPowerActionTool extends ServerTool
             'start' => Permission::ACTION_CONTROL_START,
             'stop', 'kill' => Permission::ACTION_CONTROL_STOP,
             'restart' => Permission::ACTION_CONTROL_RESTART,
-            default => throw new DisplayException('Invalid power signal. Use start, stop, restart or kill.'),
+            default => throw new DisplayException(__('exceptions.mcp.invalid_power_signal')),
         };
 
         $server = $this->server($request, $permission, true);

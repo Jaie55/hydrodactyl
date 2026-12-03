@@ -43,7 +43,7 @@ class GetServerLogsTool extends ServerTool
                 ->first();
 
             if (is_null($entry)) {
-                throw new DisplayException('No log files were found in /logs. Pass an explicit path to read another file.');
+                throw new DisplayException(__('exceptions.mcp.logs_missing'));
             }
 
             $path = '/logs/' . $entry['name'];

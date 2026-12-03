@@ -31,7 +31,7 @@ class SendConsoleCommandTool extends ServerTool
         $command = (string) $request->get('command');
 
         if (trim($command) === '') {
-            throw new DisplayException('The command cannot be empty.');
+            throw new DisplayException(__('exceptions.mcp.empty_command'));
         }
 
         try {
@@ -40,7 +40,7 @@ class SendConsoleCommandTool extends ServerTool
             $previous = $exception->getPrevious();
 
             if ($previous instanceof BadResponseException && $previous->getResponse()?->getStatusCode() === 502) {
-                throw new DisplayException('The server is offline and cannot accept console commands.', $exception);
+                throw new DisplayException(__('exceptions.mcp.server_offline'), $exception);
             }
 
             throw $exception;

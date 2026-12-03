@@ -24,7 +24,7 @@ class ServerAccess
             || (!$user->root_admin && $user->id !== $server->owner_id
                 && !$server->subusers()->where('user_id', $user->id)->exists())
         ) {
-            throw new DisplayException('Server not found or you do not have access to it.');
+            throw new DisplayException(__('exceptions.mcp.server_not_found'));
         }
 
         return $server;
@@ -36,7 +36,7 @@ class ServerAccess
     public function authorize(User $user, Server $server, string $permission): void
     {
         if ($user->cannot($permission, $server)) {
-            throw new DisplayException(sprintf('You do not have the [%s] permission for this server.', $permission));
+            throw new DisplayException(__('exceptions.mcp.permission_denied', ['permission' => $permission]));
         }
     }
 

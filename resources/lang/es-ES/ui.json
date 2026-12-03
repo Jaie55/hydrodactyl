@@ -2117,6 +2117,18 @@
         "locations": {
             "has_nodes": "No se puede eliminar una ubicación que tenga nodos activos vinculados."
         },
+        "mcp": {
+            "account_required": "Esta herramienta requiere una cuenta autenticada.",
+            "content_too_large": "El contenido supera el tamaño máximo de edición de :bytes bytes.",
+            "empty_command": "El comando no puede estar vacío.",
+            "files_required": "Debes indicar al menos un archivo o directorio.",
+            "invalid_power_signal": "Señal de energía no válida. Usa start, stop, restart o kill.",
+            "logs_missing": "No se encontraron archivos de log en /logs. Indica una ruta explícita para leer otro archivo.",
+            "permission_denied": "No tienes el permiso [:permission] para este servidor.",
+            "root_admin_only": "Solo los administradores root pueden listar todos los servidores del panel.",
+            "server_not_found": "No se encontró el servidor o no tienes acceso a él.",
+            "server_offline": "El servidor está apagado y no puede aceptar comandos de consola."
+        },
         "middleware": {
             "application_api_forbidden": "Esta cuenta no tiene permiso para acceder a la API.",
             "captcha_failed": "La verificación del captcha falló. Inténtalo de nuevo.",
@@ -2128,6 +2140,7 @@
             "daemon_type_mismatch": "Este endpoint requiere el tipo de daemon ':daemon', pero el servidor está usando ':daemon_type'.",
             "invalid_json": "Los datos JSON enviados en la solicitud parecen estar mal formados: :error",
             "ip_not_allowed": "Esta dirección IP (:ip) no tiene permiso para acceder a la API con estas credenciales.",
+            "mcp_account_api_key_required": "El endpoint MCP requiere una API key personal de cuenta enviada como Bearer token.",
             "operation_in_progress": "En este servidor hay otra operación en curso. Espera a que finalice.",
             "server_missing": "No se encontró ningún recurso de servidor en los parámetros de la solicitud.",
             "server_not_installed": "No se permite el acceso a este recurso debido al estado de instalación actual.",

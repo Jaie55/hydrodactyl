@@ -33,7 +33,7 @@ abstract class ServerTool extends Tool
         $user = $request->user();
 
         if (!$user instanceof User) {
-            throw new DisplayException('This tool requires an authenticated account.');
+            throw new DisplayException(__('exceptions.mcp.account_required'));
         }
 
         return $user;

@@ -2,6 +2,7 @@
 
 use Laravel\Mcp\Facades\Mcp;
 use Pterodactyl\Mcp\Servers\HydrodactylServer;
+use Pterodactyl\Http\Middleware\LanguageMiddleware;
 use Pterodactyl\Http\Middleware\Activity\TrackAPIKey;
 use Pterodactyl\Http\Middleware\Mcp\EnsureMcpEnabled;
 use Pterodactyl\Http\Middleware\Api\AuthenticateIPAccess;
@@ -23,6 +24,7 @@ use Pterodactyl\Http\Middleware\RequireTwoFactorAuthentication;
 Mcp::web('/mcp', HydrodactylServer::class)->middleware([
     EnsureMcpEnabled::class,
     'auth:sanctum',
+    LanguageMiddleware::class,
     RequireAccountApiKey::class,
     TrackAPIKey::class,
     RequireTwoFactorAuthentication::class,

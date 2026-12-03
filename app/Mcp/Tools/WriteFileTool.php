@@ -32,7 +32,7 @@ class WriteFileTool extends ServerTool
         $maxBytes = (int) config('pterodactyl.files.max_edit_size');
 
         if (strlen($content) > $maxBytes) {
-            throw new DisplayException(sprintf('The content exceeds the maximum edit size of %d bytes.', $maxBytes));
+            throw new DisplayException(__('exceptions.mcp.content_too_large', ['bytes' => $maxBytes]));
         }
 
         $this->daemon->files($server)->setServer($server)->putContent($file, $content);

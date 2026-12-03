@@ -62,6 +62,20 @@ class ReadToolsTest extends ClientApiIntegrationTestCase
         $response->assertHasErrors(['file.read-content']);
     }
 
+    public function testToolErrorsUseTheConfiguredLocale(): void
+    {
+        app()->setLocale('es-ES');
+
+        [$user, $server] = $this->generateTestAccount([Permission::ACTION_FILE_READ]);
+
+        $response = HydrodactylServer::actingAs($user)->tool(ReadFileTool::class, [
+            'server' => $server->uuid,
+            'file' => '/server.properties',
+        ]);
+
+        $response->assertHasErrors(['No tienes el permiso']);
+    }
+
     public function testGetServerResourcesReturnsDaemonStats(): void
     {
         /** @var User $user */

@@ -57,6 +57,21 @@ class McpEndpointTest extends ClientApiIntegrationTestCase
             ->assertForbidden();
     }
 
+    public function testApplicationApiKeyErrorUsesTheAccountLanguage(): void
+    {
+        config()->set('pterodactyl.mcp.enabled', true);
+
+        /** @var User $user */
+        $user = User::factory()->create(['language' => 'es-ES']);
+        /** @var ApiKey $key */
+        $key = ApiKey::factory()->for($user)->create(['key_type' => ApiKey::TYPE_APPLICATION]);
+
+        $this->withHeader('Authorization', 'Bearer ' . $key->identifier . decrypt($key->token))
+            ->postJson('/mcp', $this->initializePayload())
+            ->assertForbidden()
+            ->assertJsonPath('errors.0.detail', 'El endpoint MCP requiere una API key personal de cuenta enviada como Bearer token.');
+    }
+
     public function testInitializeSucceedsWithAnAccountApiKey(): void
     {
         config()->set('pterodactyl.mcp.enabled', true);

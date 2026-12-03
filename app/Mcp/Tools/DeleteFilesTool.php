@@ -31,7 +31,7 @@ class DeleteFilesTool extends ServerTool
         $files = array_values((array) $request->get('files', []));
 
         if ($files === []) {
-            throw new DisplayException('At least one file or directory must be specified.');
+            throw new DisplayException(__('exceptions.mcp.files_required'));
         }
 
         $this->daemon->files($server)->setServer($server)->deleteFiles($root, $files);

@@ -21,7 +21,7 @@ class ListServersTool extends ServerTool
         $all = (bool) $request->get('all', false);
 
         if ($all && !$user->root_admin) {
-            throw new DisplayException('Only root administrators can list every server on the panel.');
+            throw new DisplayException(__('exceptions.mcp.root_admin_only'));
         }
 
         $query = Server::query()->with(['node', 'egg', 'allocation']);
