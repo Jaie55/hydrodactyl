@@ -75,4 +75,14 @@ class GetSettingsTool extends AdminTool
     {
         return [];
     }
+
+    public function outputSchema(JsonSchema $schema): array
+    {
+        return [
+            'general' => $schema->object(),
+            'advanced' => $schema->object(),
+            'mail' => $schema->object(),
+            'captcha' => $schema->object(),
+        ];
+    }
 }

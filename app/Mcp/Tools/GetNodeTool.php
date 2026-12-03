@@ -35,4 +35,35 @@ class GetNodeTool extends AdminTool
                 ->required(),
         ];
     }
+
+    public function outputSchema(JsonSchema $schema): array
+    {
+        return [
+            'node' => $schema->object([
+                'id' => $schema->integer(),
+                'uuid' => $schema->string(),
+                'name' => $schema->string(),
+                'description' => $schema->string()->nullable(),
+                'location' => $schema->object(),
+                'fqdn' => $schema->string(),
+                'internal_fqdn' => $schema->string()->nullable(),
+                'scheme' => $schema->string(),
+                'behind_proxy' => $schema->boolean(),
+                'public' => $schema->boolean(),
+                'maintenance_mode' => $schema->boolean(),
+                'daemon_type' => $schema->string()->nullable(),
+                'daemon_listen' => $schema->integer(),
+                'daemon_sftp' => $schema->integer(),
+                'daemon_base' => $schema->string(),
+                'memory' => $schema->integer(),
+                'memory_overallocate' => $schema->integer(),
+                'disk' => $schema->integer(),
+                'disk_overallocate' => $schema->integer(),
+                'upload_size' => $schema->integer(),
+                'servers_count' => $schema->integer(),
+                'created_at' => $schema->string()->nullable(),
+                'allocations_count' => $schema->integer(),
+            ]),
+        ];
+    }
 }

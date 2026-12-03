@@ -50,4 +50,28 @@ class ListBackupsTool extends ServerTool
             'page' => $schema->integer()->description('Page number, starting at 1.')->default(1),
         ];
     }
+
+    public function outputSchema(JsonSchema $schema): array
+    {
+        return [
+            'uuid' => $schema->string(),
+            'total' => $schema->integer(),
+            'per_page' => $schema->integer(),
+            'current_page' => $schema->integer(),
+            'last_page' => $schema->integer(),
+            'backups' => $schema->array()->items($schema->object([
+                'uuid' => $schema->string(),
+                'name' => $schema->string(),
+                'is_successful' => $schema->boolean(),
+                'is_locked' => $schema->boolean(),
+                'is_automatic' => $schema->boolean(),
+                'bytes' => $schema->integer(),
+                'disk' => $schema->string(),
+                'checksum' => $schema->string()->nullable(),
+                'snapshot_id' => $schema->string()->nullable(),
+                'created_at' => $schema->string(),
+                'completed_at' => $schema->string()->nullable(),
+            ])),
+        ];
+    }
 }

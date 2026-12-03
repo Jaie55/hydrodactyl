@@ -54,4 +54,14 @@ class ListNodesTool extends AdminTool
             'offset' => $schema->integer()->description('Number of nodes to skip.')->default(0),
         ];
     }
+
+    public function outputSchema(JsonSchema $schema): array
+    {
+        return [
+            'total' => $schema->integer(),
+            'limit' => $schema->integer(),
+            'offset' => $schema->integer(),
+            'nodes' => $schema->array()->items($schema->object()),
+        ];
+    }
 }

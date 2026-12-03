@@ -39,4 +39,11 @@ class ListNestsTool extends AdminTool
             'search' => $schema->string()->description('Match against the nest name.'),
         ];
     }
+
+    public function outputSchema(JsonSchema $schema): array
+    {
+        return [
+            'nests' => $schema->array()->items($schema->object()),
+        ];
+    }
 }

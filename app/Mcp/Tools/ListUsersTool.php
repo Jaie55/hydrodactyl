@@ -59,4 +59,14 @@ class ListUsersTool extends AdminTool
             'offset' => $schema->integer()->description('Number of users to skip.')->default(0),
         ];
     }
+
+    public function outputSchema(JsonSchema $schema): array
+    {
+        return [
+            'total' => $schema->integer(),
+            'limit' => $schema->integer(),
+            'offset' => $schema->integer(),
+            'users' => $schema->array()->items($schema->object()),
+        ];
+    }
 }

@@ -89,4 +89,17 @@ class GetServerLogsTool extends ServerTool
                 ->default(200),
         ];
     }
+
+    public function outputSchema(JsonSchema $schema): array
+    {
+        return [
+            'uuid' => $schema->string(),
+            'path' => $schema->string(),
+            'modified_at' => $schema->string()->nullable(),
+            'size_bytes' => $schema->integer(),
+            'truncated' => $schema->boolean(),
+            'lines' => $schema->integer(),
+            'content' => $schema->string(),
+        ];
+    }
 }

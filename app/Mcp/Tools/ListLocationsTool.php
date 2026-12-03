@@ -30,4 +30,11 @@ class ListLocationsTool extends AdminTool
     {
         return [];
     }
+
+    public function outputSchema(JsonSchema $schema): array
+    {
+        return [
+            'locations' => $schema->array()->items($schema->object()),
+        ];
+    }
 }

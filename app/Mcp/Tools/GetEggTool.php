@@ -34,4 +34,30 @@ class GetEggTool extends AdminTool
                 ->required(),
         ];
     }
+
+    public function outputSchema(JsonSchema $schema): array
+    {
+        return [
+            'egg' => $schema->object([
+                'id' => $schema->integer(),
+                'uuid' => $schema->string(),
+                'nest_id' => $schema->integer(),
+                'author' => $schema->string(),
+                'name' => $schema->string(),
+                'description' => $schema->string()->nullable(),
+                'startup' => $schema->string()->nullable(),
+                'docker_images' => $schema->object(),
+                'features' => $schema->array()->nullable(),
+                'file_denylist' => $schema->array()->nullable(),
+                'force_outgoing_ip' => $schema->boolean(),
+                'config_from' => $schema->integer()->nullable(),
+                'config_stop' => $schema->string()->nullable(),
+                'config_startup' => $schema->string()->nullable(),
+                'config_logs' => $schema->string()->nullable(),
+                'config_files' => $schema->string()->nullable(),
+                'servers_count' => $schema->integer(),
+                'variables' => $schema->array()->items($schema->object()),
+            ]),
+        ];
+    }
 }

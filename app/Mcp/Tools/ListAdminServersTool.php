@@ -63,4 +63,14 @@ class ListAdminServersTool extends AdminTool
             'offset' => $schema->integer()->description('Number of servers to skip.')->default(0),
         ];
     }
+
+    public function outputSchema(JsonSchema $schema): array
+    {
+        return [
+            'total' => $schema->integer(),
+            'limit' => $schema->integer(),
+            'offset' => $schema->integer(),
+            'servers' => $schema->array()->items($schema->object()),
+        ];
+    }
 }

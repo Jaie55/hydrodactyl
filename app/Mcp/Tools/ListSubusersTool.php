@@ -37,4 +37,20 @@ class ListSubusersTool extends ServerTool
                 ->required(),
         ];
     }
+
+    public function outputSchema(JsonSchema $schema): array
+    {
+        return [
+            'uuid' => $schema->string(),
+            'subusers' => $schema->array()->items($schema->object([
+                'id' => $schema->integer(),
+                'user_id' => $schema->integer(),
+                'email' => $schema->string(),
+                'username' => $schema->string(),
+                'name' => $schema->string(),
+                'permissions' => $schema->array()->items($schema->string()),
+                'created_at' => $schema->string(),
+            ])),
+        ];
+    }
 }

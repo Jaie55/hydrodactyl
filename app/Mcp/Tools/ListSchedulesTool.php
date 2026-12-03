@@ -38,4 +38,22 @@ class ListSchedulesTool extends ServerTool
                 ->required(),
         ];
     }
+
+    public function outputSchema(JsonSchema $schema): array
+    {
+        return [
+            'uuid' => $schema->string(),
+            'schedules' => $schema->array()->items($schema->object([
+                'id' => $schema->integer(),
+                'name' => $schema->string(),
+                'cron' => $schema->object(),
+                'is_active' => $schema->boolean(),
+                'only_when_online' => $schema->boolean(),
+                'is_processing' => $schema->boolean(),
+                'last_run_at' => $schema->string()->nullable(),
+                'next_run_at' => $schema->string()->nullable(),
+                'tasks' => $schema->array()->items($schema->object()),
+            ])),
+        ];
+    }
 }

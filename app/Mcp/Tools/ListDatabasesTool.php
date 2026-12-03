@@ -46,4 +46,22 @@ class ListDatabasesTool extends ServerTool
                 ->required(),
         ];
     }
+
+    public function outputSchema(JsonSchema $schema): array
+    {
+        return [
+            'uuid' => $schema->string(),
+            'databases' => $schema->array()->items($schema->object([
+                'id' => $schema->integer(),
+                'name' => $schema->string(),
+                'username' => $schema->string(),
+                'host' => $schema->object([
+                    'address' => $schema->string(),
+                    'port' => $schema->integer(),
+                ]),
+                'connections_from' => $schema->string(),
+                'max_connections' => $schema->integer()->nullable(),
+            ])),
+        ];
+    }
 }

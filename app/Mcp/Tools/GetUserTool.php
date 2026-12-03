@@ -37,4 +37,24 @@ class GetUserTool extends AdminTool
                 ->required(),
         ];
     }
+
+    public function outputSchema(JsonSchema $schema): array
+    {
+        return [
+            'user' => $schema->object([
+                'id' => $schema->integer(),
+                'uuid' => $schema->string(),
+                'username' => $schema->string(),
+                'email' => $schema->string(),
+                'name_first' => $schema->string(),
+                'name_last' => $schema->string()->nullable(),
+                'root_admin' => $schema->boolean(),
+                'use_totp' => $schema->boolean(),
+                'language' => $schema->string(),
+                'created_at' => $schema->string()->nullable(),
+                'servers_count' => $schema->integer(),
+                'subuser_of_count' => $schema->integer(),
+            ]),
+        ];
+    }
 }

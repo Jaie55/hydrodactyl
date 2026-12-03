@@ -55,4 +55,24 @@ class GetServerStartupTool extends ServerTool
                 ->required(),
         ];
     }
+
+    public function outputSchema(JsonSchema $schema): array
+    {
+        return [
+            'uuid' => $schema->string(),
+            'startup_command' => $schema->string(),
+            'raw_startup_command' => $schema->string(),
+            'docker_image' => $schema->string(),
+            'docker_images' => $schema->object(),
+            'variables' => $schema->array()->items($schema->object([
+                'name' => $schema->string(),
+                'description' => $schema->string()->nullable(),
+                'env_variable' => $schema->string(),
+                'default_value' => $schema->string()->nullable(),
+                'server_value' => $schema->string()->nullable(),
+                'is_editable' => $schema->boolean(),
+                'rules' => $schema->string(),
+            ])),
+        ];
+    }
 }

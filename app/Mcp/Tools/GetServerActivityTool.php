@@ -74,4 +74,29 @@ class GetServerActivityTool extends ServerTool
                 ->description('Optional event name filter, for example server:power.'),
         ];
     }
+
+    public function outputSchema(JsonSchema $schema): array
+    {
+        return [
+            'uuid' => $schema->string(),
+            'total' => $schema->integer(),
+            'per_page' => $schema->integer(),
+            'current_page' => $schema->integer(),
+            'last_page' => $schema->integer(),
+            'entries' => $schema->array()->items($schema->object([
+                'id' => $schema->integer(),
+                'event' => $schema->string(),
+                'description' => $schema->string()->nullable(),
+                'properties' => $schema->object(),
+                'timestamp' => $schema->string(),
+                'is_api' => $schema->boolean(),
+                'actor' => $schema->object([
+                    'id' => $schema->integer(),
+                    'username' => $schema->string(),
+                    'email' => $schema->string(),
+                    'name' => $schema->string(),
+                ])->nullable(),
+            ])),
+        ];
+    }
 }
