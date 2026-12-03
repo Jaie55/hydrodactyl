@@ -20,6 +20,19 @@ https://your-panel.example.com/mcp
 
 When the feature is disabled the route returns `404`, even for authenticated requests.
 
+## API key scopes
+
+Every account API key can carry optional **MCP scopes**. A key without scopes keeps full access, exactly as before scopes existed. A key with scopes can only use the tools those scopes cover:
+
+| Scope         | Allows                                                             |
+| ------------- | ------------------------------------------------------------------ |
+| `read`        | Read-only tools such as `list-servers`, `get-server`, `read-file`. |
+| `write`       | `read` plus non-destructive changes such as renaming a server.     |
+| `destructive` | `write` plus power actions, deletes, restores and reinstalls.      |
+| `admin`       | Everything, including root administrator tools.                    |
+
+Scopes only affect `/mcp`; the same key continues to work normally against the client API. An empty scope list denies every MCP tool.
+
 ## Connecting a client
 
 MCP clients authenticate with the account API key as a Bearer token:
@@ -47,7 +60,7 @@ Some clients expect an explicit HTTP transport (`"type": "http"`); check your cl
 
 ## Tools
 
-Read-only tools:
+### Discovery and server information
 
 | Tool                   | Permission          | Description                                                             |
 | ---------------------- | ------------------- | ----------------------------------------------------------------------- |
@@ -55,35 +68,151 @@ Read-only tools:
 | `get-server`           | —                   | Configuration, limits, node/egg, allocations and effective permissions. |
 | `get-server-resources` | —                   | Live state, CPU, memory, disk, network and uptime from the daemon.      |
 | `get-server-startup`   | `startup.read`      | Startup command, Docker images and editable variables.                  |
-| `list-files`           | `file.read`         | Directory listing.                                                      |
-| `read-file`            | `file.read-content` | Text file contents, truncated to `max_bytes`.                           |
+| `get-server-activity`  | —                   | Paginated activity log for the server.                                  |
 | `get-server-logs`      | `file.read-content` | Tail of the newest file in `/logs`, or an explicit path.                |
+| `get-server-console`   | `websocket.connect` | Short-lived WebSocket URL and token for the live console.               |
+| `get-server-tps`       | `file.read-content` | Latest TPS values parsed from the newest Minecraft log, when present.   |
 
-Write tools:
+### Files
 
-| Tool                   | Permission                                           | Description                              |
-| ---------------------- | ---------------------------------------------------- | ---------------------------------------- |
-| `send-power-action`    | `control.start`, `control.stop` or `control.restart` | Start, stop, restart or kill a server.   |
-| `send-console-command` | `control.console`                                    | Send a command to the server console.    |
-| `write-file`           | `file.create`                                        | Create or overwrite a file.              |
-| `create-directory`     | `file.create`                                        | Create a directory.                      |
-| `rename-file`          | `file.update`                                        | Rename or move a file.                   |
-| `delete-files`         | `file.delete`                                        | Delete one or more files or directories. |
+| Tool                    | Permission          | Description                                   |
+| ----------------------- | ------------------- | --------------------------------------------- |
+| `list-files`            | `file.read`         | Paginated directory listing.                  |
+| `read-file`             | `file.read-content` | Text file contents, truncated to `max_bytes`. |
+| `write-file`            | `file.create`       | Create or overwrite a file.                   |
+| `create-directory`      | `file.create`       | Create a directory.                           |
+| `rename-file`           | `file.update`       | Rename or move a file.                        |
+| `delete-files`          | `file.delete`       | Delete one or more files or directories.      |
+| `copy-file`             | `file.create`       | Duplicate a file in place.                    |
+| `compress-files`        | `file.archive`      | Compress files into an archive.               |
+| `decompress-file`       | `file.create`       | Extract an archive.                           |
+| `chmod-files`           | `file.update`       | Change octal permissions.                     |
+| `get-file-download-url` | `file.read`         | Signed download URL.                          |
+| `get-file-upload-url`   | `file.create`       | Signed upload URL.                            |
 
-Write tools are marked as destructive in their MCP annotations.
+### Power, allocations and subusers
+
+| Tool                     | Permission                                           | Description                            |
+| ------------------------ | ---------------------------------------------------- | -------------------------------------- |
+| `send-power-action`      | `control.start`, `control.stop` or `control.restart` | Start, stop, restart or kill a server. |
+| `send-console-command`   | `control.console`                                    | Send a command to the server console.  |
+| `list-allocations`       | `allocation.read`                                    | Allocations assigned to the server.    |
+| `create-allocation`      | `allocation.create`                                  | Add an allocation.                     |
+| `update-allocation`      | `allocation.update`                                  | Change the notes or alias.             |
+| `set-primary-allocation` | `allocation.update`                                  | Set the primary allocation.            |
+| `delete-allocation`      | `allocation.delete`                                  | Remove an allocation.                  |
+| `list-subusers`          | `user.read`                                          | Users with access to the server.       |
+| `create-subuser`         | `user.create`                                        | Invite a user and grant permissions.   |
+| `update-subuser`         | `user.update`                                        | Change a subuser's permissions.        |
+| `delete-subuser`         | `user.delete`                                        | Revoke a subuser's access.             |
+
+### Databases, startup and software
+
+| Tool                       | Permission           | Description                                   |
+| -------------------------- | -------------------- | --------------------------------------------- |
+| `list-databases`           | `database.read`      | Databases assigned to the server.             |
+| `create-database`          | `database.create`    | Create a database and return its credentials. |
+| `rotate-database-password` | `database.update`    | Generate a new password.                      |
+| `delete-database`          | `database.delete`    | Delete a database.                            |
+| `get-database-credentials` | `database.read`      | Read the connection details.                  |
+| `rename-server`            | `settings.rename`    | Change the server name and description.       |
+| `reinstall-server`         | `settings.reinstall` | Reinstall from the egg.                       |
+| `set-docker-image`         | `startup.update`     | Change the Docker image.                      |
+| `set-egg`                  | `startup.update`     | Switch the server egg.                        |
+| `update-startup-variable`  | `startup.update`     | Change an egg variable.                       |
+| `update-startup-command`   | `startup.update`     | Change the startup command.                   |
+
+### Schedules
+
+| Tool                   | Permission        | Description                          |
+| ---------------------- | ----------------- | ------------------------------------ |
+| `list-schedules`       | `schedule.read`   | Schedules and their tasks.           |
+| `create-schedule`      | `schedule.create` | Create a cron schedule.              |
+| `update-schedule`      | `schedule.update` | Change cron data or status.          |
+| `delete-schedule`      | `schedule.update` | Delete a schedule.                   |
+| `run-schedule`         | `schedule.update` | Trigger a schedule now.              |
+| `create-schedule-task` | `schedule.update` | Add a command, power or backup task. |
+| `update-schedule-task` | `schedule.update` | Change a task.                       |
+| `delete-schedule-task` | `schedule.update` | Remove a task.                       |
+
+Task creation additionally requires the permission for the action itself (for example `control.console` for a command task).
+
+### Backups
+
+| Tool                 | Permission        | Description                       |
+| -------------------- | ----------------- | --------------------------------- |
+| `list-backups`       | `backup.read`     | Backups stored for the server.    |
+| `create-backup`      | `backup.create`   | Start a backup.                   |
+| `delete-backup`      | `backup.delete`   | Delete a backup.                  |
+| `restore-backup`     | `backup.restore`  | Restore the server from a backup. |
+| `download-backup`    | `backup.download` | Signed backup download URL.       |
+| `toggle-backup-lock` | `backup.delete`   | Lock or unlock a backup.          |
+
+Wings and Calagopus backups run through the panel services; Elytra backups are submitted as daemon jobs.
+
+### Administration
+
+These tools require a root administrator account and the `admin` MCP scope.
+
+| Tool                 | Description                                        |
+| -------------------- | -------------------------------------------------- |
+| `list-users`         | Search users.                                      |
+| `get-user`           | Read a user by ID, UUID or email.                  |
+| `create-user`        | Create an account.                                 |
+| `update-user`        | Change account details or root admin access.       |
+| `delete-user`        | Delete an account (not your own).                  |
+| `list-nodes`         | Search nodes.                                      |
+| `get-node`           | Read a node.                                       |
+| `create-node`        | Create a node.                                     |
+| `update-node`        | Change a node.                                     |
+| `delete-node`        | Delete a node without servers.                     |
+| `list-locations`     | List locations.                                    |
+| `list-nests`         | List nests.                                        |
+| `create-nest`        | Create a nest.                                     |
+| `update-nest`        | Rename a nest.                                     |
+| `delete-nest`        | Delete an empty nest.                              |
+| `list-eggs`          | Search eggs.                                       |
+| `get-egg`            | Read an egg and its variables.                     |
+| `create-egg`         | Create an egg.                                     |
+| `update-egg`         | Change an egg.                                     |
+| `delete-egg`         | Delete an egg without servers or children.         |
+| `list-admin-servers` | Search every server on the panel.                  |
+| `create-server`      | Create a server (requires a reachable daemon).     |
+| `delete-server`      | Delete any server.                                 |
+| `get-settings`       | Read general, advanced, mail and captcha settings. |
+| `update-settings`    | Update one settings group. Secrets are write-only. |
+
+## Resources
+
+| URI                              | Description                                   |
+| -------------------------------- | --------------------------------------------- |
+| `hydrodactyl://servers`          | Every server the account can access, as JSON. |
+| `hydrodactyl://servers/{server}` | A single server addressed by UUID, as JSON.   |
+
+Resources are read-only and respect the same ownership and subuser rules as the tools.
+
+## Prompts
+
+| Prompt                | Arguments         | Description                                                    |
+| --------------------- | ----------------- | -------------------------------------------------------------- |
+| `troubleshoot-server` | `server`, `issue` | Guided investigation of a server problem using the read tools. |
+| `audit-server`        | `server`, `focus` | Review backups, schedules, permissions and resource risks.     |
 
 ## Security notes
 
 - Account API keys only. Application API keys and session-authenticated requests are rejected.
 - The panel's 2FA requirement, API key IP allowlist and client API rate limit apply to `/mcp`.
+- MCP scopes restrict what a key can do on `/mcp`; server permissions are still enforced per tool.
 - Server actions are recorded in the activity log.
 - `read-file` and `get-server-logs` never bypass file permissions and truncate large content.
+- Admin tools never return secrets: mail passwords and captcha secret keys are reported as set or unset.
 - To revoke access, delete the API key or disable **MCP Server** in the admin settings.
 
 ## Limitations
 
-- Console output is read from log files (for example `/logs/latest.log`), not from a live WebSocket stream. To capture a command's output, send the command and read the log afterwards.
-- TPS, player counts and similar game-specific values depend on the egg and what the server writes to its console or logs.
+- `get-server-console` returns the WebSocket URL and a short-lived token; the MCP client must be able to open a WebSocket to consume the live stream. Otherwise, read log files.
+- `get-server-tps` parses TPS lines from the newest log. TPS, player counts and similar game-specific values depend on the egg and what the server writes to its console or logs.
+- `create-server` needs a reachable daemon to install the server; offline nodes return a daemon error.
 
 ## Troubleshooting
 
@@ -92,4 +221,5 @@ Write tools are marked as destructive in their MCP annotations.
 | `404` on `/mcp` | The endpoint is disabled in the admin settings.                                           |
 | `401`           | Missing or invalid Bearer token.                                                          |
 | `403`           | The token is an application API key, or the account lacks the required server permission. |
+| `scope` error   | The API key has MCP scopes that do not cover the requested tool.                          |
 | Daemon errors   | The node is offline or the server is in a state that does not allow the action.           |
