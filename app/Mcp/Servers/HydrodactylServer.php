@@ -12,8 +12,11 @@ use Pterodactyl\Mcp\Tools\WriteFileTool;
 use Pterodactyl\Mcp\Tools\RenameFileTool;
 use Laravel\Mcp\Server\Attributes\Version;
 use Pterodactyl\Mcp\Tools\DeleteFilesTool;
+use Pterodactyl\Mcp\Tools\ListBackupsTool;
 use Pterodactyl\Mcp\Tools\ListServersTool;
 use Pterodactyl\Mcp\Tools\RunScheduleTool;
+use Pterodactyl\Mcp\Tools\CreateBackupTool;
+use Pterodactyl\Mcp\Tools\DeleteBackupTool;
 use Pterodactyl\Mcp\Tools\ListSubusersTool;
 use Pterodactyl\Mcp\Tools\RenameServerTool;
 use Pterodactyl\Mcp\Tools\CreateSubuserTool;
@@ -21,11 +24,13 @@ use Pterodactyl\Mcp\Tools\DeleteSubuserTool;
 use Pterodactyl\Mcp\Tools\GetServerLogsTool;
 use Pterodactyl\Mcp\Tools\ListDatabasesTool;
 use Pterodactyl\Mcp\Tools\ListSchedulesTool;
+use Pterodactyl\Mcp\Tools\RestoreBackupTool;
 use Pterodactyl\Mcp\Tools\UpdateSubuserTool;
 use Pterodactyl\Mcp\Tools\CreateDatabaseTool;
 use Pterodactyl\Mcp\Tools\CreateScheduleTool;
 use Pterodactyl\Mcp\Tools\DeleteDatabaseTool;
 use Pterodactyl\Mcp\Tools\DeleteScheduleTool;
+use Pterodactyl\Mcp\Tools\DownloadBackupTool;
 use Pterodactyl\Mcp\Tools\SetDockerImageTool;
 use Pterodactyl\Mcp\Tools\UpdateScheduleTool;
 use Pterodactyl\Mcp\Tools\CreateDirectoryTool;
@@ -36,6 +41,7 @@ use Laravel\Mcp\Server\Attributes\Instructions;
 use Pterodactyl\Mcp\Tools\CreateAllocationTool;
 use Pterodactyl\Mcp\Tools\DeleteAllocationTool;
 use Pterodactyl\Mcp\Tools\GetServerStartupTool;
+use Pterodactyl\Mcp\Tools\ToggleBackupLockTool;
 use Pterodactyl\Mcp\Tools\UpdateAllocationTool;
 use Pterodactyl\Mcp\Tools\GetServerActivityTool;
 use Pterodactyl\Mcp\Tools\GetServerResourcesTool;
@@ -88,6 +94,12 @@ class HydrodactylServer extends Server
         UpdateScheduleTool::class,
         DeleteScheduleTool::class,
         RunScheduleTool::class,
+        ListBackupsTool::class,
+        CreateBackupTool::class,
+        DeleteBackupTool::class,
+        RestoreBackupTool::class,
+        DownloadBackupTool::class,
+        ToggleBackupLockTool::class,
         SendPowerActionTool::class,
         SendConsoleCommandTool::class,
         WriteFileTool::class,

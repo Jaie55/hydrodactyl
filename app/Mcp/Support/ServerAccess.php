@@ -3,6 +3,7 @@
 namespace Pterodactyl\Mcp\Support;
 
 use Pterodactyl\Models\User;
+use Pterodactyl\Models\Backup;
 use Pterodactyl\Models\Server;
 use Pterodactyl\Models\Subuser;
 use Pterodactyl\Models\Database;
@@ -114,5 +115,20 @@ class ServerAccess
         }
 
         return $schedule;
+    }
+
+    /**
+     * Find a backup that belongs to the server.
+     */
+    public function backup(Server $server, string $uuid): Backup
+    {
+        /** @var Backup|null $backup */
+        $backup = $server->backups()->where('uuid', $uuid)->first();
+
+        if (is_null($backup)) {
+            throw new DisplayException(__('exceptions.mcp.backup_not_found'));
+        }
+
+        return $backup;
     }
 }
