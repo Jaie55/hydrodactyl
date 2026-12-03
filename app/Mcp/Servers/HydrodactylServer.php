@@ -3,23 +3,32 @@
 namespace Pterodactyl\Mcp\Servers;
 
 use Laravel\Mcp\Server;
+use Pterodactyl\Mcp\Tools\GetEggTool;
 use Pterodactyl\Mcp\Tools\SetEggTool;
 use Pterodactyl\Mcp\Tools\GetNodeTool;
 use Pterodactyl\Mcp\Tools\GetUserTool;
 use Laravel\Mcp\Server\Attributes\Name;
 use Pterodactyl\Mcp\Tools\CopyFileTool;
+use Pterodactyl\Mcp\Tools\ListEggsTool;
 use Pterodactyl\Mcp\Tools\ReadFileTool;
+use Pterodactyl\Mcp\Tools\CreateEggTool;
+use Pterodactyl\Mcp\Tools\DeleteEggTool;
 use Pterodactyl\Mcp\Tools\GetServerTool;
 use Pterodactyl\Mcp\Tools\ListFilesTool;
+use Pterodactyl\Mcp\Tools\ListNestsTool;
 use Pterodactyl\Mcp\Tools\ListNodesTool;
 use Pterodactyl\Mcp\Tools\ListUsersTool;
+use Pterodactyl\Mcp\Tools\UpdateEggTool;
 use Pterodactyl\Mcp\Tools\WriteFileTool;
 use Pterodactyl\Mcp\Tools\ChmodFilesTool;
+use Pterodactyl\Mcp\Tools\CreateNestTool;
 use Pterodactyl\Mcp\Tools\CreateNodeTool;
 use Pterodactyl\Mcp\Tools\CreateUserTool;
+use Pterodactyl\Mcp\Tools\DeleteNestTool;
 use Pterodactyl\Mcp\Tools\DeleteNodeTool;
 use Pterodactyl\Mcp\Tools\DeleteUserTool;
 use Pterodactyl\Mcp\Tools\RenameFileTool;
+use Pterodactyl\Mcp\Tools\UpdateNestTool;
 use Pterodactyl\Mcp\Tools\UpdateNodeTool;
 use Pterodactyl\Mcp\Tools\UpdateUserTool;
 use Laravel\Mcp\Server\Attributes\Version;
@@ -36,6 +45,7 @@ use Pterodactyl\Mcp\Tools\CreateSubuserTool;
 use Pterodactyl\Mcp\Tools\DeleteSubuserTool;
 use Pterodactyl\Mcp\Tools\GetServerLogsTool;
 use Pterodactyl\Mcp\Tools\ListDatabasesTool;
+use Pterodactyl\Mcp\Tools\ListLocationsTool;
 use Pterodactyl\Mcp\Tools\ListSchedulesTool;
 use Pterodactyl\Mcp\Tools\RestoreBackupTool;
 use Pterodactyl\Mcp\Tools\UpdateSubuserTool;
@@ -144,5 +154,15 @@ class HydrodactylServer extends Server
         CreateNodeTool::class,
         UpdateNodeTool::class,
         DeleteNodeTool::class,
+        ListLocationsTool::class,
+        ListNestsTool::class,
+        CreateNestTool::class,
+        UpdateNestTool::class,
+        DeleteNestTool::class,
+        ListEggsTool::class,
+        GetEggTool::class,
+        CreateEggTool::class,
+        UpdateEggTool::class,
+        DeleteEggTool::class,
     ];
 }

@@ -1,0 +1,46 @@
+<?php
+
+namespace Pterodactyl\Mcp\Tools;
+
+use Laravel\Mcp\Request;
+use Laravel\Mcp\Response;
+use Laravel\Mcp\ResponseFactory;
+use Pterodactyl\Mcp\Support\ServerAccess;
+use Laravel\Mcp\Server\Attributes\Description;
+use Illuminate\Contracts\JsonSchema\JsonSchema;
+use Pterodactyl\Services\Nests\NestDeletionService;
+use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
+
+#[Description('Delete a nest. Requires a root administrator.')]
+#[IsDestructive]
+class DeleteNestTool extends AdminTool
+{
+    public function __construct(
+        ServerAccess $access,
+        private NestDeletionService $nests,
+    ) {
+        parent::__construct($access);
+    }
+
+    protected function execute(Request $request): Response|ResponseFactory
+    {
+        $this->admin($request);
+        $nest = $this->findNest($request->get('nest'));
+
+        $this->nests->handle($nest->id);
+
+        return Response::structured([
+            'nest_id' => $nest->id,
+            'status' => 'deleted',
+        ]);
+    }
+
+    public function schema(JsonSchema $schema): array
+    {
+        return [
+            'nest' => $schema->string()
+                ->description('Nest ID or UUID.')
+                ->required(),
+        ];
+    }
+}

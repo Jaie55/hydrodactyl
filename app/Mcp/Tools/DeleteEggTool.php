@@ -1,0 +1,46 @@
+<?php
+
+namespace Pterodactyl\Mcp\Tools;
+
+use Laravel\Mcp\Request;
+use Laravel\Mcp\Response;
+use Laravel\Mcp\ResponseFactory;
+use Pterodactyl\Mcp\Support\ServerAccess;
+use Laravel\Mcp\Server\Attributes\Description;
+use Illuminate\Contracts\JsonSchema\JsonSchema;
+use Pterodactyl\Services\Eggs\EggDeletionService;
+use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
+
+#[Description('Delete an egg. Requires a root administrator.')]
+#[IsDestructive]
+class DeleteEggTool extends AdminTool
+{
+    public function __construct(
+        ServerAccess $access,
+        private EggDeletionService $eggs,
+    ) {
+        parent::__construct($access);
+    }
+
+    protected function execute(Request $request): Response|ResponseFactory
+    {
+        $this->admin($request);
+        $egg = $this->findEgg($request->get('egg'));
+
+        $this->eggs->handle($egg->id);
+
+        return Response::structured([
+            'egg_id' => $egg->id,
+            'status' => 'deleted',
+        ]);
+    }
+
+    public function schema(JsonSchema $schema): array
+    {
+        return [
+            'egg' => $schema->string()
+                ->description('Egg ID or UUID.')
+                ->required(),
+        ];
+    }
+}
