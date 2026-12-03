@@ -20,7 +20,7 @@ permissions:
 
 jobs:
   create-release:
-    runs-on: blacksmith-2vcpu-ubuntu-2404
+    runs-on: ${{ github.repository == 'BlueprintFramework/hydrodactyl' && 'blacksmith-2vcpu-ubuntu-2404' || 'ubuntu-latest' }}
     env:
       VERSION: ${{ inputs.version }}
       SOURCE_REF: ${{ inputs.ref }}

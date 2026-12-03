@@ -7,7 +7,7 @@ on:
 jobs:
   frontend:
     name: Frontend checks
-    runs-on: blacksmith-2vcpu-ubuntu-2404
+    runs-on: ${{ github.repository == 'BlueprintFramework/hydrodactyl' && 'blacksmith-2vcpu-ubuntu-2404' || 'ubuntu-latest' }}
     timeout-minutes: 10
 
     steps:
@@ -173,7 +173,7 @@ jobs:
   build-dev:
     if: github.event_name == 'push'
     needs: [ frontend, tests, translations ]
-    runs-on: blacksmith-2vcpu-ubuntu-2404
+    runs-on: ${{ github.repository == 'BlueprintFramework/hydrodactyl' && 'blacksmith-2vcpu-ubuntu-2404' || 'ubuntu-latest' }}
 
     steps:
       - uses: actions/checkout@v4
