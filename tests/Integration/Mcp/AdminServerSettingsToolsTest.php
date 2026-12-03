@@ -7,8 +7,10 @@ use Pterodactyl\Models\Nest;
 use Pterodactyl\Models\Node;
 use Pterodactyl\Models\User;
 use Pterodactyl\Models\ApiKey;
+use Pterodactyl\Models\Setting;
 use Pterodactyl\Models\Location;
 use Pterodactyl\Models\Allocation;
+use Illuminate\Support\Facades\Cache;
 use Pterodactyl\Mcp\Tools\GetSettingsTool;
 use Pterodactyl\Mcp\Tools\CreateServerTool;
 use Pterodactyl\Mcp\Tools\DeleteServerTool;
@@ -22,8 +24,15 @@ use Pterodactyl\Tests\Integration\Api\Client\ClientApiIntegrationTestCase;
 
 class AdminServerSettingsToolsTest extends ClientApiIntegrationTestCase
 {
+    private const SETTINGS_KEYS = [
+        'settings::app:name',
+        'settings::pterodactyl:mcp:enabled',
+    ];
+
     protected function tearDown(): void
     {
+        Setting::query()->whereIn('key', self::SETTINGS_KEYS)->delete();
+        Cache::forget('pterodactyl:settings:all');
         ApiKey::query()->forceDelete();
 
         parent::tearDown();
