@@ -4,6 +4,7 @@ namespace Pterodactyl\Mcp\Support;
 
 use Pterodactyl\Models\User;
 use Pterodactyl\Models\Server;
+use Pterodactyl\Models\Subuser;
 use Pterodactyl\Models\Allocation;
 use Pterodactyl\Exceptions\DisplayException;
 use Pterodactyl\Exceptions\Http\Server\ServerStateConflictException;
@@ -66,5 +67,20 @@ class ServerAccess
         }
 
         return $allocation;
+    }
+
+    /**
+     * Find a subuser that belongs to the server.
+     */
+    public function subuser(Server $server, int $subuserId): Subuser
+    {
+        /** @var Subuser|null $subuser */
+        $subuser = $server->subusers()->whereKey($subuserId)->first();
+
+        if (is_null($subuser)) {
+            throw new DisplayException(__('exceptions.mcp.subuser_not_found'));
+        }
+
+        return $subuser;
     }
 }

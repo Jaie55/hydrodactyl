@@ -1,0 +1,60 @@
+<?php
+
+namespace Pterodactyl\Mcp\Tools;
+
+use Laravel\Mcp\Request;
+use Laravel\Mcp\Response;
+use Laravel\Mcp\ResponseFactory;
+use Pterodactyl\Facades\Activity;
+use Pterodactyl\Models\Permission;
+use Pterodactyl\Mcp\Support\ServerAccess;
+use Pterodactyl\Mcp\Support\SubuserPresenter;
+use Laravel\Mcp\Server\Attributes\Description;
+use Illuminate\Contracts\JsonSchema\JsonSchema;
+use Pterodactyl\Mcp\Support\SubuserPermissions;
+use Pterodactyl\Services\Subusers\SubuserCreationService;
+
+#[Description('Grant a user access to a server with the given permissions.')]
+class CreateSubuserTool extends ServerTool
+{
+    public function __construct(ServerAccess $access, private SubuserCreationService $subusers)
+    {
+        parent::__construct($access);
+    }
+
+    protected function execute(Request $request): Response|ResponseFactory
+    {
+        $server = $this->server($request, Permission::ACTION_USER_CREATE, true);
+
+        $email = (string) $request->get('email');
+        $permissions = SubuserPermissions::clean((array) $request->get('permissions', []));
+
+        $subuser = $this->subusers->handle($server, $email, $permissions);
+
+        Activity::event('server:subuser.create')
+            ->subject($subuser->user)
+            ->property(['email' => $email, 'permissions' => $permissions])
+            ->log();
+
+        return Response::structured([
+            'uuid' => $server->uuid,
+            'subuser' => SubuserPresenter::present($subuser),
+        ]);
+    }
+
+    public function schema(JsonSchema $schema): array
+    {
+        return [
+            'server' => $schema->string()
+                ->description('The UUID of the server, as returned by list-servers.')
+                ->required(),
+            'email' => $schema->string()
+                ->description('Email or username of the account to add.')
+                ->required(),
+            'permissions' => $schema->array()
+                ->description('Permission keys to grant, for example control.console or file.read.')
+                ->items($schema->string())
+                ->default([]),
+        ];
+    }
+}

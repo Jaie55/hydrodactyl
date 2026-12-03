@@ -12,7 +12,11 @@ use Pterodactyl\Mcp\Tools\RenameFileTool;
 use Laravel\Mcp\Server\Attributes\Version;
 use Pterodactyl\Mcp\Tools\DeleteFilesTool;
 use Pterodactyl\Mcp\Tools\ListServersTool;
+use Pterodactyl\Mcp\Tools\ListSubusersTool;
+use Pterodactyl\Mcp\Tools\CreateSubuserTool;
+use Pterodactyl\Mcp\Tools\DeleteSubuserTool;
 use Pterodactyl\Mcp\Tools\GetServerLogsTool;
+use Pterodactyl\Mcp\Tools\UpdateSubuserTool;
 use Pterodactyl\Mcp\Tools\CreateDirectoryTool;
 use Pterodactyl\Mcp\Tools\ListAllocationsTool;
 use Pterodactyl\Mcp\Tools\SendPowerActionTool;
@@ -48,6 +52,10 @@ class HydrodactylServer extends Server
         UpdateAllocationTool::class,
         SetPrimaryAllocationTool::class,
         DeleteAllocationTool::class,
+        ListSubusersTool::class,
+        CreateSubuserTool::class,
+        UpdateSubuserTool::class,
+        DeleteSubuserTool::class,
         SendPowerActionTool::class,
         SendConsoleCommandTool::class,
         WriteFileTool::class,

@@ -2128,7 +2128,8 @@
             "permission_denied": "No tienes el permiso [:permission] para este servidor.",
             "root_admin_only": "Solo los administradores root pueden listar todos los servidores del panel.",
             "server_not_found": "No se encontró el servidor o no tienes acceso a él.",
-            "server_offline": "El servidor está apagado y no puede aceptar comandos de consola."
+            "server_offline": "El servidor está apagado y no puede aceptar comandos de consola.",
+            "subuser_not_found": "No se encontró el subusuario para este servidor."
         },
         "middleware": {
             "application_api_forbidden": "Esta cuenta no tiene permiso para acceder a la API.",

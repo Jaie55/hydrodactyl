@@ -2166,7 +2166,8 @@
             "permission_denied": "You do not have the [:permission] permission for this server.",
             "root_admin_only": "Only root administrators can list every server on the panel.",
             "server_not_found": "Server not found or you do not have access to it.",
-            "server_offline": "The server is offline and cannot accept console commands."
+            "server_offline": "The server is offline and cannot accept console commands.",
+            "subuser_not_found": "Subuser not found for this server."
         },
         "middleware": {
             "application_api_forbidden": "This account does not have permission to access the API.",
