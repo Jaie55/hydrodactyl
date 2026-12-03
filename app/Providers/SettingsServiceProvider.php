@@ -38,6 +38,7 @@ class SettingsServiceProvider extends ServiceProvider
         'pterodactyl:client_features:schedules:stuck_timeout',
         'pterodactyl:client_features:resource_history:enabled',
         'pterodactyl:client_features:resource_history:samples',
+        'pterodactyl:mcp:enabled',
         'pterodactyl:captcha:provider',
         'pterodactyl:captcha:turnstile:site_key',
         'pterodactyl:captcha:turnstile:secret_key',

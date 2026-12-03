@@ -37,6 +37,9 @@ class RouteServiceProvider extends ServiceProvider
         Route::model('database', Database::class);
 
         $this->routes(function () {
+            // Register the MCP endpoint ahead of the SPA catch-all in routes/base.php.
+            Route::group([], base_path('routes/mcp.php'));
+
             Route::middleware('web')->group(function () {
                 // Public passkey sign-in endpoints. They must be registered
                 // before the authenticated SPA routes.

@@ -2166,6 +2166,7 @@
             "daemon_type_mismatch": "This endpoint requires daemon type ':daemon', but server is using ':daemon_type'.",
             "invalid_json": "The JSON data passed in the request appears to be malformed: :error",
             "ip_not_allowed": "This IP address (:ip) does not have permission to access the API using these credentials.",
+            "mcp_account_api_key_required": "The MCP endpoint requires a personal account API key sent as a Bearer token.",
             "operation_in_progress": "Another operation is currently in progress for this server. Please wait for it to complete.",
             "server_missing": "No server resource was located in the request parameters.",
             "server_not_installed": "Access to this resource is not allowed due to the current installation state.",

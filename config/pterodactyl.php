@@ -184,6 +184,19 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | MCP Server
+    |--------------------------------------------------------------------------
+    |
+    | The Model Context Protocol endpoint is disabled by default. Enable it
+    | from the admin settings to allow account API keys to connect AI clients.
+    */
+
+    'mcp' => [
+        'enabled' => env('PTERODACTYL_MCP_ENABLED', false),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Dynamic Environment Variables
     |--------------------------------------------------------------------------
     |
