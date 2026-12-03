@@ -15,6 +15,7 @@ class SettingsControllerTest extends IntegrationTestCase
     private const KEYS = [
         'settings::pterodactyl:client_features:schedules:per_schedule_task_limit',
         'settings::pterodactyl:client_features:schedules:stuck_timeout',
+        'settings::pterodactyl:mcp:enabled',
     ];
 
     protected function tearDown(): void
@@ -38,7 +39,8 @@ class SettingsControllerTest extends IntegrationTestCase
             ->assertJsonPath('advanced.pterodactyl:client_features:schedules:per_schedule_task_limit', 10)
             ->assertJsonPath('advanced.pterodactyl:client_features:schedules:stuck_timeout', 1800)
             ->assertJsonPath('advanced.pterodactyl:client_features:resource_history:enabled', true)
-            ->assertJsonPath('advanced.pterodactyl:client_features:resource_history:samples', 20);
+            ->assertJsonPath('advanced.pterodactyl:client_features:resource_history:samples', 20)
+            ->assertJsonPath('advanced.pterodactyl:mcp:enabled', false);
     }
 
     /**
@@ -60,6 +62,7 @@ class SettingsControllerTest extends IntegrationTestCase
                 'pterodactyl:client_features:schedules:stuck_timeout' => 3600,
                 'pterodactyl:client_features:resource_history:enabled' => 'true',
                 'pterodactyl:client_features:resource_history:samples' => 20,
+                'pterodactyl:mcp:enabled' => 'false',
             ])
             ->assertOk();
 
@@ -70,6 +73,10 @@ class SettingsControllerTest extends IntegrationTestCase
         $this->assertDatabaseHas('settings', [
             'key' => self::KEYS[1],
             'value' => '3600',
+        ]);
+        $this->assertDatabaseHas('settings', [
+            'key' => self::KEYS[2],
+            'value' => 'false',
         ]);
     }
 
@@ -92,6 +99,7 @@ class SettingsControllerTest extends IntegrationTestCase
                 'pterodactyl:client_features:schedules:stuck_timeout' => 900,
                 'pterodactyl:client_features:resource_history:enabled' => 'true',
                 'pterodactyl:client_features:resource_history:samples' => 20,
+                'pterodactyl:mcp:enabled' => 'false',
             ]);
 
         $response->assertStatus(422);
