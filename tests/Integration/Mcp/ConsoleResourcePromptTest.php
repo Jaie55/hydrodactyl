@@ -145,4 +145,18 @@ class ConsoleResourcePromptTest extends ClientApiIntegrationTestCase
             ->assertSee('list-backups')
             ->assertSee('Never change configuration during an audit.');
     }
+
+    public function testPromptArgumentsAreValidated(): void
+    {
+        /** @var User $user */
+        $user = User::factory()->create();
+
+        HydrodactylServer::actingAs($user)
+            ->prompt(TroubleshootServerPrompt::class, ['issue' => 'Broken'])
+            ->assertHasErrors(['server']);
+
+        HydrodactylServer::actingAs($user)
+            ->prompt(AuditServerPrompt::class, ['server' => 'not-a-server'])
+            ->assertHasErrors(['Server not found']);
+    }
 }

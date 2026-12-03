@@ -8,7 +8,7 @@ use Pterodactyl\Models\User;
 use Laravel\Mcp\Server\Prompt;
 use Pterodactyl\Models\Server;
 use Laravel\Mcp\Server\Prompts\Argument;
-use Laravel\Mcp\Exceptions\JsonRpcException;
+use Illuminate\Validation\ValidationException;
 use Laravel\Mcp\Server\Attributes\Description;
 
 #[Description('Review a game server for backups, schedules, permissions and resource risks.')]
@@ -23,12 +23,17 @@ class AuditServerPrompt extends Prompt
         $user = $request->user();
 
         if (!$user instanceof User) {
-            throw new JsonRpcException(__('exceptions.mcp.account_required'), -32602);
+            throw ValidationException::withMessages(['auth' => __('exceptions.mcp.account_required')]);
         }
+
+        $validated = $request->validate([
+            'server' => ['required', 'string'],
+            'focus' => ['nullable', 'string'],
+        ]);
 
         $server = Server::query()
             ->with(['node', 'egg'])
-            ->where('uuid', (string) $request->get('server'))
+            ->where('uuid', $validated['server'])
             ->first();
 
         if (
@@ -36,10 +41,10 @@ class AuditServerPrompt extends Prompt
             || (!$user->root_admin && $user->id !== $server->owner_id
                 && !$server->subusers()->where('user_id', $user->id)->exists())
         ) {
-            throw new JsonRpcException(__('exceptions.mcp.server_not_found'), -32602);
+            throw ValidationException::withMessages(['server' => __('exceptions.mcp.server_not_found')]);
         }
 
-        $focus = trim((string) $request->get('focus'));
+        $focus = trim($validated['focus'] ?? '');
 
         return Response::text(implode("\n", [
             sprintf('Audit the Pterodactyl server "%s" (UUID: %s).', $server->name, $server->uuid),

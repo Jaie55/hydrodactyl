@@ -188,6 +188,47 @@ class McpEndpointTest extends ClientApiIntegrationTestCase
             ->assertJsonPath('result.prompts.0.name', 'troubleshoot-server');
     }
 
+    public function testModernToolsListHidesToolsOutsideMcpScopes(): void
+    {
+        config()->set('pterodactyl.mcp.enabled', true);
+
+        /** @var User $user */
+        $user = User::factory()->create(['root_admin' => true]);
+        $readToken = $user->createToken('mcp-read', [], ['read']);
+
+        $readResponse = $this->withHeader('Authorization', 'Bearer ' . $readToken->accessToken->identifier . $readToken->plainTextToken)
+            ->modernRequest('tools/list')
+            ->assertOk();
+
+        /** @var array<int, array<string, mixed>> $readTools */
+        $readTools = $readResponse->json('result.tools');
+        $readNames = array_column($readTools, 'name');
+
+        $this->assertContains('list-servers', $readNames);
+        $this->assertNotContains('send-power-action', $readNames);
+        $this->assertNotContains('list-users', $readNames);
+    }
+
+    public function testModernToolsListShowsAdminToolsForAdminScope(): void
+    {
+        config()->set('pterodactyl.mcp.enabled', true);
+
+        /** @var User $admin */
+        $admin = User::factory()->create(['root_admin' => true]);
+        $adminToken = $admin->createToken('mcp-admin', [], ['admin']);
+
+        $adminResponse = $this->withHeader('Authorization', 'Bearer ' . $adminToken->accessToken->identifier . $adminToken->plainTextToken)
+            ->modernRequest('tools/list')
+            ->assertOk();
+
+        /** @var array<int, array<string, mixed>> $adminTools */
+        $adminTools = $adminResponse->json('result.tools');
+        $names = array_column($adminTools, 'name');
+
+        $this->assertContains('send-power-action', $names);
+        $this->assertContains('list-users', $names);
+    }
+
     public function testInitializeSucceedsWithAnAccountApiKey(): void
     {
         config()->set('pterodactyl.mcp.enabled', true);

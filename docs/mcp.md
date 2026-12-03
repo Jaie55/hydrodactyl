@@ -42,7 +42,7 @@ Every account API key can carry optional **MCP scopes**. A key without scopes ke
 | `destructive` | `write` plus power actions, deletes, restores and reinstalls.      |
 | `admin`       | Everything, including root administrator tools.                    |
 
-Scopes only affect `/mcp`; the same key continues to work normally against the client API. An empty scope list denies every MCP tool.
+Scopes only affect `/mcp`; the same key continues to work normally against the client API. An empty scope list denies every MCP tool. `tools/list` only advertises the tools the key can actually use, and administrative tools are only listed for root administrators.
 
 ## Connecting a client
 
@@ -208,6 +208,10 @@ Resources are read-only and respect the same ownership and subuser rules as the 
 | --------------------- | ----------------- | -------------------------------------------------------------- |
 | `troubleshoot-server` | `server`, `issue` | Guided investigation of a server problem using the read tools. |
 | `audit-server`        | `server`, `focus` | Review backups, schedules, permissions and resource risks.     |
+
+## Conformance
+
+The endpoint is checked against the official [`@modelcontextprotocol/conformance`](https://github.com/modelcontextprotocol/conformance) suite for revision `2026-07-28`. The protocol scenarios for stateless discovery, caching hints, HTTP headers, DNS rebinding protection, tools/resources/prompts listings and resource-not-found errors pass. Scenarios that call the suite's own diagnostic fixture tools (`test_missing_capability`, `test_streaming_elicitation`, `test_logging_tool`, `json_schema_2020_12_tool`) are not applicable to a production server that does not expose those fixtures.
 
 ## Security notes
 

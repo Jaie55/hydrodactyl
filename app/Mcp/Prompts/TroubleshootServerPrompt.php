@@ -8,7 +8,7 @@ use Pterodactyl\Models\User;
 use Laravel\Mcp\Server\Prompt;
 use Pterodactyl\Models\Server;
 use Laravel\Mcp\Server\Prompts\Argument;
-use Laravel\Mcp\Exceptions\JsonRpcException;
+use Illuminate\Validation\ValidationException;
 use Laravel\Mcp\Server\Attributes\Description;
 
 #[Description('Guide an investigation of a game server problem using the available MCP tools.')]
@@ -23,12 +23,17 @@ class TroubleshootServerPrompt extends Prompt
         $user = $request->user();
 
         if (!$user instanceof User) {
-            throw new JsonRpcException(__('exceptions.mcp.account_required'), -32602);
+            throw ValidationException::withMessages(['auth' => __('exceptions.mcp.account_required')]);
         }
+
+        $validated = $request->validate([
+            'server' => ['required', 'string'],
+            'issue' => ['required', 'string'],
+        ]);
 
         $server = Server::query()
             ->with(['node', 'egg', 'allocation'])
-            ->where('uuid', (string) $request->get('server'))
+            ->where('uuid', $validated['server'])
             ->first();
 
         if (
@@ -36,10 +41,10 @@ class TroubleshootServerPrompt extends Prompt
             || (!$user->root_admin && $user->id !== $server->owner_id
                 && !$server->subusers()->where('user_id', $user->id)->exists())
         ) {
-            throw new JsonRpcException(__('exceptions.mcp.server_not_found'), -32602);
+            throw ValidationException::withMessages(['server' => __('exceptions.mcp.server_not_found')]);
         }
 
-        $issue = trim((string) $request->get('issue'));
+        $issue = trim($validated['issue']);
 
         return Response::text(implode("\n", [
             sprintf('Troubleshoot the Pterodactyl server "%s" (UUID: %s).', $server->name, $server->uuid),
@@ -48,7 +53,7 @@ class TroubleshootServerPrompt extends Prompt
             sprintf('Primary allocation: %s:%d.', $server->allocation->ip, $server->allocation->port),
             '',
             'Reported issue:',
-            $issue !== '' ? $issue : 'The user has not described the issue yet. Ask for the observed symptoms and when they started.',
+            $issue,
             '',
             'Investigate in this order:',
             '1. Call get-server and get-server-resources to confirm the server state and limits.',

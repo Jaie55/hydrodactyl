@@ -45,7 +45,7 @@ class GetServerActivityTool extends ServerTool
                 'id' => $log->id,
                 'event' => $log->event,
                 'description' => $log->description,
-                'properties' => $log->properties?->toArray() ?? [],
+                'properties' => (object) ($log->properties?->toArray() ?? []),
                 'timestamp' => $log->timestamp->toAtomString(),
                 'is_api' => !is_null($log->api_key_id),
                 'actor' => $log->actor instanceof User ? [

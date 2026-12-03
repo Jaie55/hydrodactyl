@@ -42,6 +42,32 @@ abstract class ServerTool extends Tool
     }
 
     /**
+     * Hide tools the current API key cannot use, and admin tools for
+     * accounts that are not root administrators. tools/list is allowed to
+     * vary by the authorization presented on the request.
+     */
+    public function shouldRegister(): bool
+    {
+        $user = request()->user();
+
+        if (!$user instanceof User) {
+            return true;
+        }
+
+        if ($this instanceof AdminTool && !$user->root_admin) {
+            return false;
+        }
+
+        $stored = data_get($user->currentAccessToken(), 'mcp_scopes');
+
+        if (is_null($stored)) {
+            return true;
+        }
+
+        return in_array($this->requiredScope(), $this->effectiveScopes((array) $stored), true);
+    }
+
+    /**
      * Enforce the MCP scopes attached to the account API key, when it has any.
      *
      * A key without scopes keeps full access, matching the behaviour before
@@ -61,20 +87,28 @@ abstract class ServerTool extends Tool
             return;
         }
 
-        $scopes = array_values(array_filter((array) $stored, 'is_string'));
+        $required = $this->requiredScope();
 
-        $effective = match (true) {
+        if (!in_array($required, $this->effectiveScopes((array) $stored), true)) {
+            throw new DisplayException(__('exceptions.mcp.scope_denied', ['scope' => $required]));
+        }
+    }
+
+    /**
+     * @param array<int, mixed> $scopes
+     *
+     * @return array<int, string>
+     */
+    private function effectiveScopes(array $scopes): array
+    {
+        $scopes = array_values(array_filter($scopes, 'is_string'));
+
+        return match (true) {
             in_array('admin', $scopes, true) => ['read', 'write', 'destructive', 'admin'],
             in_array('destructive', $scopes, true) => ['read', 'write', 'destructive'],
             in_array('write', $scopes, true) => ['read', 'write'],
             default => in_array('read', $scopes, true) ? ['read'] : [],
         };
-
-        $required = $this->requiredScope();
-
-        if (!in_array($required, $effective, true)) {
-            throw new DisplayException(__('exceptions.mcp.scope_denied', ['scope' => $required]));
-        }
     }
 
     private function requiredScope(): string
