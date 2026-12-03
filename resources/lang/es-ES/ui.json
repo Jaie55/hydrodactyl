@@ -2128,6 +2128,7 @@
             "logs_missing": "No se encontraron archivos de log en /logs. Indica una ruta explícita para leer otro archivo.",
             "permission_denied": "No tienes el permiso [:permission] para este servidor.",
             "root_admin_only": "Solo los administradores root pueden listar todos los servidores del panel.",
+            "schedule_not_found": "No se encontró la tarea programada para este servidor.",
             "server_not_found": "No se encontró el servidor o no tienes acceso a él.",
             "server_offline": "El servidor está apagado y no puede aceptar comandos de consola.",
             "subuser_not_found": "No se encontró el subusuario para este servidor."

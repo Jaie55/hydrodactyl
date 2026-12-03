@@ -6,6 +6,7 @@ use Pterodactyl\Models\User;
 use Pterodactyl\Models\Server;
 use Pterodactyl\Models\Subuser;
 use Pterodactyl\Models\Database;
+use Pterodactyl\Models\Schedule;
 use Pterodactyl\Models\Allocation;
 use Pterodactyl\Exceptions\DisplayException;
 use Pterodactyl\Exceptions\Http\Server\ServerStateConflictException;
@@ -98,5 +99,20 @@ class ServerAccess
         }
 
         return $database;
+    }
+
+    /**
+     * Find a schedule that belongs to the server.
+     */
+    public function schedule(Server $server, int $scheduleId): Schedule
+    {
+        /** @var Schedule|null $schedule */
+        $schedule = $server->schedules()->whereKey($scheduleId)->first();
+
+        if (is_null($schedule)) {
+            throw new DisplayException(__('exceptions.mcp.schedule_not_found'));
+        }
+
+        return $schedule;
     }
 }

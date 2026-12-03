@@ -2166,6 +2166,7 @@
             "logs_missing": "No log files were found in /logs. Pass an explicit path to read another file.",
             "permission_denied": "You do not have the [:permission] permission for this server.",
             "root_admin_only": "Only root administrators can list every server on the panel.",
+            "schedule_not_found": "Schedule not found for this server.",
             "server_not_found": "Server not found or you do not have access to it.",
             "server_offline": "The server is offline and cannot accept console commands.",
             "subuser_not_found": "Subuser not found for this server."

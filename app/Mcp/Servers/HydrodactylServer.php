@@ -3,6 +3,7 @@
 namespace Pterodactyl\Mcp\Servers;
 
 use Laravel\Mcp\Server;
+use Pterodactyl\Mcp\Tools\SetEggTool;
 use Laravel\Mcp\Server\Attributes\Name;
 use Pterodactyl\Mcp\Tools\ReadFileTool;
 use Pterodactyl\Mcp\Tools\GetServerTool;
@@ -12,16 +13,21 @@ use Pterodactyl\Mcp\Tools\RenameFileTool;
 use Laravel\Mcp\Server\Attributes\Version;
 use Pterodactyl\Mcp\Tools\DeleteFilesTool;
 use Pterodactyl\Mcp\Tools\ListServersTool;
+use Pterodactyl\Mcp\Tools\RunScheduleTool;
 use Pterodactyl\Mcp\Tools\ListSubusersTool;
 use Pterodactyl\Mcp\Tools\RenameServerTool;
 use Pterodactyl\Mcp\Tools\CreateSubuserTool;
 use Pterodactyl\Mcp\Tools\DeleteSubuserTool;
 use Pterodactyl\Mcp\Tools\GetServerLogsTool;
 use Pterodactyl\Mcp\Tools\ListDatabasesTool;
+use Pterodactyl\Mcp\Tools\ListSchedulesTool;
 use Pterodactyl\Mcp\Tools\UpdateSubuserTool;
 use Pterodactyl\Mcp\Tools\CreateDatabaseTool;
+use Pterodactyl\Mcp\Tools\CreateScheduleTool;
 use Pterodactyl\Mcp\Tools\DeleteDatabaseTool;
+use Pterodactyl\Mcp\Tools\DeleteScheduleTool;
 use Pterodactyl\Mcp\Tools\SetDockerImageTool;
+use Pterodactyl\Mcp\Tools\UpdateScheduleTool;
 use Pterodactyl\Mcp\Tools\CreateDirectoryTool;
 use Pterodactyl\Mcp\Tools\ListAllocationsTool;
 use Pterodactyl\Mcp\Tools\ReinstallServerTool;
@@ -35,6 +41,8 @@ use Pterodactyl\Mcp\Tools\GetServerActivityTool;
 use Pterodactyl\Mcp\Tools\GetServerResourcesTool;
 use Pterodactyl\Mcp\Tools\SendConsoleCommandTool;
 use Pterodactyl\Mcp\Tools\SetPrimaryAllocationTool;
+use Pterodactyl\Mcp\Tools\UpdateStartupCommandTool;
+use Pterodactyl\Mcp\Tools\UpdateStartupVariableTool;
 use Pterodactyl\Mcp\Tools\GetDatabaseCredentialsTool;
 use Pterodactyl\Mcp\Tools\RotateDatabasePasswordTool;
 
@@ -72,6 +80,14 @@ class HydrodactylServer extends Server
         RenameServerTool::class,
         ReinstallServerTool::class,
         SetDockerImageTool::class,
+        SetEggTool::class,
+        UpdateStartupVariableTool::class,
+        UpdateStartupCommandTool::class,
+        ListSchedulesTool::class,
+        CreateScheduleTool::class,
+        UpdateScheduleTool::class,
+        DeleteScheduleTool::class,
+        RunScheduleTool::class,
         SendPowerActionTool::class,
         SendConsoleCommandTool::class,
         WriteFileTool::class,
