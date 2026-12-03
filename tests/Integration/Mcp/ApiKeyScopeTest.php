@@ -146,4 +146,24 @@ class ApiKeyScopeTest extends ClientApiIntegrationTestCase
 
         $response->assertOk();
     }
+
+    public function testAccountApiKeyStoresMcpScopes(): void
+    {
+        /** @var User $user */
+        $user = User::factory()->create();
+
+        $response = $this->actingAs($user)->postJson('/api/client/account/api-keys', [
+            'description' => 'MCP read key',
+            'allowed_ips' => [],
+            'mcp_scopes' => ['read'],
+        ]);
+
+        $response->assertOk()
+            ->assertJsonPath('attributes.mcp_scopes', ['read']);
+
+        /** @var ApiKey $key */
+        $key = ApiKey::query()->where('user_id', $user->id)->firstOrFail();
+
+        $this->assertSame(['read'], $key->mcp_scopes);
+    }
 }
