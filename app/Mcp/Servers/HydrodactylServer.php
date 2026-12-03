@@ -5,10 +5,12 @@ namespace Pterodactyl\Mcp\Servers;
 use Laravel\Mcp\Server;
 use Pterodactyl\Mcp\Tools\SetEggTool;
 use Laravel\Mcp\Server\Attributes\Name;
+use Pterodactyl\Mcp\Tools\CopyFileTool;
 use Pterodactyl\Mcp\Tools\ReadFileTool;
 use Pterodactyl\Mcp\Tools\GetServerTool;
 use Pterodactyl\Mcp\Tools\ListFilesTool;
 use Pterodactyl\Mcp\Tools\WriteFileTool;
+use Pterodactyl\Mcp\Tools\ChmodFilesTool;
 use Pterodactyl\Mcp\Tools\RenameFileTool;
 use Laravel\Mcp\Server\Attributes\Version;
 use Pterodactyl\Mcp\Tools\DeleteFilesTool;
@@ -19,6 +21,7 @@ use Pterodactyl\Mcp\Tools\CreateBackupTool;
 use Pterodactyl\Mcp\Tools\DeleteBackupTool;
 use Pterodactyl\Mcp\Tools\ListSubusersTool;
 use Pterodactyl\Mcp\Tools\RenameServerTool;
+use Pterodactyl\Mcp\Tools\CompressFilesTool;
 use Pterodactyl\Mcp\Tools\CreateSubuserTool;
 use Pterodactyl\Mcp\Tools\DeleteSubuserTool;
 use Pterodactyl\Mcp\Tools\GetServerLogsTool;
@@ -28,6 +31,7 @@ use Pterodactyl\Mcp\Tools\RestoreBackupTool;
 use Pterodactyl\Mcp\Tools\UpdateSubuserTool;
 use Pterodactyl\Mcp\Tools\CreateDatabaseTool;
 use Pterodactyl\Mcp\Tools\CreateScheduleTool;
+use Pterodactyl\Mcp\Tools\DecompressFileTool;
 use Pterodactyl\Mcp\Tools\DeleteDatabaseTool;
 use Pterodactyl\Mcp\Tools\DeleteScheduleTool;
 use Pterodactyl\Mcp\Tools\DownloadBackupTool;
@@ -40,12 +44,14 @@ use Pterodactyl\Mcp\Tools\SendPowerActionTool;
 use Laravel\Mcp\Server\Attributes\Instructions;
 use Pterodactyl\Mcp\Tools\CreateAllocationTool;
 use Pterodactyl\Mcp\Tools\DeleteAllocationTool;
+use Pterodactyl\Mcp\Tools\GetFileUploadUrlTool;
 use Pterodactyl\Mcp\Tools\GetServerStartupTool;
 use Pterodactyl\Mcp\Tools\ToggleBackupLockTool;
 use Pterodactyl\Mcp\Tools\UpdateAllocationTool;
 use Pterodactyl\Mcp\Tools\GetServerActivityTool;
 use Pterodactyl\Mcp\Tools\CreateScheduleTaskTool;
 use Pterodactyl\Mcp\Tools\DeleteScheduleTaskTool;
+use Pterodactyl\Mcp\Tools\GetFileDownloadUrlTool;
 use Pterodactyl\Mcp\Tools\GetServerResourcesTool;
 use Pterodactyl\Mcp\Tools\SendConsoleCommandTool;
 use Pterodactyl\Mcp\Tools\UpdateScheduleTaskTool;
@@ -112,5 +118,11 @@ class HydrodactylServer extends Server
         CreateDirectoryTool::class,
         RenameFileTool::class,
         DeleteFilesTool::class,
+        CopyFileTool::class,
+        CompressFilesTool::class,
+        DecompressFileTool::class,
+        ChmodFilesTool::class,
+        GetFileDownloadUrlTool::class,
+        GetFileUploadUrlTool::class,
     ];
 }

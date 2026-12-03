@@ -28,9 +28,17 @@ class ListFilesTool extends ServerTool
 
         $contents = $this->daemon->files($server)->setServer($server)->getDirectory($directory);
 
+        $limit = min(max((int) $request->get('limit', 100), 1), 1000);
+        $offset = max((int) $request->get('offset', 0), 0);
+        $total = count($contents);
+
         return Response::structured([
             'uuid' => $server->uuid,
             'directory' => $directory,
+            'total' => $total,
+            'limit' => $limit,
+            'offset' => $offset,
+            'has_more' => ($offset + $limit) < $total,
             'files' => array_map(fn (array $file) => [
                 'name' => $file['name'] ?? null,
                 'size' => $file['size'] ?? 0,
@@ -41,7 +49,7 @@ class ListFilesTool extends ServerTool
                 'mimetype' => $file['mime'] ?? 'application/octet-stream',
                 'created_at' => $file['created'] ?? null,
                 'modified_at' => $file['modified'] ?? null,
-            ], $contents),
+            ], array_slice($contents, $offset, $limit)),
         ]);
     }
 
@@ -54,6 +62,12 @@ class ListFilesTool extends ServerTool
             'directory' => $schema->string()
                 ->description('Absolute directory path from the server root.')
                 ->default('/'),
+            'limit' => $schema->integer()
+                ->description('Maximum number of entries to return (1-1000).')
+                ->default(100),
+            'offset' => $schema->integer()
+                ->description('Number of entries to skip.')
+                ->default(0),
         ];
     }
 }
