@@ -13,12 +13,18 @@ use Laravel\Mcp\Server\Attributes\Version;
 use Pterodactyl\Mcp\Tools\DeleteFilesTool;
 use Pterodactyl\Mcp\Tools\ListServersTool;
 use Pterodactyl\Mcp\Tools\ListSubusersTool;
+use Pterodactyl\Mcp\Tools\RenameServerTool;
 use Pterodactyl\Mcp\Tools\CreateSubuserTool;
 use Pterodactyl\Mcp\Tools\DeleteSubuserTool;
 use Pterodactyl\Mcp\Tools\GetServerLogsTool;
+use Pterodactyl\Mcp\Tools\ListDatabasesTool;
 use Pterodactyl\Mcp\Tools\UpdateSubuserTool;
+use Pterodactyl\Mcp\Tools\CreateDatabaseTool;
+use Pterodactyl\Mcp\Tools\DeleteDatabaseTool;
+use Pterodactyl\Mcp\Tools\SetDockerImageTool;
 use Pterodactyl\Mcp\Tools\CreateDirectoryTool;
 use Pterodactyl\Mcp\Tools\ListAllocationsTool;
+use Pterodactyl\Mcp\Tools\ReinstallServerTool;
 use Pterodactyl\Mcp\Tools\SendPowerActionTool;
 use Laravel\Mcp\Server\Attributes\Instructions;
 use Pterodactyl\Mcp\Tools\CreateAllocationTool;
@@ -29,6 +35,8 @@ use Pterodactyl\Mcp\Tools\GetServerActivityTool;
 use Pterodactyl\Mcp\Tools\GetServerResourcesTool;
 use Pterodactyl\Mcp\Tools\SendConsoleCommandTool;
 use Pterodactyl\Mcp\Tools\SetPrimaryAllocationTool;
+use Pterodactyl\Mcp\Tools\GetDatabaseCredentialsTool;
+use Pterodactyl\Mcp\Tools\RotateDatabasePasswordTool;
 
 #[Name('Hydrodactyl')]
 #[Version('1.0.0')]
@@ -56,6 +64,14 @@ class HydrodactylServer extends Server
         CreateSubuserTool::class,
         UpdateSubuserTool::class,
         DeleteSubuserTool::class,
+        ListDatabasesTool::class,
+        CreateDatabaseTool::class,
+        RotateDatabasePasswordTool::class,
+        DeleteDatabaseTool::class,
+        GetDatabaseCredentialsTool::class,
+        RenameServerTool::class,
+        ReinstallServerTool::class,
+        SetDockerImageTool::class,
         SendPowerActionTool::class,
         SendConsoleCommandTool::class,
         WriteFileTool::class,

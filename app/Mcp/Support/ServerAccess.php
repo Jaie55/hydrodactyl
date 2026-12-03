@@ -5,6 +5,7 @@ namespace Pterodactyl\Mcp\Support;
 use Pterodactyl\Models\User;
 use Pterodactyl\Models\Server;
 use Pterodactyl\Models\Subuser;
+use Pterodactyl\Models\Database;
 use Pterodactyl\Models\Allocation;
 use Pterodactyl\Exceptions\DisplayException;
 use Pterodactyl\Exceptions\Http\Server\ServerStateConflictException;
@@ -82,5 +83,20 @@ class ServerAccess
         }
 
         return $subuser;
+    }
+
+    /**
+     * Find a database that belongs to the server.
+     */
+    public function database(Server $server, int $databaseId): Database
+    {
+        /** @var Database|null $database */
+        $database = $server->databases()->whereKey($databaseId)->first();
+
+        if (is_null($database)) {
+            throw new DisplayException(__('exceptions.mcp.database_not_found'));
+        }
+
+        return $database;
     }
 }

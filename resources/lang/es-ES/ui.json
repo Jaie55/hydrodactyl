@@ -2121,6 +2121,7 @@
             "account_required": "Esta herramienta requiere una cuenta autenticada.",
             "allocation_not_found": "No se encontró la asignación para este servidor.",
             "content_too_large": "El contenido supera el tamaño máximo de edición de :bytes bytes.",
+            "database_not_found": "No se encontró la base de datos para este servidor.",
             "empty_command": "El comando no puede estar vacío.",
             "files_required": "Debes indicar al menos un archivo o directorio.",
             "invalid_power_signal": "Señal de energía no válida. Usa start, stop, restart o kill.",

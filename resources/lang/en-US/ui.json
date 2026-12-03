@@ -2159,6 +2159,7 @@
             "account_required": "This tool requires an authenticated account.",
             "allocation_not_found": "Allocation not found for this server.",
             "content_too_large": "The content exceeds the maximum edit size of :bytes bytes.",
+            "database_not_found": "Database not found for this server.",
             "empty_command": "The command cannot be empty.",
             "files_required": "At least one file or directory must be specified.",
             "invalid_power_signal": "Invalid power signal. Use start, stop, restart or kill.",
