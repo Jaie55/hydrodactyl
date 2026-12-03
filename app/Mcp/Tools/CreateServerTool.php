@@ -35,6 +35,11 @@ class CreateServerTool extends AdminTool
             throw new DisplayException(__('exceptions.mcp.egg_not_found'));
         }
 
+        $nestId = (int) $request->get('nest_id', $egg->nest_id);
+        if ($nestId !== $egg->nest_id) {
+            throw new DisplayException(__('exceptions.mcp.egg_nest_mismatch'));
+        }
+
         $images = $egg->docker_images ?? [];
         $image = (string) ($request->get('image') ?? (reset($images) ?: ''));
 
@@ -45,7 +50,7 @@ class CreateServerTool extends AdminTool
             'owner_id' => $request->get('owner_id'),
             'node_id' => $request->get('node_id'),
             'allocation_id' => $request->get('allocation_id'),
-            'nest_id' => $request->get('nest_id', $egg->nest_id),
+            'nest_id' => $nestId,
             'egg_id' => $egg->id,
             'memory' => $request->get('memory'),
             'swap' => $request->get('swap', 0),
@@ -76,6 +81,12 @@ class CreateServerTool extends AdminTool
             ->all();
 
         $rules['description'] = ['nullable', 'string'];
+        $rules['allocation_id'] = [
+            'required',
+            'bail',
+            'unique:servers',
+            Rule::exists('allocations', 'id')->where('node_id', (int) $data['node_id'])->whereNull('server_id'),
+        ];
         $rules['allocation_additional.*'] = [
             'integer',
             Rule::exists('allocations', 'id')->where('node_id', (int) $data['node_id'])->whereNull('server_id'),

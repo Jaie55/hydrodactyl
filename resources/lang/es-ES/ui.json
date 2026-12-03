@@ -2125,6 +2125,7 @@
             "cannot_delete_self": "No puedes eliminar tu propia cuenta.",
             "content_too_large": "El contenido supera el tamaño máximo de edición de :bytes bytes.",
             "database_not_found": "No se encontró la base de datos para este servidor.",
+            "egg_nest_mismatch": "La plantilla no pertenece al nido indicado.",
             "egg_not_found": "No se encontró la plantilla.",
             "empty_command": "El comando no puede estar vacío.",
             "files_required": "Debes indicar al menos un archivo o directorio.",

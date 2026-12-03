@@ -2163,6 +2163,7 @@
             "cannot_delete_self": "You cannot delete your own account.",
             "content_too_large": "The content exceeds the maximum edit size of :bytes bytes.",
             "database_not_found": "Database not found for this server.",
+            "egg_nest_mismatch": "The egg does not belong to the requested nest.",
             "egg_not_found": "Egg not found.",
             "empty_command": "The command cannot be empty.",
             "files_required": "At least one file or directory must be specified.",
