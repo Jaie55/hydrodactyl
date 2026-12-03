@@ -2,49 +2,42 @@
 
 namespace Pterodactyl\Http\Controllers\Admin\Api;
 
-use Carbon\CarbonImmutable;
-use Illuminate\Http\Request;
-use Pterodactyl\Models\Node;
 use Pterodactyl\Models\Egg;
+use Illuminate\Http\Request;
 use Pterodactyl\Models\Nest;
-use Pterodactyl\Models\Mount;
+use Pterodactyl\Models\Node;
 use Pterodactyl\Models\User;
+use Pterodactyl\Models\Mount;
 use Pterodactyl\Models\Server;
 use Pterodactyl\Models\Database;
 use Pterodactyl\Models\Location;
+use Illuminate\Http\JsonResponse;
+use Pterodactyl\Models\Allocation;
 use Pterodactyl\Models\EggVariable;
 use Pterodactyl\Models\MountServer;
 use Pterodactyl\Models\DatabaseHost;
-use Illuminate\Http\JsonResponse;
-use Pterodactyl\Models\Allocation;
-use Pterodactyl\Models\ServerTransfer;
-use Pterodactyl\Enums\Daemon\JwtScope;
 use Spatie\QueryBuilder\QueryBuilder;
 use Spatie\QueryBuilder\AllowedFilter;
-use Illuminate\Database\ConnectionInterface;
 use Pterodactyl\Exceptions\DisplayException;
 use Pterodactyl\Http\Controllers\Controller;
-use Pterodactyl\Services\Nodes\NodeJWTService;
 use Illuminate\Validation\ValidationException;
-use Pterodactyl\Http\Requests\Admin\ServerFormRequest;
-use Pterodactyl\Repositories\Eloquent\NestRepository;
-use Pterodactyl\Repositories\Eloquent\NodeRepository;
-use Pterodactyl\Repositories\Eloquent\MountRepository;
+use Pterodactyl\Models\Filters\AdminServerFilter;
 use Pterodactyl\Services\Servers\SuspensionService;
 use Pterodactyl\Services\Servers\EnvironmentService;
-use Pterodactyl\Models\Filters\AdminServerFilter;
-use Pterodactyl\Services\Servers\ServerDeletionService;
-use Pterodactyl\Services\Servers\ReinstallServerService;
+use Pterodactyl\Repositories\Eloquent\NestRepository;
+use Pterodactyl\Http\Requests\Admin\ServerFormRequest;
+use Pterodactyl\Repositories\Eloquent\MountRepository;
 use Pterodactyl\Services\Servers\ServerCreationService;
+use Pterodactyl\Services\Servers\ServerDeletionService;
+use Pterodactyl\Services\Servers\ServerTransferService;
+use Pterodactyl\Services\Servers\ReinstallServerService;
+use Pterodactyl\Exceptions\Model\DataValidationException;
 use Pterodactyl\Services\Servers\BuildModificationService;
 use Pterodactyl\Services\Databases\DatabasePasswordService;
+use Pterodactyl\Services\Servers\DetailsModificationService;
 use Pterodactyl\Services\Servers\StartupModificationService;
 use Pterodactyl\Services\Databases\DatabaseManagementService;
-use Pterodactyl\Exceptions\Model\DataValidationException;
-use Pterodactyl\Services\Servers\DetailsModificationService;
-use Pterodactyl\Repositories\Wings\DaemonTransferRepository;
 use Pterodactyl\Contracts\Repository\ServerRepositoryInterface;
-use Pterodactyl\Contracts\Repository\AllocationRepositoryInterface;
 use Pterodactyl\Http\Requests\Admin\Servers\Databases\StoreServerDatabaseRequest;
 
 class ServerController extends Controller
@@ -53,22 +46,18 @@ class ServerController extends Controller
      * ServerController constructor.
      */
     public function __construct(
-        private AllocationRepositoryInterface $allocationRepository,
         private BuildModificationService $buildModificationService,
-        private ConnectionInterface $connection,
-        private DaemonTransferRepository $daemonTransferRepository,
         private DatabaseManagementService $databaseManagementService,
         private DatabasePasswordService $databasePasswordService,
         private DetailsModificationService $detailsModificationService,
         private EnvironmentService $environmentService,
         private MountRepository $mountRepository,
         private NestRepository $nestRepository,
-        private NodeJWTService $nodeJWTService,
-        private NodeRepository $nodeRepository,
         private ReinstallServerService $reinstallService,
         private ServerDeletionService $deletionService,
         private ServerRepositoryInterface $repository,
         private ServerCreationService $serverCreationService,
+        private ServerTransferService $serverTransferService,
         private StartupModificationService $startupModificationService,
         private SuspensionService $suspensionService,
     ) {
@@ -363,16 +352,13 @@ class ServerController extends Controller
         return response()->json(['data' => $this->transform($server)], JsonResponse::HTTP_CREATED);
     }
 
-
     /**
      * Return the data needed to manage a server (transfer options, state).
      */
     public function manage(Server $server): JsonResponse
     {
         if ($server->status === Server::STATUS_INSTALL_FAILED) {
-            throw new DisplayException(
-                __('exceptions.admin.server_failed_install')
-            );
+            throw new DisplayException(__('exceptions.admin.server_failed_install'));
         }
 
         $server->loadMissing('transfer');
@@ -476,40 +462,12 @@ class ServerController extends Controller
             'allocation_additional' => 'nullable|array',
         ]);
 
-        $nodeId = (int) $validated['node_id'];
-        $allocationId = (int) $validated['allocation_id'];
-        $additional = array_map('intval', $validated['allocation_additional'] ?? []);
-
-        $node = $this->nodeRepository->getNodeWithResourceUsage($nodeId);
-        if (!$node->isViable($server->memory, $server->disk)) {
-            throw new DisplayException(trans('admin.server.alerts.transfer_not_viable'));
-        }
-
-        $server->validateTransferState();
-
-        $this->connection->transaction(function () use ($server, $nodeId, $allocationId, $additional) {
-            $transfer = new ServerTransfer();
-            $transfer->server_id = $server->id;
-            $transfer->old_node = $server->node_id;
-            $transfer->new_node = $nodeId;
-            $transfer->old_allocation = $server->allocation_id;
-            $transfer->new_allocation = $allocationId;
-            $transfer->old_additional_allocations = $server->allocations->where('id', '!=', $server->allocation_id)->pluck('id');
-            $transfer->new_additional_allocations = $additional;
-            $transfer->save();
-
-            $this->assignAllocationsToServer($server, $nodeId, $allocationId, $additional);
-
-            $token = $this->nodeJWTService
-                ->setExpiresAt(CarbonImmutable::now()->addMinutes(15))
-                ->setSubject($server->uuid)
-                ->setScopes(JwtScope::ServerTransfer)
-                ->handle($transfer->newNode, $server->uuid, 'sha256');
-
-            $this->daemonTransferRepository->setServer($server)->notify($transfer->newNode, $token);
-
-            return $transfer;
-        });
+        $this->serverTransferService->handle(
+            $server,
+            (int) $validated['node_id'],
+            (int) $validated['allocation_id'],
+            array_map('intval', $validated['allocation_additional'] ?? []),
+        );
 
         return response()->json(['data' => $this->transform($server->fresh())]);
     }
@@ -643,21 +601,6 @@ class ServerController extends Controller
         $this->deletionService->withForce($request->boolean('force_delete'))->handle($server);
 
         return response()->json([], JsonResponse::HTTP_NO_CONTENT);
-    }
-
-    /**
-     * Assign the given allocations to the server.
-     */
-    private function assignAllocationsToServer(Server $server, int $nodeId, int $allocationId, array $additional): void
-    {
-        $allocations = $additional;
-        $allocations[] = $allocationId;
-
-        $ids = $this->allocationRepository->getUnassignedAllocationIds($nodeId, $allocations);
-
-        if (!empty($ids)) {
-            $this->allocationRepository->updateWhereIn('id', $ids, ['server_id' => $server->id]);
-        }
     }
 
     /**

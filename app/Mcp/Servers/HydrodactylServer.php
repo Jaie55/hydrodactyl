@@ -42,6 +42,7 @@ use Pterodactyl\Mcp\Tools\CreateBackupTool;
 use Pterodactyl\Mcp\Tools\CreateServerTool;
 use Pterodactyl\Mcp\Tools\DeleteBackupTool;
 use Pterodactyl\Mcp\Tools\DeleteServerTool;
+use Pterodactyl\Mcp\Tools\GetElytraJobTool;
 use Pterodactyl\Mcp\Tools\GetServerTpsTool;
 use Pterodactyl\Mcp\Tools\ListSubusersTool;
 use Pterodactyl\Mcp\Tools\RenameServerTool;
@@ -62,11 +63,14 @@ use Pterodactyl\Mcp\Tools\DecompressFileTool;
 use Pterodactyl\Mcp\Tools\DeleteDatabaseTool;
 use Pterodactyl\Mcp\Tools\DeleteScheduleTool;
 use Pterodactyl\Mcp\Tools\DownloadBackupTool;
+use Pterodactyl\Mcp\Tools\ListElytraJobsTool;
 use Pterodactyl\Mcp\Tools\SetDockerImageTool;
+use Pterodactyl\Mcp\Tools\TransferServerTool;
 use Pterodactyl\Mcp\Tools\UpdateScheduleTool;
 use Pterodactyl\Mcp\Tools\UpdateSettingsTool;
 use Pterodactyl\Mcp\Prompts\AuditServerPrompt;
 use Pterodactyl\Mcp\Resources\ServersResource;
+use Pterodactyl\Mcp\Tools\CancelElytraJobTool;
 use Pterodactyl\Mcp\Tools\CreateDirectoryTool;
 use Pterodactyl\Mcp\Tools\ListAllocationsTool;
 use Pterodactyl\Mcp\Tools\ReinstallServerTool;
@@ -81,12 +85,15 @@ use Pterodactyl\Mcp\Tools\ListAdminServersTool;
 use Pterodactyl\Mcp\Tools\ToggleBackupLockTool;
 use Pterodactyl\Mcp\Tools\UpdateAllocationTool;
 use Pterodactyl\Mcp\Tools\GetServerActivityTool;
+use Pterodactyl\Mcp\Tools\UpdateServerBuildTool;
 use Pterodactyl\Mcp\Tools\CreateScheduleTaskTool;
 use Pterodactyl\Mcp\Tools\DeleteScheduleTaskTool;
 use Pterodactyl\Mcp\Tools\GetFileDownloadUrlTool;
 use Pterodactyl\Mcp\Tools\GetServerResourcesTool;
 use Pterodactyl\Mcp\Tools\SendConsoleCommandTool;
 use Pterodactyl\Mcp\Tools\UpdateScheduleTaskTool;
+use Pterodactyl\Mcp\Tools\SetServerSuspensionTool;
+use Pterodactyl\Mcp\Tools\UpdateServerDetailsTool;
 use Pterodactyl\Mcp\Tools\SetPrimaryAllocationTool;
 use Pterodactyl\Mcp\Tools\UpdateStartupCommandTool;
 use Pterodactyl\Mcp\Tools\UpdateStartupVariableTool;
@@ -185,10 +192,17 @@ class HydrodactylServer extends Server
         ListAdminServersTool::class,
         CreateServerTool::class,
         DeleteServerTool::class,
+        UpdateServerBuildTool::class,
+        UpdateServerDetailsTool::class,
+        SetServerSuspensionTool::class,
+        TransferServerTool::class,
         GetSettingsTool::class,
         UpdateSettingsTool::class,
         GetServerConsoleTool::class,
         GetServerTpsTool::class,
+        ListElytraJobsTool::class,
+        GetElytraJobTool::class,
+        CancelElytraJobTool::class,
     ];
 
     protected array $resources = [

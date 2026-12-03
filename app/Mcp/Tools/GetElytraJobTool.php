@@ -1,0 +1,60 @@
+<?php
+
+namespace Pterodactyl\Mcp\Tools;
+
+use Laravel\Mcp\Request;
+use Laravel\Mcp\Response;
+use Laravel\Mcp\ResponseFactory;
+use Pterodactyl\Mcp\Support\ServerAccess;
+use Pterodactyl\Exceptions\DisplayException;
+use Pterodactyl\Mcp\Support\ElytraJobAccess;
+use Laravel\Mcp\Server\Attributes\Description;
+use Illuminate\Contracts\JsonSchema\JsonSchema;
+use Pterodactyl\Services\Elytra\ElytraJobService;
+use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
+
+#[Description('Get the status of an Elytra job.')]
+#[IsReadOnly]
+class GetElytraJobTool extends ServerTool
+{
+    public function __construct(ServerAccess $access, private ElytraJobService $jobs)
+    {
+        parent::__construct($access);
+    }
+
+    protected function execute(Request $request): Response|ResponseFactory
+    {
+        $user = $this->user($request);
+        $server = $this->server($request);
+
+        ElytraJobAccess::ensureElytra($server);
+
+        $jobId = (string) $request->get('job_id');
+
+        try {
+            $job = $this->jobs->getJobStatus($server, $jobId);
+        } catch (\Throwable $exception) {
+            throw new DisplayException($exception->getMessage(), $exception);
+        }
+
+        if (is_null($job)) {
+            throw new DisplayException(__('exceptions.mcp.job_not_found'));
+        }
+
+        $handler = ElytraJobAccess::handler($this->jobs, (string) $job['type']);
+        ElytraJobAccess::authorize($user, $server, $job, $handler, 'show');
+
+        return Response::structured([
+            'uuid' => $server->uuid,
+            'job' => $job,
+        ]);
+    }
+
+    public function schema(JsonSchema $schema): array
+    {
+        return [
+            'server' => $schema->string()->description('The UUID of the server.')->required(),
+            'job_id' => $schema->string()->description('The Elytra job UUID.')->required(),
+        ];
+    }
+}

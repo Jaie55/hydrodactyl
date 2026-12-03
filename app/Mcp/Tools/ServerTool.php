@@ -15,6 +15,7 @@ use Pterodactyl\Exceptions\DisplayException;
 use Illuminate\Validation\ValidationException;
 use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
 abstract class ServerTool extends Tool
 {
@@ -38,6 +39,8 @@ abstract class ServerTool extends Tool
             $message = collect($exception->errors())->flatten()->first();
 
             return Response::error(is_string($message) ? $message : $exception->getMessage());
+        } catch (HttpExceptionInterface $exception) {
+            return Response::error($exception->getMessage() ?: class_basename($exception));
         }
     }
 
