@@ -146,6 +146,16 @@ class ConsoleResourcePromptTest extends ClientApiIntegrationTestCase
             ->assertSee('Never change configuration during an audit.');
     }
 
+    public function testServerResourceReturnsInvalidParamsForMissingServer(): void
+    {
+        /** @var User $user */
+        $user = User::factory()->create();
+
+        HydrodactylServer::actingAs($user)
+            ->resource(ServerResource::class, ['server' => '00000000-0000-0000-0000-000000000000'])
+            ->assertHasErrors(['Server not found']);
+    }
+
     public function testPromptArgumentsAreValidated(): void
     {
         /** @var User $user */

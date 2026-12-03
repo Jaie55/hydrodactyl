@@ -9,7 +9,7 @@ use Pterodactyl\Models\Server;
 use Laravel\Mcp\Server\Resource;
 use Laravel\Mcp\Server\Attributes\Uri;
 use Laravel\Mcp\Server\Attributes\MimeType;
-use Laravel\Mcp\Exceptions\JsonRpcException;
+use Illuminate\Validation\ValidationException;
 use Laravel\Mcp\Server\Attributes\Description;
 
 #[Description('Every game server the authenticated account can access.')]
@@ -26,7 +26,7 @@ class ServersResource extends Resource
         $user = $request->user();
 
         if (!$user instanceof User) {
-            throw new JsonRpcException(__('exceptions.mcp.account_required'), -32602);
+            throw ValidationException::withMessages(['auth' => __('exceptions.mcp.account_required')]);
         }
 
         $servers = Server::query()

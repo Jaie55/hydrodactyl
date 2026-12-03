@@ -9,7 +9,7 @@ use Pterodactyl\Models\Server;
 use Laravel\Mcp\Server\Resource;
 use Laravel\Mcp\Support\UriTemplate;
 use Laravel\Mcp\Server\Attributes\MimeType;
-use Laravel\Mcp\Exceptions\JsonRpcException;
+use Illuminate\Validation\ValidationException;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Contracts\HasUriTemplate;
 
@@ -31,7 +31,7 @@ class ServerResource extends Resource implements HasUriTemplate
         $user = $request->user();
 
         if (!$user instanceof User) {
-            throw new JsonRpcException(__('exceptions.mcp.account_required'), -32602);
+            throw ValidationException::withMessages(['auth' => __('exceptions.mcp.account_required')]);
         }
 
         $server = Server::query()
@@ -44,7 +44,7 @@ class ServerResource extends Resource implements HasUriTemplate
             || (!$user->root_admin && $user->id !== $server->owner_id
                 && !$server->subusers()->where('user_id', $user->id)->exists())
         ) {
-            throw new JsonRpcException(__('exceptions.mcp.server_not_found'), -32602);
+            throw ValidationException::withMessages(['uri' => __('exceptions.mcp.server_not_found')]);
         }
 
         return Response::json([
