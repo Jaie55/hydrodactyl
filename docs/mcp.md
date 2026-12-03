@@ -2,6 +2,8 @@
 
 Hydrodactyl ships an optional [Model Context Protocol](https://modelcontextprotocol.io) endpoint that lets AI assistants inspect and manage game servers through the panel.
 
+The server speaks the **`2026-07-28`** protocol revision by default and keeps compatibility with legacy `initialize` clients (`2025-11-25`, `2025-06-18` and `2025-03-26`). Modern clients discover the server with `server/discover` and send their protocol version and capabilities in each request's `_meta`.
+
 The endpoint is **client-scoped**: an assistant acts with the account API key it connects with and can only reach servers that account owns or is a subuser of, with the same permissions the panel enforces everywhere else. Root administrators can use the same tools on any server.
 
 The feature is **disabled by default** and must be enabled from the admin settings.
@@ -19,6 +21,15 @@ https://your-panel.example.com/mcp
 ```
 
 When the feature is disabled the route returns `404`, even for authenticated requests.
+
+## Protocol compatibility
+
+The endpoint is built on [`laravel/mcp`](https://github.com/laravel/mcp) and implements revision `2026-07-28`:
+
+- Modern clients call `server/discover` and send `_meta` with `io.modelcontextprotocol/protocolVersion` and `io.modelcontextprotocol/clientCapabilities`.
+- Modern HTTP requests must also carry the `MCP-Protocol-Version` and `Mcp-Method` headers, plus `Mcp-Name` for `tools/call`, `prompts/get` and `resources/read`. MCP clients handle this automatically.
+- Results include `resultType`, `ttlMs` and `cacheScope`, as required by the revision.
+- Legacy clients that still start with `initialize` are negotiated down to `2025-11-25`, `2025-06-18` or `2025-03-26` and do not need the modern headers.
 
 ## API key scopes
 
@@ -221,5 +232,6 @@ Resources are read-only and respect the same ownership and subuser rules as the 
 | `404` on `/mcp` | The endpoint is disabled in the admin settings.                                           |
 | `401`           | Missing or invalid Bearer token.                                                          |
 | `403`           | The token is an application API key, or the account lacks the required server permission. |
+| `400` header    | A modern client sent a missing or mismatched `MCP-Protocol-Version`, `Mcp-Method` or `Mcp-Name` header. |
 | `scope` error   | The API key has MCP scopes that do not cover the requested tool.                          |
 | Daemon errors   | The node is offline or the server is in a state that does not allow the action.           |

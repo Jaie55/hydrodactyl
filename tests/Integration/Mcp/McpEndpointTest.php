@@ -72,6 +72,122 @@ class McpEndpointTest extends ClientApiIntegrationTestCase
             ->assertJsonPath('errors.0.detail', 'El endpoint MCP requiere una clave de API personal de la cuenta enviada como Bearer token.');
     }
 
+    private function tokenHeaders(User $user): array
+    {
+        $token = $user->createToken('mcp', []);
+
+        return ['Authorization' => 'Bearer ' . $token->accessToken->identifier . $token->plainTextToken];
+    }
+
+    private function modernRequest(string $method, array $params = [], array $headers = []): \Illuminate\Testing\TestResponse
+    {
+        $params['_meta'] = [
+            'io.modelcontextprotocol/protocolVersion' => '2026-07-28',
+            'io.modelcontextprotocol/clientCapabilities' => (object) [],
+            'io.modelcontextprotocol/clientInfo' => ['name' => 'phpunit', 'version' => '1.0.0'],
+        ];
+
+        return $this->postJson('/mcp', [
+            'jsonrpc' => '2.0',
+            'id' => random_int(1, 100000),
+            'method' => $method,
+            'params' => $params,
+        ], array_merge([
+            'MCP-Protocol-Version' => '2026-07-28',
+            'Mcp-Method' => $method,
+        ], $headers));
+    }
+
+    public function testServerDiscoverAdvertisesSupportedProtocol(): void
+    {
+        config()->set('pterodactyl.mcp.enabled', true);
+
+        /** @var User $user */
+        $user = User::factory()->create();
+
+        $response = $this->withHeaders($this->tokenHeaders($user))
+            ->modernRequest('server/discover')
+            ->assertOk();
+
+        $response->assertJsonPath('result.supportedVersions.0', '2026-07-28')
+            ->assertJsonPath('result.resultType', 'complete')
+            ->assertJsonPath('result.cacheScope', 'private');
+
+        /** @var array<string, mixed> $meta */
+        $meta = $response->json('result._meta');
+        $this->assertSame('Hydrodactyl', $meta['io.modelcontextprotocol/serverInfo']['name'] ?? null);
+    }
+
+    public function testModernToolsListIncludesCacheHints(): void
+    {
+        config()->set('pterodactyl.mcp.enabled', true);
+
+        /** @var User $user */
+        $user = User::factory()->create();
+
+        $response = $this->withHeaders($this->tokenHeaders($user))
+            ->modernRequest('tools/list')
+            ->assertOk();
+
+        $response->assertJsonPath('result.resultType', 'complete')
+            ->assertJsonPath('result.cacheScope', 'private');
+
+        /** @var array<int, array<string, mixed>> $tools */
+        $tools = $response->json('result.tools');
+        $this->assertIsArray($tools, (string) $response->getContent());
+        $this->assertSame('list-servers', $tools[0]['name']);
+    }
+
+    public function testModernToolCallRequiresMatchingNameHeader(): void
+    {
+        config()->set('pterodactyl.mcp.enabled', true);
+
+        /** @var User $user */
+        $user = User::factory()->create();
+        $headers = $this->tokenHeaders($user);
+
+        $this->withHeaders($headers)
+            ->modernRequest('tools/call', [
+                'name' => 'list-servers',
+                'arguments' => ['limit' => 1],
+            ], ['Mcp-Name' => 'wrong-tool'])
+            ->assertStatus(400)
+            ->assertJsonPath('error.code', -32020);
+
+        $response = $this->withHeaders($headers)
+            ->modernRequest('tools/call', [
+                'name' => 'list-servers',
+                'arguments' => ['limit' => 1],
+            ], ['Mcp-Name' => 'list-servers'])
+            ->assertOk();
+
+        $response->assertJsonPath('result.resultType', 'complete')
+            ->assertJsonPath('result.structuredContent.total', 0);
+    }
+
+    public function testModernResourcesAndPromptsAreListed(): void
+    {
+        config()->set('pterodactyl.mcp.enabled', true);
+
+        /** @var User $user */
+        $user = User::factory()->create();
+        $headers = $this->tokenHeaders($user);
+
+        $resources = $this->withHeaders($headers)
+            ->modernRequest('resources/list')
+            ->assertOk();
+
+        $resources->assertJsonPath('result.resultType', 'complete')
+            ->assertJsonPath('result.resources.0.name', 'servers');
+
+        $prompts = $this->withHeaders($headers)
+            ->modernRequest('prompts/list')
+            ->assertOk();
+
+        $prompts->assertJsonPath('result.resultType', 'complete')
+            ->assertJsonPath('result.prompts.0.name', 'troubleshoot-server');
+    }
+
     public function testInitializeSucceedsWithAnAccountApiKey(): void
     {
         config()->set('pterodactyl.mcp.enabled', true);
