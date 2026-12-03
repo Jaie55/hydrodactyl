@@ -4,14 +4,24 @@ namespace Pterodactyl\Mcp\Servers;
 
 use Laravel\Mcp\Server;
 use Pterodactyl\Mcp\Tools\SetEggTool;
+use Pterodactyl\Mcp\Tools\GetNodeTool;
+use Pterodactyl\Mcp\Tools\GetUserTool;
 use Laravel\Mcp\Server\Attributes\Name;
 use Pterodactyl\Mcp\Tools\CopyFileTool;
 use Pterodactyl\Mcp\Tools\ReadFileTool;
 use Pterodactyl\Mcp\Tools\GetServerTool;
 use Pterodactyl\Mcp\Tools\ListFilesTool;
+use Pterodactyl\Mcp\Tools\ListNodesTool;
+use Pterodactyl\Mcp\Tools\ListUsersTool;
 use Pterodactyl\Mcp\Tools\WriteFileTool;
 use Pterodactyl\Mcp\Tools\ChmodFilesTool;
+use Pterodactyl\Mcp\Tools\CreateNodeTool;
+use Pterodactyl\Mcp\Tools\CreateUserTool;
+use Pterodactyl\Mcp\Tools\DeleteNodeTool;
+use Pterodactyl\Mcp\Tools\DeleteUserTool;
 use Pterodactyl\Mcp\Tools\RenameFileTool;
+use Pterodactyl\Mcp\Tools\UpdateNodeTool;
+use Pterodactyl\Mcp\Tools\UpdateUserTool;
 use Laravel\Mcp\Server\Attributes\Version;
 use Pterodactyl\Mcp\Tools\DeleteFilesTool;
 use Pterodactyl\Mcp\Tools\ListBackupsTool;
@@ -124,5 +134,15 @@ class HydrodactylServer extends Server
         ChmodFilesTool::class,
         GetFileDownloadUrlTool::class,
         GetFileUploadUrlTool::class,
+        ListUsersTool::class,
+        GetUserTool::class,
+        CreateUserTool::class,
+        UpdateUserTool::class,
+        DeleteUserTool::class,
+        ListNodesTool::class,
+        GetNodeTool::class,
+        CreateNodeTool::class,
+        UpdateNodeTool::class,
+        DeleteNodeTool::class,
     ];
 }

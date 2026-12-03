@@ -1,0 +1,157 @@
+<?php
+
+namespace Pterodactyl\Tests\Integration\Mcp;
+
+use Pterodactyl\Models\User;
+use Pterodactyl\Models\ApiKey;
+use Pterodactyl\Mcp\Tools\GetUserTool;
+use Pterodactyl\Mcp\Tools\ListUsersTool;
+use Pterodactyl\Mcp\Tools\CreateUserTool;
+use Pterodactyl\Mcp\Tools\DeleteUserTool;
+use Pterodactyl\Mcp\Tools\UpdateUserTool;
+use Illuminate\Support\Facades\Notification;
+use Illuminate\Testing\Fluent\AssertableJson;
+use Pterodactyl\Notifications\AccountCreated;
+use Pterodactyl\Mcp\Servers\HydrodactylServer;
+use Pterodactyl\Tests\Integration\Api\Client\ClientApiIntegrationTestCase;
+
+class AdminUserToolsTest extends ClientApiIntegrationTestCase
+{
+    protected function tearDown(): void
+    {
+        ApiKey::query()->forceDelete();
+
+        parent::tearDown();
+    }
+
+    private function admin(): User
+    {
+        return User::factory()->create(['root_admin' => true]);
+    }
+
+    public function testUsersCanBeListed(): void
+    {
+        $admin = $this->admin();
+        $other = User::factory()->create(['username' => 'target-user']);
+
+        $response = HydrodactylServer::actingAs($admin)->tool(ListUsersTool::class, [
+            'search' => 'target-user',
+        ]);
+
+        $response->assertOk()->assertStructuredContent(function (AssertableJson $json) use ($other) {
+            $json->where('total', 1)
+                ->has('users', 1, fn (AssertableJson $json) => $json
+                    ->where('id', $other->id)
+                    ->where('username', 'target-user')
+                    ->etc())
+                ->etc();
+        });
+    }
+
+    public function testUserCanBeReadByEmail(): void
+    {
+        $admin = $this->admin();
+        $user = User::factory()->create();
+
+        $response = HydrodactylServer::actingAs($admin)->tool(GetUserTool::class, [
+            'user' => $user->email,
+        ]);
+
+        $response->assertOk()->assertStructuredContent(function (AssertableJson $json) use ($user) {
+            $json->where('user.id', $user->id)
+                ->where('user.email', $user->email)
+                ->etc();
+        });
+    }
+
+    public function testUserCanBeCreated(): void
+    {
+        Notification::fake();
+
+        $admin = $this->admin();
+
+        $response = HydrodactylServer::actingAs($admin)->tool(CreateUserTool::class, [
+            'email' => 'new-user@example.com',
+            'username' => 'new-user',
+            'name_first' => 'New',
+            'name_last' => 'User',
+            'password' => 'SuperSecret123',
+            'root_admin' => false,
+        ]);
+
+        $response->assertOk()->assertStructuredContent(function (AssertableJson $json) {
+            $json->where('user.username', 'new-user')
+                ->where('user.root_admin', false)
+                ->etc();
+        });
+
+        $this->assertDatabaseHas('users', [
+            'username' => 'new-user',
+            'email' => 'new-user@example.com',
+            'root_admin' => false,
+        ]);
+
+        Notification::assertSentTo(User::query()->where('username', 'new-user')->firstOrFail(), AccountCreated::class);
+    }
+
+    public function testUserCanBeUpdated(): void
+    {
+        $admin = $this->admin();
+        $user = User::factory()->create(['name_first' => 'Old']);
+
+        $response = HydrodactylServer::actingAs($admin)->tool(UpdateUserTool::class, [
+            'user' => $user->id,
+            'name_first' => 'Updated',
+            'root_admin' => true,
+        ]);
+
+        $response->assertOk()->assertStructuredContent(function (AssertableJson $json) use ($user) {
+            $json->where('user.id', $user->id)
+                ->where('user.name_first', 'Updated')
+                ->where('user.root_admin', true)
+                ->etc();
+        });
+
+        $this->assertSame('Updated', $user->refresh()->name_first);
+        $this->assertTrue($user->root_admin);
+    }
+
+    public function testUserCanBeDeleted(): void
+    {
+        $admin = $this->admin();
+        $user = User::factory()->create();
+
+        $response = HydrodactylServer::actingAs($admin)->tool(DeleteUserTool::class, [
+            'user' => $user->id,
+        ]);
+
+        $response->assertOk()->assertStructuredContent(function (AssertableJson $json) use ($user) {
+            $json->where('user_id', $user->id)
+                ->where('status', 'deleted')
+                ->etc();
+        });
+
+        $this->assertDatabaseMissing('users', ['id' => $user->id]);
+    }
+
+    public function testAdministratorCannotDeleteTheirOwnAccount(): void
+    {
+        $admin = $this->admin();
+
+        $response = HydrodactylServer::actingAs($admin)->tool(DeleteUserTool::class, [
+            'user' => $admin->id,
+        ]);
+
+        $response->assertHasErrors(['own account']);
+        $this->assertDatabaseHas('users', ['id' => $admin->id]);
+    }
+
+    public function testRegularUserCannotUseAdminTools(): void
+    {
+        $user = User::factory()->create();
+
+        $response = HydrodactylServer::actingAs($user)->tool(ListUsersTool::class);
+
+        $response->assertHasErrors(['root administrator']);
+    }
+}

@@ -11,6 +11,7 @@ use Pterodactyl\Models\Server;
 use Laravel\Mcp\ResponseFactory;
 use Pterodactyl\Mcp\Support\ServerAccess;
 use Pterodactyl\Exceptions\DisplayException;
+use Illuminate\Validation\ValidationException;
 
 abstract class ServerTool extends Tool
 {
@@ -24,6 +25,10 @@ abstract class ServerTool extends Tool
             return $this->execute($request);
         } catch (DisplayException $exception) {
             return Response::error($exception->getMessage());
+        } catch (ValidationException $exception) {
+            $message = collect($exception->errors())->flatten()->first();
+
+            return Response::error(is_string($message) ? $message : $exception->getMessage());
         }
     }
 

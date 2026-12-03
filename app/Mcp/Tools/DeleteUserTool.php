@@ -1,0 +1,51 @@
+<?php
+
+namespace Pterodactyl\Mcp\Tools;
+
+use Laravel\Mcp\Request;
+use Laravel\Mcp\Response;
+use Laravel\Mcp\ResponseFactory;
+use Pterodactyl\Mcp\Support\ServerAccess;
+use Pterodactyl\Exceptions\DisplayException;
+use Laravel\Mcp\Server\Attributes\Description;
+use Illuminate\Contracts\JsonSchema\JsonSchema;
+use Pterodactyl\Services\Users\UserDeletionService;
+use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
+
+#[Description('Delete a user account. Requires a root administrator.')]
+#[IsDestructive]
+class DeleteUserTool extends AdminTool
+{
+    public function __construct(
+        ServerAccess $access,
+        private UserDeletionService $users,
+    ) {
+        parent::__construct($access);
+    }
+
+    protected function execute(Request $request): Response|ResponseFactory
+    {
+        $admin = $this->admin($request);
+        $user = $this->findUser($request->get('user'));
+
+        if ($admin->id === $user->id) {
+            throw new DisplayException(__('exceptions.mcp.cannot_delete_self'));
+        }
+
+        $this->users->handle($user);
+
+        return Response::structured([
+            'user_id' => $user->id,
+            'status' => 'deleted',
+        ]);
+    }
+
+    public function schema(JsonSchema $schema): array
+    {
+        return [
+            'user' => $schema->string()
+                ->description('User ID, UUID or email address.')
+                ->required(),
+        ];
+    }
+}
