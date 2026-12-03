@@ -41,6 +41,7 @@ use Pterodactyl\Mcp\Tools\CreateBackupTool;
 use Pterodactyl\Mcp\Tools\CreateServerTool;
 use Pterodactyl\Mcp\Tools\DeleteBackupTool;
 use Pterodactyl\Mcp\Tools\DeleteServerTool;
+use Pterodactyl\Mcp\Tools\GetServerTpsTool;
 use Pterodactyl\Mcp\Tools\ListSubusersTool;
 use Pterodactyl\Mcp\Tools\RenameServerTool;
 use Pterodactyl\Mcp\Tools\CompressFilesTool;
@@ -52,6 +53,7 @@ use Pterodactyl\Mcp\Tools\ListLocationsTool;
 use Pterodactyl\Mcp\Tools\ListSchedulesTool;
 use Pterodactyl\Mcp\Tools\RestoreBackupTool;
 use Pterodactyl\Mcp\Tools\UpdateSubuserTool;
+use Pterodactyl\Mcp\Resources\ServerResource;
 use Pterodactyl\Mcp\Tools\CreateDatabaseTool;
 use Pterodactyl\Mcp\Tools\CreateScheduleTool;
 use Pterodactyl\Mcp\Tools\DecompressFileTool;
@@ -61,6 +63,8 @@ use Pterodactyl\Mcp\Tools\DownloadBackupTool;
 use Pterodactyl\Mcp\Tools\SetDockerImageTool;
 use Pterodactyl\Mcp\Tools\UpdateScheduleTool;
 use Pterodactyl\Mcp\Tools\UpdateSettingsTool;
+use Pterodactyl\Mcp\Prompts\AuditServerPrompt;
+use Pterodactyl\Mcp\Resources\ServersResource;
 use Pterodactyl\Mcp\Tools\CreateDirectoryTool;
 use Pterodactyl\Mcp\Tools\ListAllocationsTool;
 use Pterodactyl\Mcp\Tools\ReinstallServerTool;
@@ -69,6 +73,7 @@ use Laravel\Mcp\Server\Attributes\Instructions;
 use Pterodactyl\Mcp\Tools\CreateAllocationTool;
 use Pterodactyl\Mcp\Tools\DeleteAllocationTool;
 use Pterodactyl\Mcp\Tools\GetFileUploadUrlTool;
+use Pterodactyl\Mcp\Tools\GetServerConsoleTool;
 use Pterodactyl\Mcp\Tools\GetServerStartupTool;
 use Pterodactyl\Mcp\Tools\ListAdminServersTool;
 use Pterodactyl\Mcp\Tools\ToggleBackupLockTool;
@@ -83,6 +88,7 @@ use Pterodactyl\Mcp\Tools\UpdateScheduleTaskTool;
 use Pterodactyl\Mcp\Tools\SetPrimaryAllocationTool;
 use Pterodactyl\Mcp\Tools\UpdateStartupCommandTool;
 use Pterodactyl\Mcp\Tools\UpdateStartupVariableTool;
+use Pterodactyl\Mcp\Prompts\TroubleshootServerPrompt;
 use Pterodactyl\Mcp\Tools\GetDatabaseCredentialsTool;
 use Pterodactyl\Mcp\Tools\RotateDatabasePasswordTool;
 
@@ -174,5 +180,17 @@ class HydrodactylServer extends Server
         DeleteServerTool::class,
         GetSettingsTool::class,
         UpdateSettingsTool::class,
+        GetServerConsoleTool::class,
+        GetServerTpsTool::class,
+    ];
+
+    protected array $resources = [
+        ServersResource::class,
+        ServerResource::class,
+    ];
+
+    protected array $prompts = [
+        TroubleshootServerPrompt::class,
+        AuditServerPrompt::class,
     ];
 }

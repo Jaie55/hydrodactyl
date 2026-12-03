@@ -62,4 +62,15 @@ class ReadFileTool extends ServerTool
                 ->default(262144),
         ];
     }
+
+    public function outputSchema(JsonSchema $schema): array
+    {
+        return [
+            'uuid' => $schema->string(),
+            'file' => $schema->string(),
+            'content' => $schema->string(),
+            'truncated' => $schema->boolean(),
+            'max_bytes' => $schema->integer(),
+        ];
+    }
 }

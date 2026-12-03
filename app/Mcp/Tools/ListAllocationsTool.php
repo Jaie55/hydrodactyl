@@ -41,4 +41,19 @@ class ListAllocationsTool extends ServerTool
                 ->required(),
         ];
     }
+
+    public function outputSchema(JsonSchema $schema): array
+    {
+        return [
+            'uuid' => $schema->string(),
+            'allocations' => $schema->array()->items($schema->object([
+                'id' => $schema->integer(),
+                'ip' => $schema->string(),
+                'ip_alias' => $schema->string()->nullable(),
+                'port' => $schema->integer(),
+                'notes' => $schema->string()->nullable(),
+                'is_primary' => $schema->boolean(),
+            ])),
+        ];
+    }
 }

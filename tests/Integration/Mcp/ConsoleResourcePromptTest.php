@@ -1,0 +1,146 @@
+<?php
+
+namespace Pterodactyl\Tests\Integration\Mcp;
+
+use Pterodactyl\Models\User;
+use Pterodactyl\Models\ApiKey;
+use Pterodactyl\Models\Permission;
+use Pterodactyl\Mcp\Tools\GetServerTpsTool;
+use Illuminate\Testing\Fluent\AssertableJson;
+use Pterodactyl\Mcp\Resources\ServerResource;
+use Pterodactyl\Mcp\Prompts\AuditServerPrompt;
+use Pterodactyl\Mcp\Resources\ServersResource;
+use Pterodactyl\Mcp\Servers\HydrodactylServer;
+use Pterodactyl\Mcp\Tools\GetServerConsoleTool;
+use Pterodactyl\Mcp\Prompts\TroubleshootServerPrompt;
+use Pterodactyl\Repositories\Wings\DaemonFileRepository;
+use Pterodactyl\Tests\Integration\Api\Client\ClientApiIntegrationTestCase;
+
+class ConsoleResourcePromptTest extends ClientApiIntegrationTestCase
+{
+    protected function tearDown(): void
+    {
+        ApiKey::query()->forceDelete();
+
+        parent::tearDown();
+    }
+
+    public function testConsoleEndpointCanBeGenerated(): void
+    {
+        /** @var User $user */
+        $user = User::factory()->create();
+        $server = $this->createServerModel(['owner_id' => $user->id]);
+
+        $response = HydrodactylServer::actingAs($user)->tool(GetServerConsoleTool::class, [
+            'server' => $server->uuid,
+        ]);
+
+        $response->assertOk()->assertStructuredContent(function (AssertableJson $json) use ($server) {
+            $json->where('uuid', $server->uuid)
+                ->has('socket')
+                ->has('token')
+                ->has('expires_at')
+                ->etc();
+        });
+
+        $response->assertSee('/api/servers/' . $server->uuid . '/ws');
+    }
+
+    public function testConsoleEndpointRequiresWebsocketPermission(): void
+    {
+        [$user, $server] = $this->generateTestAccount([Permission::ACTION_FILE_READ]);
+
+        $response = HydrodactylServer::actingAs($user)->tool(GetServerConsoleTool::class, [
+            'server' => $server->uuid,
+        ]);
+
+        $response->assertHasErrors(['websocket.connect']);
+    }
+
+    public function testTpsCanBeReadFromTheNewestLog(): void
+    {
+        /** @var User $user */
+        $user = User::factory()->create();
+        $server = $this->createServerModel(['owner_id' => $user->id]);
+
+        $repository = \Mockery::mock(DaemonFileRepository::class);
+        $this->app->instance(DaemonFileRepository::class, $repository);
+        $repository->shouldReceive('setServer')->andReturnSelf();
+        $repository->shouldReceive('getDirectory')->once()->with('/logs')->andReturn([
+            ['name' => 'latest.log', 'file' => true, 'modified' => '2026-12-03T10:00:00+00:00'],
+        ]);
+        $repository->shouldReceive('getContent')->once()->with('/logs/latest.log', \Mockery::type('int'))->andReturn(implode("\n", [
+            '[10:00:00] [Server thread/INFO]: Starting server',
+            '[10:00:05] [Server thread/INFO]: TPS from last 1m, 5m, 15m: 19.98, 19.95, 19.90',
+        ]));
+
+        $response = HydrodactylServer::actingAs($user)->tool(GetServerTpsTool::class, [
+            'server' => $server->uuid,
+        ]);
+
+        $response->assertOk()->assertStructuredContent(function (AssertableJson $json) {
+            $json->where('path', '/logs/latest.log')
+                ->where('tps.1m', 19.98)
+                ->where('tps.5m', 19.95)
+                ->where('tps.15m', 19.90)
+                ->etc();
+        });
+    }
+
+    public function testServersResourceListsAccessibleServers(): void
+    {
+        /** @var User $user */
+        $user = User::factory()->create();
+        $server = $this->createServerModel(['owner_id' => $user->id]);
+
+        $response = HydrodactylServer::actingAs($user)->resource(ServersResource::class);
+
+        $response->assertOk()->assertSee($server->uuid)->assertSee($server->name);
+    }
+
+    public function testServerResourceReturnsASingleServer(): void
+    {
+        /** @var User $user */
+        $user = User::factory()->create();
+        $server = $this->createServerModel(['owner_id' => $user->id]);
+
+        $response = HydrodactylServer::actingAs($user)->resource(ServerResource::class, [
+            'server' => $server->uuid,
+        ]);
+
+        $response->assertOk()->assertSee($server->uuid)->assertSee($server->egg->name);
+    }
+
+    public function testTroubleshootPromptIncludesServerContext(): void
+    {
+        /** @var User $user */
+        $user = User::factory()->create();
+        $server = $this->createServerModel(['owner_id' => $user->id]);
+
+        $response = HydrodactylServer::actingAs($user)->prompt(TroubleshootServerPrompt::class, [
+            'server' => $server->uuid,
+            'issue' => 'The server keeps restarting.',
+        ]);
+
+        $response->assertOk()
+            ->assertSee($server->name)
+            ->assertSee('The server keeps restarting.')
+            ->assertSee('get-server-logs');
+    }
+
+    public function testAuditPromptIncludesReadOnlyInstructions(): void
+    {
+        /** @var User $user */
+        $user = User::factory()->create();
+        $server = $this->createServerModel(['owner_id' => $user->id]);
+
+        $response = HydrodactylServer::actingAs($user)->prompt(AuditServerPrompt::class, [
+            'server' => $server->uuid,
+        ]);
+
+        $response->assertOk()
+            ->assertSee($server->name)
+            ->assertSee('list-backups')
+            ->assertSee('Never change configuration during an audit.');
+    }
+}

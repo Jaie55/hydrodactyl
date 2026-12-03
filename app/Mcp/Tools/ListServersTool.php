@@ -78,4 +78,30 @@ class ListServersTool extends ServerTool
                 ->default(0),
         ];
     }
+
+    public function outputSchema(JsonSchema $schema): array
+    {
+        return [
+            'total' => $schema->integer(),
+            'limit' => $schema->integer(),
+            'offset' => $schema->integer(),
+            'servers' => $schema->array()->items($schema->object([
+                'uuid' => $schema->string(),
+                'uuid_short' => $schema->string(),
+                'name' => $schema->string(),
+                'description' => $schema->string()->nullable(),
+                'status' => $schema->string()->nullable(),
+                'is_suspended' => $schema->boolean(),
+                'node' => $schema->string(),
+                'daemon_type' => $schema->string(),
+                'egg' => $schema->string(),
+                'limits' => $schema->object([
+                    'memory' => $schema->integer(),
+                    'disk' => $schema->integer(),
+                    'cpu' => $schema->integer(),
+                ]),
+                'created_at' => $schema->string()->nullable(),
+            ])),
+        ];
+    }
 }

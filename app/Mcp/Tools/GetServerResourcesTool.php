@@ -49,4 +49,21 @@ class GetServerResourcesTool extends ServerTool
                 ->required(),
         ];
     }
+
+    public function outputSchema(JsonSchema $schema): array
+    {
+        return [
+            'uuid' => $schema->string(),
+            'current_state' => $schema->string(),
+            'is_suspended' => $schema->boolean(),
+            'resources' => $schema->object([
+                'memory_bytes' => $schema->integer(),
+                'cpu_absolute' => $schema->number(),
+                'disk_bytes' => $schema->integer(),
+                'network_rx_bytes' => $schema->integer(),
+                'network_tx_bytes' => $schema->integer(),
+                'uptime' => $schema->integer(),
+            ]),
+        ];
+    }
 }

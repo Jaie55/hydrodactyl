@@ -70,4 +70,27 @@ class ListFilesTool extends ServerTool
                 ->default(0),
         ];
     }
+
+    public function outputSchema(JsonSchema $schema): array
+    {
+        return [
+            'uuid' => $schema->string(),
+            'directory' => $schema->string(),
+            'total' => $schema->integer(),
+            'limit' => $schema->integer(),
+            'offset' => $schema->integer(),
+            'has_more' => $schema->boolean(),
+            'files' => $schema->array()->items($schema->object([
+                'name' => $schema->string()->nullable(),
+                'size' => $schema->integer(),
+                'mode' => $schema->string()->nullable(),
+                'mode_bits' => $schema->string()->nullable(),
+                'is_file' => $schema->boolean(),
+                'is_symlink' => $schema->boolean(),
+                'mimetype' => $schema->string(),
+                'created_at' => $schema->string()->nullable(),
+                'modified_at' => $schema->string()->nullable(),
+            ])),
+        ];
+    }
 }
