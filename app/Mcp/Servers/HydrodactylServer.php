@@ -97,6 +97,10 @@ use Pterodactyl\Mcp\Tools\RotateDatabasePasswordTool;
 #[Instructions('This server exposes Hydrodactyl game servers to MCP clients. Use list-servers to discover the UUID of a server, then pass that UUID to the other tools. Read hydrodactyl://servers or hydrodactyl://servers/{uuid} for a JSON overview. Access is scoped to the permissions of the account API key used to connect, and the key may also carry MCP scopes. Power and file write tools change server state; only use them when the user explicitly asks.')]
 class HydrodactylServer extends Server
 {
+    public int $maxPaginationLength = 100;
+
+    public int $defaultPaginationLength = 100;
+
     /**
      * @var array<int, class-string<Server\Tool>>
      */

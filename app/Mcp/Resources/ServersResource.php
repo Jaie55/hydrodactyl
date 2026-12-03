@@ -17,6 +17,8 @@ use Laravel\Mcp\Server\Attributes\Description;
 #[MimeType('application/json')]
 class ServersResource extends Resource
 {
+    protected string $name = 'servers';
+
     public function handle(Request $request): Response
     {
         $user = $request->user();

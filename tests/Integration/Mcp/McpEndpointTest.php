@@ -86,4 +86,33 @@ class McpEndpointTest extends ClientApiIntegrationTestCase
 
         $response->assertJsonPath('result.serverInfo.name', 'Hydrodactyl');
     }
+
+    public function testToolsListExposesOutputSchemas(): void
+    {
+        config()->set('pterodactyl.mcp.enabled', true);
+
+        /** @var User $user */
+        $user = User::factory()->create();
+        $token = $user->createToken('mcp', []);
+
+        $response = $this->withHeader('Authorization', 'Bearer ' . $token->accessToken->identifier . $token->plainTextToken)
+            ->postJson('/mcp', [
+                'jsonrpc' => '2.0',
+                'id' => 2,
+                'method' => 'tools/list',
+                'params' => [],
+            ])
+            ->assertOk();
+
+        /** @var array<int, array<string, mixed>> $tools */
+        $tools = $response->json('result.tools');
+        $this->assertIsArray($tools, (string) $response->getContent());
+        $this->assertSame('list-servers', $tools[0]['name']);
+
+        $tool = collect($tools)->firstWhere('name', 'get-server-resources');
+
+        $this->assertIsArray($tool);
+        $this->assertArrayHasKey('outputSchema', $tool);
+        $this->assertArrayHasKey('properties', $tool['outputSchema']);
+    }
 }

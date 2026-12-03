@@ -14,6 +14,8 @@ use Laravel\Mcp\Server\Attributes\Description;
 #[Description('Review a game server for backups, schedules, permissions and resource risks.')]
 class AuditServerPrompt extends Prompt
 {
+    protected string $name = 'audit-server';
+
     public function handle(Request $request): Response
     {
         $user = $request->user();

@@ -17,6 +17,8 @@ use Laravel\Mcp\Server\Contracts\HasUriTemplate;
 #[MimeType('application/json')]
 class ServerResource extends Resource implements HasUriTemplate
 {
+    protected string $name = 'server';
+
     public function uriTemplate(): UriTemplate
     {
         return new UriTemplate('hydrodactyl://servers/{server}');

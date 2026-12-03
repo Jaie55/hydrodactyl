@@ -14,6 +14,8 @@ use Laravel\Mcp\Server\Attributes\Description;
 #[Description('Guide an investigation of a game server problem using the available MCP tools.')]
 class TroubleshootServerPrompt extends Prompt
 {
+    protected string $name = 'troubleshoot-server';
+
     public function handle(Request $request): Response
     {
         $user = $request->user();

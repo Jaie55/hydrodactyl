@@ -95,7 +95,7 @@ class ConsoleResourcePromptTest extends ClientApiIntegrationTestCase
 
         $response = HydrodactylServer::actingAs($user)->resource(ServersResource::class);
 
-        $response->assertOk()->assertSee($server->uuid)->assertSee($server->name);
+        $response->assertOk()->assertName('servers')->assertSee($server->uuid)->assertSee($server->name);
     }
 
     public function testServerResourceReturnsASingleServer(): void
@@ -108,7 +108,7 @@ class ConsoleResourcePromptTest extends ClientApiIntegrationTestCase
             'server' => $server->uuid,
         ]);
 
-        $response->assertOk()->assertSee($server->uuid)->assertSee($server->egg->name);
+        $response->assertOk()->assertName('server')->assertSee($server->uuid)->assertSee($server->egg->name);
     }
 
     public function testTroubleshootPromptIncludesServerContext(): void
@@ -123,6 +123,7 @@ class ConsoleResourcePromptTest extends ClientApiIntegrationTestCase
         ]);
 
         $response->assertOk()
+            ->assertName('troubleshoot-server')
             ->assertSee($server->name)
             ->assertSee('The server keeps restarting.')
             ->assertSee('get-server-logs');
@@ -139,6 +140,7 @@ class ConsoleResourcePromptTest extends ClientApiIntegrationTestCase
         ]);
 
         $response->assertOk()
+            ->assertName('audit-server')
             ->assertSee($server->name)
             ->assertSee('list-backups')
             ->assertSee('Never change configuration during an audit.');

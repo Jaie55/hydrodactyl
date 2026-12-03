@@ -4,6 +4,7 @@ namespace Pterodactyl\Mcp\Tools;
 
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
+use Illuminate\Support\Str;
 use Laravel\Mcp\Server\Tool;
 use Pterodactyl\Models\Task;
 use Pterodactyl\Models\User;
@@ -19,6 +20,7 @@ abstract class ServerTool extends Tool
 {
     public function __construct(protected ServerAccess $access)
     {
+        $this->name = Str::kebab(Str::replaceLast('Tool', '', class_basename(static::class)));
     }
 
     final public function handle(Request $request): Response|ResponseFactory
