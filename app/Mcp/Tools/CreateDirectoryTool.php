@@ -24,6 +24,11 @@ class CreateDirectoryTool extends ServerTool
     {
         $server = $this->server($request, Permission::ACTION_FILE_CREATE, true);
 
+        $request->validate([
+            'root' => ['sometimes', 'nullable', 'string', 'max:4096'],
+            'name' => ['required', 'string', 'max:255'],
+        ]);
+
         $root = (string) ($request->get('root') ?? '/');
         $name = (string) $request->get('name');
 

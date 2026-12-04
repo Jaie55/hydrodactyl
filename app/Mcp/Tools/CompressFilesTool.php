@@ -23,6 +23,12 @@ class CompressFilesTool extends ServerTool
     protected function execute(Request $request): Response|ResponseFactory
     {
         $server = $this->server($request, Permission::ACTION_FILE_ARCHIVE, true);
+        $request->validate([
+            'root' => ['sometimes', 'nullable', 'string', 'max:4096'],
+            'files' => ['required', 'array', 'min:1'],
+            'files.*' => ['required', 'string', 'max:255'],
+        ]);
+
         $root = (string) ($request->get('root') ?? '/');
         $files = array_values((array) $request->get('files', []));
 

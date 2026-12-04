@@ -7,6 +7,7 @@ use Pterodactyl\Models\User;
 use Pterodactyl\Models\ApiKey;
 use Pterodactyl\Models\Permission;
 use Pterodactyl\Mcp\Tools\CopyFileTool;
+use Pterodactyl\Mcp\Tools\ReadFileTool;
 use Pterodactyl\Mcp\Tools\ListFilesTool;
 use Pterodactyl\Mcp\Tools\ChmodFilesTool;
 use Pterodactyl\Mcp\Tools\CompressFilesTool;
@@ -196,5 +197,21 @@ class FileToolsTest extends ClientApiIntegrationTestCase
         ]);
 
         $response->assertHasErrors(['file.create']);
+    }
+
+    public function testFileArgumentsAreValidated(): void
+    {
+        /** @var User $user */
+        $user = User::factory()->create();
+        $server = $this->createServerModel(['owner_id' => $user->id]);
+
+        HydrodactylServer::actingAs($user)->tool(ReadFileTool::class, [
+            'server' => $server->uuid,
+        ])->assertHasErrors(['file']);
+
+        HydrodactylServer::actingAs($user)->tool(ChmodFilesTool::class, [
+            'server' => $server->uuid,
+            'files' => [['file' => 'server.properties', 'mode' => '999']],
+        ])->assertHasErrors(['mode']);
     }
 }

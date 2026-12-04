@@ -28,6 +28,10 @@ class GetFileDownloadUrlTool extends ServerTool
     {
         $user = $this->user($request);
         $server = $this->server($request, Permission::ACTION_FILE_READ, true);
+        $request->validate([
+            'file' => ['required', 'string', 'max:4096'],
+        ]);
+
         $file = (string) $request->get('file');
 
         $token = $this->jwt

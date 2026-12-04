@@ -27,6 +27,13 @@ class CreateBackupTool extends ServerTool
         $user = $this->user($request);
         $server = $this->server($request, Permission::ACTION_BACKUP_CREATE, true);
 
+        $request->validate([
+            'name' => ['sometimes', 'nullable', 'string', 'max:191'],
+            'ignored' => ['sometimes', 'array'],
+            'ignored.*' => ['string', 'max:4096'],
+            'is_locked' => ['sometimes', 'boolean'],
+        ]);
+
         $name = $request->get('name');
         $name = is_string($name) ? $name : null;
 

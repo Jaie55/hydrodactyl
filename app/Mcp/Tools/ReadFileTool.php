@@ -25,6 +25,11 @@ class ReadFileTool extends ServerTool
     protected function execute(Request $request): Response|ResponseFactory
     {
         $server = $this->server($request, Permission::ACTION_FILE_READ_CONTENT, true);
+        $request->validate([
+            'file' => ['required', 'string', 'max:4096'],
+            'max_bytes' => ['sometimes', 'integer', 'min:1'],
+        ]);
+
         $file = (string) $request->get('file');
 
         $maxEditSize = (int) config('pterodactyl.files.max_edit_size');

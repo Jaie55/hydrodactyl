@@ -27,6 +27,11 @@ class WriteFileTool extends ServerTool
     {
         $server = $this->server($request, Permission::ACTION_FILE_CREATE, true);
 
+        $request->validate([
+            'file' => ['required', 'string', 'max:4096'],
+            'content' => ['present', 'string'],
+        ]);
+
         $file = (string) $request->get('file');
         $content = (string) $request->get('content');
         $maxBytes = (int) config('pterodactyl.files.max_edit_size');

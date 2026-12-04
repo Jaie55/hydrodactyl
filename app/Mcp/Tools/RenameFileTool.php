@@ -26,6 +26,12 @@ class RenameFileTool extends ServerTool
     {
         $server = $this->server($request, Permission::ACTION_FILE_UPDATE, true);
 
+        $request->validate([
+            'root' => ['sometimes', 'nullable', 'string', 'max:4096'],
+            'from' => ['required', 'string', 'max:4096'],
+            'to' => ['required', 'string', 'max:4096'],
+        ]);
+
         $root = (string) ($request->get('root') ?? '/');
         $from = (string) $request->get('from');
         $to = (string) $request->get('to');

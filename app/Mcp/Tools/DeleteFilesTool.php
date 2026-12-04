@@ -27,6 +27,12 @@ class DeleteFilesTool extends ServerTool
     {
         $server = $this->server($request, Permission::ACTION_FILE_DELETE, true);
 
+        $request->validate([
+            'root' => ['sometimes', 'nullable', 'string', 'max:4096'],
+            'files' => ['required', 'array', 'min:1'],
+            'files.*' => ['required', 'string', 'max:255'],
+        ]);
+
         $root = (string) ($request->get('root') ?? '/');
         $files = array_values((array) $request->get('files', []));
 

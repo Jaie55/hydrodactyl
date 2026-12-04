@@ -25,6 +25,11 @@ class DecompressFileTool extends ServerTool
     protected function execute(Request $request): Response|ResponseFactory
     {
         $server = $this->server($request, Permission::ACTION_FILE_CREATE, true);
+        $request->validate([
+            'root' => ['sometimes', 'nullable', 'string', 'max:4096'],
+            'file' => ['required', 'string', 'max:4096'],
+        ]);
+
         $root = (string) ($request->get('root') ?? '/');
         $file = (string) $request->get('file');
 

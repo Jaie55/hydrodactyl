@@ -23,6 +23,10 @@ class CopyFileTool extends ServerTool
     protected function execute(Request $request): Response|ResponseFactory
     {
         $server = $this->server($request, Permission::ACTION_FILE_CREATE, true);
+        $request->validate([
+            'location' => ['required', 'string', 'max:4096'],
+        ]);
+
         $location = (string) $request->get('location');
 
         $this->daemon->files($server)->setServer($server)->copyFile($location);
