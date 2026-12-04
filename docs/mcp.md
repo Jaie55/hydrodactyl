@@ -71,6 +71,8 @@ Configuration formats vary between clients. A generic remote-server entry looks 
 
 Some clients expect an explicit HTTP transport (`"type": "http"`); check your client's documentation. The endpoint speaks JSON-RPC over HTTP POST. `GET` and `DELETE` requests return `405`.
 
+The panel also provides a **Connect your AI agent** card in **Account → API Keys**. **Copy prompt** copies a ready-to-paste instruction for an AI agent, and **Advanced details** shows the server name, URL and JSON configuration. Right after creating an API key, the confirmation modal offers a prompt that already includes the new key.
+
 ## Tools
 
 `search_tools` takes a `query` and an optional `limit` (1–50). An empty query browses the catalog. Each result includes the exact tool name, description, input schema and annotations needed to call it. `execute_tools` takes a `calls` array of `{ "name": "...", "arguments": { ... } }` entries and runs them in order, stopping at the first error.
