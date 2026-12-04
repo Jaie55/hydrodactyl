@@ -161,37 +161,64 @@ Task creation additionally requires the permission for the action itself (for ex
 
 Wings and Calagopus backups run through the panel services; Elytra backups are submitted as daemon jobs.
 
+Elytra jobs can be inspected and cancelled with `list-elytra-jobs`, `get-elytra-job` and `cancel-elytra-job`. They are only available on servers whose node uses the Elytra daemon.
+
 ### Administration
 
 These tools require a root administrator account and the `admin` MCP scope.
 
-| Tool                 | Description                                        |
-| -------------------- | -------------------------------------------------- |
-| `list-users`         | Search users.                                      |
-| `get-user`           | Read a user by ID, UUID or email.                  |
-| `create-user`        | Create an account.                                 |
-| `update-user`        | Change account details or root admin access.       |
-| `delete-user`        | Delete an account (not your own).                  |
-| `list-nodes`         | Search nodes.                                      |
-| `get-node`           | Read a node.                                       |
-| `create-node`        | Create a node.                                     |
-| `update-node`        | Change a node.                                     |
-| `delete-node`        | Delete a node without servers.                     |
-| `list-locations`     | List locations.                                    |
-| `list-nests`         | List nests.                                        |
-| `create-nest`        | Create a nest.                                     |
-| `update-nest`        | Rename a nest.                                     |
-| `delete-nest`        | Delete an empty nest.                              |
-| `list-eggs`          | Search eggs.                                       |
-| `get-egg`            | Read an egg and its variables.                     |
-| `create-egg`         | Create an egg.                                     |
-| `update-egg`         | Change an egg.                                     |
-| `delete-egg`         | Delete an egg without servers or children.         |
-| `list-admin-servers` | Search every server on the panel.                  |
-| `create-server`      | Create a server (requires a reachable daemon).     |
-| `delete-server`      | Delete any server.                                 |
-| `get-settings`       | Read general, advanced, mail and captcha settings. |
-| `update-settings`    | Update one settings group. Secrets are write-only. |
+| Tool                    | Description                                        |
+| ----------------------- | -------------------------------------------------- |
+| `list-users`            | Search users.                                      |
+| `get-user`              | Read a user by ID, UUID or email.                  |
+| `create-user`           | Create an account.                                 |
+| `update-user`           | Change account details or root admin access.       |
+| `delete-user`           | Delete an account (not your own).                  |
+| `list-nodes`            | Search nodes.                                      |
+| `get-node`              | Read a node.                                       |
+| `create-node`           | Create a node.                                     |
+| `update-node`           | Change a node.                                     |
+| `delete-node`           | Delete a node without servers.                     |
+| `list-locations`        | List locations.                                    |
+| `create-location`       | Create a location.                                 |
+| `update-location`       | Change a location and its region.                  |
+| `delete-location`       | Delete a location without nodes.                   |
+| `list-node-allocations` | List a node's allocations.                         |
+| `create-node-allocations` | Create allocations on a node.                    |
+| `update-node-allocation` | Change an allocation alias.                       |
+| `delete-node-allocation` | Delete an unassigned allocation.                  |
+| `list-database-hosts`   | List database hosts.                               |
+| `get-database-host`     | Read a database host.                              |
+| `create-database-host`  | Create a database host.                            |
+| `update-database-host`  | Change a database host.                            |
+| `delete-database-host`  | Delete a database host without databases.          |
+| `list-mounts`           | List mounts.                                       |
+| `get-mount`             | Read a mount with its eggs and nodes.              |
+| `create-mount`          | Create a mount.                                    |
+| `update-mount`          | Change a mount.                                    |
+| `delete-mount`          | Delete a mount.                                    |
+| `update-mount-targets`  | Attach or detach eggs and nodes from a mount.      |
+| `list-nests`            | List nests.                                        |
+| `create-nest`           | Create a nest.                                     |
+| `update-nest`           | Rename a nest.                                     |
+| `delete-nest`           | Delete an empty nest.                              |
+| `list-eggs`             | Search eggs.                                       |
+| `get-egg`               | Read an egg and its variables.                     |
+| `create-egg`            | Create an egg.                                     |
+| `update-egg`            | Change an egg.                                     |
+| `delete-egg`            | Delete an egg without servers or children.         |
+| `create-egg-variable`   | Create an egg variable.                            |
+| `update-egg-variable`   | Change an egg variable.                            |
+| `delete-egg-variable`   | Delete an egg variable.                            |
+| `list-admin-servers`    | Search every server on the panel.                  |
+| `create-server`         | Create a server (requires a reachable daemon).     |
+| `update-server-build`   | Change resources, limits and allocations.           |
+| `update-server-details` | Change owner, name, description or external ID.    |
+| `set-server-suspension` | Suspend or unsuspend a server.                     |
+| `transfer-server`       | Transfer a server to another node.                 |
+| `delete-server`         | Delete any server.                                 |
+| `get-settings`          | Read general, advanced, mail and captcha settings. |
+| `update-settings`       | Update one settings group. Secrets are write-only. |
 
 ## Resources
 
