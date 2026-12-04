@@ -35,7 +35,9 @@ const McpConnectionCard = ({ enabled }: Props) => {
                     {t('ui.account.api_keys.mcp_endpoint_title')}
                 </p>
                 <CopyOnClick text={mcpServerUrl()}>
-                    <Code>{mcpServerUrl()}</Code>
+                    <Code className='block w-full break-all whitespace-normal text-xs sm:text-sm'>
+                        {mcpServerUrl()}
+                    </Code>
                 </CopyOnClick>
             </div>
 

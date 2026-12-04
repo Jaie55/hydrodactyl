@@ -19,7 +19,7 @@ const CopyableValue = ({ label, value }: { label: string; value: string }) => {
             <p className='text-xs font-medium uppercase tracking-wide text-zinc-500'>{label}</p>
             <div className='flex items-start gap-2'>
                 <div className='min-w-0 flex-1'>
-                    <Code className='block max-h-56 max-w-full overflow-auto whitespace-pre-wrap break-words'>
+                    <Code className='block max-h-56 max-w-full overflow-auto whitespace-pre-wrap break-all'>
                         {value}
                     </Code>
                 </div>
