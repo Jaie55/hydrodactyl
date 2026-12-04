@@ -111,6 +111,7 @@ use Pterodactyl\Mcp\Tools\SendConsoleCommandTool;
 use Pterodactyl\Mcp\Tools\UpdateDatabaseHostTool;
 use Pterodactyl\Mcp\Tools\UpdateMountTargetsTool;
 use Pterodactyl\Mcp\Tools\UpdateScheduleTaskTool;
+use Pterodactyl\Mcp\Tools\GetCustomNavigationTool;
 use Pterodactyl\Mcp\Tools\ListNodeAllocationsTool;
 use Pterodactyl\Mcp\Tools\SetServerSuspensionTool;
 use Pterodactyl\Mcp\Tools\UpdateServerDetailsTool;
@@ -123,6 +124,7 @@ use Pterodactyl\Mcp\Tools\UpdateStartupVariableTool;
 use Pterodactyl\Mcp\Prompts\TroubleshootServerPrompt;
 use Pterodactyl\Mcp\Tools\GetDatabaseCredentialsTool;
 use Pterodactyl\Mcp\Tools\RotateDatabasePasswordTool;
+use Pterodactyl\Mcp\Tools\UpdateCustomNavigationTool;
 
 #[Name('Hydrodactyl')]
 #[Version('1.0.0')]
@@ -249,6 +251,8 @@ class HydrodactylServer extends Server
         UpdateSettingsTool::class,
         GetBrandingTool::class,
         UpdateBrandingTool::class,
+        GetCustomNavigationTool::class,
+        UpdateCustomNavigationTool::class,
         GetServerConsoleTool::class,
         GetServerTpsTool::class,
         ListElytraJobsTool::class,
