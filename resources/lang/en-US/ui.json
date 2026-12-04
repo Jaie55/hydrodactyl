@@ -2185,7 +2185,7 @@
             "scope_denied": "This API key is not allowed to use :scope tools.",
             "server_not_found": "Server not found or you do not have access to it.",
             "server_offline": "The server is offline and cannot accept console commands.",
-            "settings_group_invalid": "The settings group must be one of: general, advanced, mail, captcha.",
+            "settings_group_invalid": "The settings group must be one of: general, advanced, mail, captcha, passkeys.",
             "subuser_not_found": "Subuser not found for this server.",
             "task_not_found": "Task not found for this schedule.",
             "user_not_found": "User not found."

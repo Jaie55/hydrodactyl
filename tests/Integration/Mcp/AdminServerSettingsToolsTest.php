@@ -27,6 +27,10 @@ class AdminServerSettingsToolsTest extends ClientApiIntegrationTestCase
     private const SETTINGS_KEYS = [
         'settings::app:name',
         'settings::pterodactyl:mcp:enabled',
+        'settings::passkeys:enabled',
+        'settings::passkeys:max_per_user',
+        'settings::passkeys:relying_party_id',
+        'settings::passkeys:allowed_origins',
     ];
 
     protected function tearDown(): void
@@ -200,6 +204,32 @@ class AdminServerSettingsToolsTest extends ClientApiIntegrationTestCase
             'key' => 'settings::pterodactyl:mcp:enabled',
             'value' => 'true',
         ]);
+    }
+
+    public function testPasskeySettingsCanBeUpdated(): void
+    {
+        $admin = $this->admin();
+
+        $response = HydrodactylServer::actingAs($admin)->tool(UpdateSettingsTool::class, [
+            'group' => 'passkeys',
+            'values' => [
+                ['key' => 'passkeys:enabled', 'value' => true],
+                ['key' => 'passkeys:max_per_user', 'value' => 5],
+                ['key' => 'passkeys:relying_party_id', 'value' => 'panel.example.com'],
+                ['key' => 'passkeys:allowed_origins', 'value' => 'https://panel.example.com'],
+            ],
+        ]);
+
+        $response->assertOk()->assertStructuredContent(function (AssertableJson $json) {
+            $json->where('group', 'passkeys')
+                ->where('status', 'ok')
+                ->etc();
+        });
+
+        $this->assertDatabaseHas('settings', ['key' => 'settings::passkeys:enabled', 'value' => 'true']);
+        $this->assertDatabaseHas('settings', ['key' => 'settings::passkeys:max_per_user', 'value' => '5']);
+        $this->assertDatabaseHas('settings', ['key' => 'settings::passkeys:relying_party_id', 'value' => 'panel.example.com']);
+        $this->assertDatabaseHas('settings', ['key' => 'settings::passkeys:allowed_origins', 'value' => 'https://panel.example.com']);
     }
 
     public function testRegularUserCannotChangeSettings(): void

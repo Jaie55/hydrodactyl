@@ -18,6 +18,7 @@ use Pterodactyl\Contracts\Repository\SettingsRepositoryInterface;
 use Pterodactyl\Http\Requests\Admin\Settings\BaseSettingsFormRequest;
 use Pterodactyl\Http\Requests\Admin\Settings\MailSettingsFormRequest;
 use Pterodactyl\Http\Requests\Admin\Settings\CaptchaSettingsFormRequest;
+use Pterodactyl\Http\Requests\Admin\Settings\PasskeySettingsFormRequest;
 use Pterodactyl\Http\Requests\Admin\Settings\AdvancedSettingsFormRequest;
 
 #[Description('Update panel settings for one group. Requires a root administrator.')]
@@ -38,13 +39,14 @@ class UpdateSettingsTool extends AdminTool
         $this->admin($request);
 
         $group = (string) $request->get('group');
-        $values = $this->normalizeValues((array) $request->get('values', []));
+        $values = $this->normalizeValues((array) $request->get('values', []), $group);
 
         [$requestClass, $current] = match ($group) {
             'general' => [new BaseSettingsFormRequest(), $this->generalValues()],
             'advanced' => [new AdvancedSettingsFormRequest(), $this->advancedValues()],
             'mail' => [new MailSettingsFormRequest(), $this->mailValues()],
             'captcha' => [new CaptchaSettingsFormRequest(), $this->captchaValues()],
+            'passkeys' => [new PasskeySettingsFormRequest(), $this->passkeyValues()],
             default => throw new DisplayException(__('exceptions.mcp.settings_group_invalid')),
         };
 
@@ -52,12 +54,17 @@ class UpdateSettingsTool extends AdminTool
             throw new DisplayException(__('exceptions.admin.mail_smtp_only'));
         }
 
-        $rules = $requestClass->rules();
         $merged = array_merge($current, $values);
+        $requestClass->merge($merged);
+        $rules = $requestClass->rules();
 
         $validated = Validator::make($merged, $rules)->validate();
 
         $store = array_intersect_key($validated, $values);
+
+        if ($group === 'passkeys') {
+            $store = $this->normalizePasskeySettings($store);
+        }
 
         if ($group === 'mail' && empty($store['mail:mailers:smtp:password'] ?? null)) {
             unset($store['mail:mailers:smtp:password']);
@@ -85,7 +92,7 @@ class UpdateSettingsTool extends AdminTool
      *
      * @return array<string, mixed>
      */
-    private function normalizeValues(array $values): array
+    private function normalizeValues(array $values, string $group): array
     {
         $result = [];
 
@@ -97,7 +104,7 @@ class UpdateSettingsTool extends AdminTool
             $key = (string) $item['key'];
             $value = $item['value'] ?? null;
 
-            if (is_bool($value)) {
+            if (is_bool($value) && $group !== 'passkeys') {
                 $value = $value ? 'true' : 'false';
             }
 
@@ -174,6 +181,50 @@ class UpdateSettingsTool extends AdminTool
         ];
     }
 
+    /**
+     * @return array<string, mixed>
+     */
+    private function passkeyValues(): array
+    {
+        return [
+            'passkeys:enabled' => (bool) $this->config->get('passkeys.enabled', true),
+            'passkeys:max_per_user' => max(0, (int) $this->config->get('passkeys.max_per_user', 10)),
+            'passkeys:relying_party_id' => (string) $this->config->get('passkeys.relying_party_id', ''),
+            'passkeys:allowed_origins' => implode(', ', (array) $this->config->get('passkeys.allowed_origins', [])),
+        ];
+    }
+
+    /**
+     * @param array<string, mixed> $values
+     *
+     * @return array<string, mixed>
+     */
+    private function normalizePasskeySettings(array $values): array
+    {
+        if (array_key_exists('passkeys:enabled', $values)) {
+            $values['passkeys:enabled'] = filter_var($values['passkeys:enabled'], FILTER_VALIDATE_BOOLEAN) ? 'true' : 'false';
+        }
+
+        if (array_key_exists('passkeys:max_per_user', $values)) {
+            $values['passkeys:max_per_user'] = (string) max(0, (int) $values['passkeys:max_per_user']);
+        }
+
+        if (array_key_exists('passkeys:relying_party_id', $values)) {
+            $values['passkeys:relying_party_id'] = strtolower(trim((string) $values['passkeys:relying_party_id']));
+        }
+
+        if (array_key_exists('passkeys:allowed_origins', $values)) {
+            $origins = array_values(array_filter(array_map(
+                fn (string $origin): string => rtrim(trim($origin), '/'),
+                explode(',', (string) $values['passkeys:allowed_origins']),
+            )));
+
+            $values['passkeys:allowed_origins'] = implode(', ', $origins);
+        }
+
+        return $values;
+    }
+
     private function boolString(mixed $value): string
     {
         return filter_var($value, FILTER_VALIDATE_BOOLEAN) ? 'true' : 'false';
@@ -184,7 +235,7 @@ class UpdateSettingsTool extends AdminTool
         return [
             'group' => $schema->string()
                 ->description('Settings group to update.')
-                ->enum(['general', 'advanced', 'mail', 'captcha'])
+                ->enum(['general', 'advanced', 'mail', 'captcha', 'passkeys'])
                 ->required(),
             'values' => $schema->array()
                 ->description('Settings to change, as a list of key/value pairs.')

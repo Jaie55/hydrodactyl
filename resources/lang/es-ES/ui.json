@@ -2147,7 +2147,7 @@
             "scope_denied": "Esta clave de API no puede usar herramientas de tipo :scope.",
             "server_not_found": "No se encontró el servidor o no tienes acceso a él.",
             "server_offline": "El servidor está apagado y no puede aceptar comandos de consola.",
-            "settings_group_invalid": "El grupo de ajustes debe ser uno de: general, advanced, mail, captcha.",
+            "settings_group_invalid": "El grupo de ajustes debe ser uno de: general, advanced, mail, captcha, passkeys.",
             "subuser_not_found": "No se encontró el subusuario para este servidor.",
             "task_not_found": "No se encontró la tarea para esta programación.",
             "user_not_found": "No se encontró el usuario."

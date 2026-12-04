@@ -68,6 +68,12 @@ class GetSettingsTool extends AdminTool
                 'pterodactyl:captcha:cap:secret_key_set' => filled($this->config->get('pterodactyl.captcha.cap.secret_key')),
                 'pterodactyl:captcha:cap:server_url' => $this->config->get('pterodactyl.captcha.cap.server_url', ''),
             ],
+            'passkeys' => [
+                'passkeys:enabled' => (bool) $this->config->get('passkeys.enabled', true),
+                'passkeys:max_per_user' => max(0, (int) $this->config->get('passkeys.max_per_user', 10)),
+                'passkeys:relying_party_id' => (string) $this->config->get('passkeys.relying_party_id', ''),
+                'passkeys:allowed_origins' => implode(', ', (array) $this->config->get('passkeys.allowed_origins', [])),
+            ],
         ]);
     }
 
