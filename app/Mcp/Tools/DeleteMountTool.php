@@ -1,0 +1,35 @@
+<?php
+
+namespace Pterodactyl\Mcp\Tools;
+
+use Laravel\Mcp\Request;
+use Laravel\Mcp\Response;
+use Laravel\Mcp\ResponseFactory;
+use Laravel\Mcp\Server\Attributes\Description;
+use Illuminate\Contracts\JsonSchema\JsonSchema;
+use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
+
+#[Description('Delete a mount. Requires a root administrator.')]
+#[IsDestructive]
+class DeleteMountTool extends AdminTool
+{
+    protected function execute(Request $request): Response|ResponseFactory
+    {
+        $this->admin($request);
+        $mount = $this->findMount($request->get('mount'));
+
+        $mount->delete();
+
+        return Response::structured([
+            'mount_id' => $mount->id,
+            'status' => 'deleted',
+        ]);
+    }
+
+    public function schema(JsonSchema $schema): array
+    {
+        return [
+            'mount' => $schema->string()->description('Mount ID or UUID.')->required(),
+        ];
+    }
+}

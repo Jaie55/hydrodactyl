@@ -6,6 +6,7 @@ use Pterodactyl\Models\Egg;
 use Pterodactyl\Models\Nest;
 use Pterodactyl\Models\Node;
 use Pterodactyl\Models\User;
+use Pterodactyl\Models\Mount;
 use Pterodactyl\Models\Server;
 use Pterodactyl\Models\Location;
 use Pterodactyl\Models\Allocation;
@@ -88,6 +89,41 @@ class AdminPresenter
                 'id' => $allocation->server->id,
                 'name' => $allocation->server->name,
             ] : null;
+        }
+
+        return $data;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public static function mount(Mount $mount, bool $withRelations = false): array
+    {
+        $data = [
+            'id' => $mount->id,
+            'uuid' => $mount->uuid,
+            'name' => $mount->name,
+            'description' => $mount->description,
+            'source' => $mount->source,
+            'target' => $mount->target,
+            'read_only' => (bool) $mount->read_only,
+            'user_mountable' => (bool) $mount->user_mountable,
+            'eggs_count' => (int) ($mount->eggs_count ?? $mount->eggs()->count()),
+            'nodes_count' => (int) ($mount->nodes_count ?? $mount->nodes()->count()),
+            'servers_count' => (int) ($mount->servers_count ?? $mount->servers()->count()),
+        ];
+
+        if ($withRelations) {
+            $mount->loadMissing(['eggs:id,name', 'nodes:id,name,fqdn']);
+            $data['eggs'] = $mount->eggs->map(fn (Egg $egg) => [
+                'id' => $egg->id,
+                'name' => $egg->name,
+            ])->values()->all();
+            $data['nodes'] = $mount->nodes->map(fn (Node $node) => [
+                'id' => $node->id,
+                'name' => $node->name,
+                'fqdn' => $node->fqdn,
+            ])->values()->all();
         }
 
         return $data;

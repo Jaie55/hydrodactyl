@@ -10,6 +10,7 @@ use Pterodactyl\Mcp\Tools\GetNodeTool;
 use Pterodactyl\Mcp\Tools\GetUserTool;
 use Laravel\Mcp\Server\Attributes\Name;
 use Pterodactyl\Mcp\Tools\CopyFileTool;
+use Pterodactyl\Mcp\Tools\GetMountTool;
 use Pterodactyl\Mcp\Tools\ListEggsTool;
 use Pterodactyl\Mcp\Tools\ReadFileTool;
 use Pterodactyl\Mcp\Tools\CreateEggTool;
@@ -28,16 +29,20 @@ use Pterodactyl\Mcp\Tools\CreateUserTool;
 use Pterodactyl\Mcp\Tools\DeleteNestTool;
 use Pterodactyl\Mcp\Tools\DeleteNodeTool;
 use Pterodactyl\Mcp\Tools\DeleteUserTool;
+use Pterodactyl\Mcp\Tools\ListMountsTool;
 use Pterodactyl\Mcp\Tools\RenameFileTool;
 use Pterodactyl\Mcp\Tools\UpdateNestTool;
 use Pterodactyl\Mcp\Tools\UpdateNodeTool;
 use Pterodactyl\Mcp\Tools\UpdateUserTool;
 use Laravel\Mcp\Server\Attributes\Version;
+use Pterodactyl\Mcp\Tools\CreateMountTool;
 use Pterodactyl\Mcp\Tools\DeleteFilesTool;
+use Pterodactyl\Mcp\Tools\DeleteMountTool;
 use Pterodactyl\Mcp\Tools\GetSettingsTool;
 use Pterodactyl\Mcp\Tools\ListBackupsTool;
 use Pterodactyl\Mcp\Tools\ListServersTool;
 use Pterodactyl\Mcp\Tools\RunScheduleTool;
+use Pterodactyl\Mcp\Tools\UpdateMountTool;
 use Pterodactyl\Mcp\Tools\CreateBackupTool;
 use Pterodactyl\Mcp\Tools\CreateServerTool;
 use Pterodactyl\Mcp\Tools\DeleteBackupTool;
@@ -99,6 +104,7 @@ use Pterodactyl\Mcp\Tools\GetFileDownloadUrlTool;
 use Pterodactyl\Mcp\Tools\GetServerResourcesTool;
 use Pterodactyl\Mcp\Tools\SendConsoleCommandTool;
 use Pterodactyl\Mcp\Tools\UpdateDatabaseHostTool;
+use Pterodactyl\Mcp\Tools\UpdateMountTargetsTool;
 use Pterodactyl\Mcp\Tools\UpdateScheduleTaskTool;
 use Pterodactyl\Mcp\Tools\ListNodeAllocationsTool;
 use Pterodactyl\Mcp\Tools\SetServerSuspensionTool;
@@ -204,6 +210,12 @@ class HydrodactylServer extends Server
         CreateDatabaseHostTool::class,
         UpdateDatabaseHostTool::class,
         DeleteDatabaseHostTool::class,
+        ListMountsTool::class,
+        GetMountTool::class,
+        CreateMountTool::class,
+        UpdateMountTool::class,
+        DeleteMountTool::class,
+        UpdateMountTargetsTool::class,
         ListNestsTool::class,
         CreateNestTool::class,
         UpdateNestTool::class,

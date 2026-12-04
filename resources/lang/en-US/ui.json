@@ -2174,6 +2174,7 @@
             "job_operation_unavailable": "This job does not support that operation through MCP.",
             "location_not_found": "Location not found.",
             "logs_missing": "No log files were found in /logs. Pass an explicit path to read another file.",
+            "mount_not_found": "Mount not found.",
             "nest_not_found": "Nest not found.",
             "node_allocation_not_found": "Allocation not found for this node.",
             "node_not_found": "Node not found.",

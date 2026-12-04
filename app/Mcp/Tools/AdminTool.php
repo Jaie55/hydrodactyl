@@ -7,6 +7,7 @@ use Pterodactyl\Models\Egg;
 use Pterodactyl\Models\Nest;
 use Pterodactyl\Models\Node;
 use Pterodactyl\Models\User;
+use Pterodactyl\Models\Mount;
 use Pterodactyl\Models\Location;
 use Pterodactyl\Models\Allocation;
 use Pterodactyl\Models\DatabaseHost;
@@ -117,5 +118,19 @@ abstract class AdminTool extends ServerTool
         }
 
         return $host;
+    }
+
+    protected function findMount(int|string $id): Mount
+    {
+        /** @var Mount|null $mount */
+        $mount = is_numeric($id)
+            ? Mount::query()->find($id)
+            : Mount::query()->where('uuid', $id)->first();
+
+        if (is_null($mount)) {
+            throw new DisplayException(__('exceptions.mcp.mount_not_found'));
+        }
+
+        return $mount;
     }
 }
