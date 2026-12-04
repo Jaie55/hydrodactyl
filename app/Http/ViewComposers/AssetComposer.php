@@ -61,6 +61,9 @@ class AssetComposer
             'passkeys' => [
                 'enabled' => (bool) config('passkeys.enabled', true),
             ],
+            'mcp' => [
+                'enabled' => (bool) config('pterodactyl.mcp.enabled', false),
+            ],
         ]);
     }
 

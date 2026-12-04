@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import ModalContext from '@/context/ModalContext';
 import asModal, { type AsModalProps } from '@/hoc/asModal';
 import { useTranslation } from '@/i18n/I18nProvider';
+import { mcpClientConfig, mcpPrompt } from '@/lib/mcp';
 
 interface Props {
     apiKey: string;
@@ -15,21 +16,7 @@ const ApiKeyModalContent = ({ apiKey }: Props) => {
     const { t } = useTranslation();
     const { dismiss } = useContext(ModalContext);
 
-    const mcpConfig = JSON.stringify(
-        {
-            mcpServers: {
-                hydrodactyl: {
-                    type: 'http',
-                    url: `${window.location.origin}/mcp`,
-                    headers: {
-                        Authorization: `Bearer ${apiKey}`,
-                    },
-                },
-            },
-        },
-        null,
-        2,
-    );
+    const mcpConfig = mcpClientConfig(apiKey);
 
     return (
         <div className='p-6 space-y-6 max-w-lg mx-auto rounded-lg shadow-lg'>
@@ -59,6 +46,15 @@ const ApiKeyModalContent = ({ apiKey }: Props) => {
                         <code className='text-xs whitespace-pre-wrap break-words'>{mcpConfig}</code>
                     </CopyOnClick>
                 </pre>
+            </div>
+
+            <div className='mt-4'>
+                <p className='text-sm text-white-600 mb-2'>{t('ui.account.api_keys.mcp_prompt_helper')}</p>
+                <CopyOnClick text={mcpPrompt(t, apiKey)}>
+                    <Button type='button' variant='secondary'>
+                        {t('ui.account.api_keys.mcp_copy_prompt')}
+                    </Button>
+                </CopyOnClick>
             </div>
 
             {/* Action Buttons */}

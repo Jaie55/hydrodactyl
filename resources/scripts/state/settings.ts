@@ -17,6 +17,9 @@ export interface SiteSettings {
     passkeys?: {
         enabled: boolean;
     };
+    mcp?: {
+        enabled: boolean;
+    };
 }
 
 export interface SettingsStore {

@@ -1,5 +1,5 @@
 import { Eye, EyeSlash, Key, Plus, TrashBin } from '@gravity-ui/icons';
-import { type Actions, useStoreActions } from 'easy-peasy';
+import { type Actions, useStoreActions, useStoreState } from 'easy-peasy';
 import type { FormikHelpers } from 'formik';
 import { lazy, useEffect, useState } from 'react';
 import createApiKey from '@/api/account/createApiKey';
@@ -7,6 +7,7 @@ import deleteApiKey from '@/api/account/deleteApiKey';
 import getApiKeys, { type ApiKey } from '@/api/account/getApiKeys';
 import { httpErrorToHuman } from '@/api/http';
 import ApiKeyModal from '@/components/dashboard/ApiKeyModal';
+import McpConnectionCard from '@/components/dashboard/McpConnectionCard';
 import Code from '@/components/elements/Code';
 import CopyOnClick from '@/components/elements/CopyOnClick';
 import { Dialog } from '@/components/elements/dialog';
@@ -40,6 +41,7 @@ const AccountApiContainer = () => {
 
     const { clearAndAddHttpError } = useFlashKey('api-keys');
     const { addError, clearFlashes } = useStoreActions((actions: Actions<ApplicationStore>) => actions.flashes);
+    const mcpEnabled = useStoreState((state: ApplicationStore) => state.settings.data?.mcp?.enabled ?? false);
 
     useEffect(() => {
         getApiKeys()
@@ -90,17 +92,7 @@ const AccountApiContainer = () => {
             <ApiKeyModal visible={apiKey.length > 0} onModalDismissed={() => setApiKey('')} apiKey={apiKey} />
             <ServerHeader title={t('ui.account.api_keys.heading')} />
 
-            <div className='rounded-xl border border-mocha-200 bg-mocha-400/30 p-4 mb-4'>
-                <h3 className='text-sm font-medium text-cream-50 mb-1'>
-                    {t('ui.account.api_keys.mcp_endpoint_title')}
-                </h3>
-                <p className='text-xs text-text/50 mb-2'>{t('ui.account.api_keys.mcp_endpoint_helper')}</p>
-                <CopyOnClick text={`${window.location.origin}/mcp`}>
-                    <code className='inline-block font-mono text-xs px-2 py-1 rounded bg-mocha-400 border border-mocha-200 text-zinc-300'>
-                        {window.location.origin}/mcp
-                    </code>
-                </CopyOnClick>
-            </div>
+            <McpConnectionCard enabled={mcpEnabled} />
 
             <CreateApiKeyModal
                 open={showCreateModal}
