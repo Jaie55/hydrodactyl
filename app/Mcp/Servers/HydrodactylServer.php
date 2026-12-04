@@ -38,6 +38,7 @@ use Laravel\Mcp\Server\Attributes\Version;
 use Pterodactyl\Mcp\Tools\CreateMountTool;
 use Pterodactyl\Mcp\Tools\DeleteFilesTool;
 use Pterodactyl\Mcp\Tools\DeleteMountTool;
+use Pterodactyl\Mcp\Tools\GetBrandingTool;
 use Pterodactyl\Mcp\Tools\GetSettingsTool;
 use Pterodactyl\Mcp\Tools\ListBackupsTool;
 use Pterodactyl\Mcp\Tools\ListServersTool;
@@ -73,6 +74,7 @@ use Pterodactyl\Mcp\Tools\DownloadBackupTool;
 use Pterodactyl\Mcp\Tools\ListElytraJobsTool;
 use Pterodactyl\Mcp\Tools\SetDockerImageTool;
 use Pterodactyl\Mcp\Tools\TransferServerTool;
+use Pterodactyl\Mcp\Tools\UpdateBrandingTool;
 use Pterodactyl\Mcp\Tools\UpdateLocationTool;
 use Pterodactyl\Mcp\Tools\UpdateScheduleTool;
 use Pterodactyl\Mcp\Tools\UpdateSettingsTool;
@@ -240,6 +242,8 @@ class HydrodactylServer extends Server
         TransferServerTool::class,
         GetSettingsTool::class,
         UpdateSettingsTool::class,
+        GetBrandingTool::class,
+        UpdateBrandingTool::class,
         GetServerConsoleTool::class,
         GetServerTpsTool::class,
         ListElytraJobsTool::class,
