@@ -9,6 +9,7 @@ use Pterodactyl\Models\Node;
 use Pterodactyl\Models\User;
 use Pterodactyl\Models\Location;
 use Pterodactyl\Models\Allocation;
+use Pterodactyl\Models\DatabaseHost;
 use Pterodactyl\Exceptions\DisplayException;
 
 abstract class AdminTool extends ServerTool
@@ -104,5 +105,17 @@ abstract class AdminTool extends ServerTool
         }
 
         return $allocation;
+    }
+
+    protected function findDatabaseHost(int|string $id): DatabaseHost
+    {
+        /** @var DatabaseHost|null $host */
+        $host = DatabaseHost::query()->find($id);
+
+        if (is_null($host)) {
+            throw new DisplayException(__('exceptions.mcp.database_host_not_found'));
+        }
+
+        return $host;
     }
 }

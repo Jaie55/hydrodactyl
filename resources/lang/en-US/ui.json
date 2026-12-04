@@ -2163,6 +2163,7 @@
             "cannot_delete_self": "You cannot delete your own account.",
             "content_too_large": "The content exceeds the maximum edit size of :bytes bytes.",
             "database_not_found": "Database not found for this server.",
+            "database_host_not_found": "Database host not found.",
             "egg_nest_mismatch": "The egg does not belong to the requested nest.",
             "egg_not_found": "Egg not found.",
             "elytra_only": "This tool is only available for servers running on the Elytra daemon.",

@@ -75,6 +75,7 @@ use Pterodactyl\Mcp\Prompts\AuditServerPrompt;
 use Pterodactyl\Mcp\Resources\ServersResource;
 use Pterodactyl\Mcp\Tools\CancelElytraJobTool;
 use Pterodactyl\Mcp\Tools\CreateDirectoryTool;
+use Pterodactyl\Mcp\Tools\GetDatabaseHostTool;
 use Pterodactyl\Mcp\Tools\ListAllocationsTool;
 use Pterodactyl\Mcp\Tools\ReinstallServerTool;
 use Pterodactyl\Mcp\Tools\SendPowerActionTool;
@@ -88,12 +89,16 @@ use Pterodactyl\Mcp\Tools\ListAdminServersTool;
 use Pterodactyl\Mcp\Tools\ToggleBackupLockTool;
 use Pterodactyl\Mcp\Tools\UpdateAllocationTool;
 use Pterodactyl\Mcp\Tools\GetServerActivityTool;
+use Pterodactyl\Mcp\Tools\ListDatabaseHostsTool;
 use Pterodactyl\Mcp\Tools\UpdateServerBuildTool;
+use Pterodactyl\Mcp\Tools\CreateDatabaseHostTool;
 use Pterodactyl\Mcp\Tools\CreateScheduleTaskTool;
+use Pterodactyl\Mcp\Tools\DeleteDatabaseHostTool;
 use Pterodactyl\Mcp\Tools\DeleteScheduleTaskTool;
 use Pterodactyl\Mcp\Tools\GetFileDownloadUrlTool;
 use Pterodactyl\Mcp\Tools\GetServerResourcesTool;
 use Pterodactyl\Mcp\Tools\SendConsoleCommandTool;
+use Pterodactyl\Mcp\Tools\UpdateDatabaseHostTool;
 use Pterodactyl\Mcp\Tools\UpdateScheduleTaskTool;
 use Pterodactyl\Mcp\Tools\ListNodeAllocationsTool;
 use Pterodactyl\Mcp\Tools\SetServerSuspensionTool;
@@ -194,6 +199,11 @@ class HydrodactylServer extends Server
         CreateNodeAllocationsTool::class,
         UpdateNodeAllocationTool::class,
         DeleteNodeAllocationTool::class,
+        ListDatabaseHostsTool::class,
+        GetDatabaseHostTool::class,
+        CreateDatabaseHostTool::class,
+        UpdateDatabaseHostTool::class,
+        DeleteDatabaseHostTool::class,
         ListNestsTool::class,
         CreateNestTool::class,
         UpdateNestTool::class,

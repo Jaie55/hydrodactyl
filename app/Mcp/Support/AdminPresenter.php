@@ -9,6 +9,7 @@ use Pterodactyl\Models\User;
 use Pterodactyl\Models\Server;
 use Pterodactyl\Models\Location;
 use Pterodactyl\Models\Allocation;
+use Pterodactyl\Models\DatabaseHost;
 
 class AdminPresenter
 {
@@ -90,6 +91,30 @@ class AdminPresenter
         }
 
         return $data;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public static function databaseHost(DatabaseHost $host): array
+    {
+        $host->loadMissing('node');
+
+        return [
+            'id' => $host->id,
+            'name' => $host->name,
+            'host' => $host->host,
+            'port' => (int) $host->port,
+            'username' => $host->username,
+            'node_id' => $host->node_id,
+            'node' => $host->node ? [
+                'id' => $host->node->id,
+                'name' => $host->node->name,
+            ] : null,
+            'max_databases' => $host->max_databases,
+            'databases_count' => (int) ($host->databases_count ?? $host->databases()->count()),
+            'created_at' => $host->created_at->toAtomString(),
+        ];
     }
 
     /**
