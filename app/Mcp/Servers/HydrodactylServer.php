@@ -134,6 +134,11 @@ class HydrodactylServer extends Server
 
     public int $defaultPaginationLength = 100;
 
+    protected function boot(): void
+    {
+        $this->addCapability(self::CAPABILITY_COMPLETIONS);
+    }
+
     /**
      * @var array<int, class-string<Server\Tool>>
      */

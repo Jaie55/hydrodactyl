@@ -9,14 +9,18 @@ use Pterodactyl\Models\Server;
 use Laravel\Mcp\Server\Resource;
 use Laravel\Mcp\Support\UriTemplate;
 use Laravel\Mcp\Server\Attributes\MimeType;
+use Laravel\Mcp\Server\Contracts\Completable;
+use Pterodactyl\Mcp\Support\CompletesServers;
 use Illuminate\Validation\ValidationException;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Contracts\HasUriTemplate;
 
 #[Description('A single game server, addressed by UUID.')]
 #[MimeType('application/json')]
-class ServerResource extends Resource implements HasUriTemplate
+class ServerResource extends Resource implements HasUriTemplate, Completable
 {
+    use CompletesServers;
+
     protected string $name = 'server';
 
     protected string $title = 'Server';

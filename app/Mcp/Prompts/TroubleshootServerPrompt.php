@@ -8,12 +8,16 @@ use Pterodactyl\Models\User;
 use Laravel\Mcp\Server\Prompt;
 use Pterodactyl\Models\Server;
 use Laravel\Mcp\Server\Prompts\Argument;
+use Laravel\Mcp\Server\Contracts\Completable;
+use Pterodactyl\Mcp\Support\CompletesServers;
 use Illuminate\Validation\ValidationException;
 use Laravel\Mcp\Server\Attributes\Description;
 
 #[Description('Guide an investigation of a game server problem using the available MCP tools.')]
-class TroubleshootServerPrompt extends Prompt
+class TroubleshootServerPrompt extends Prompt implements Completable
 {
+    use CompletesServers;
+
     protected string $name = 'troubleshoot-server';
 
     protected string $title = 'Troubleshoot Server';

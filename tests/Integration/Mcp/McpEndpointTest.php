@@ -117,6 +117,10 @@ class McpEndpointTest extends ClientApiIntegrationTestCase
         /** @var array<string, mixed> $meta */
         $meta = $response->json('result._meta');
         $this->assertSame('Hydrodactyl', $meta['io.modelcontextprotocol/serverInfo']['name'] ?? null);
+
+        /** @var array<string, mixed> $capabilities */
+        $capabilities = $response->json('result.capabilities');
+        $this->assertArrayHasKey('completions', $capabilities);
     }
 
     public function testModernToolsListIncludesCacheHints(): void

@@ -156,6 +156,25 @@ class ConsoleResourcePromptTest extends ClientApiIntegrationTestCase
             ->assertHasErrors(['Server not found']);
     }
 
+    public function testServerArgumentsCanBeCompleted(): void
+    {
+        /** @var User $user */
+        $user = User::factory()->create();
+        $server = $this->createServerModel(['owner_id' => $user->id]);
+
+        HydrodactylServer::actingAs($user)
+            ->completion(TroubleshootServerPrompt::class, 'server', '')
+            ->assertHasCompletions([$server->uuid]);
+
+        HydrodactylServer::actingAs($user)
+            ->completion(AuditServerPrompt::class, 'server', '')
+            ->assertHasCompletions([$server->uuid]);
+
+        HydrodactylServer::actingAs($user)
+            ->completion(ServerResource::class, 'server', '')
+            ->assertHasCompletions([$server->uuid]);
+    }
+
     public function testPromptArgumentsAreValidated(): void
     {
         /** @var User $user */
