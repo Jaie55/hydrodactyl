@@ -7,11 +7,9 @@ use Pterodactyl\Models\ApiKey;
 use Pterodactyl\Facades\Activity;
 use Pterodactyl\Models\Permission;
 use Illuminate\Testing\Fluent\AssertableJson;
-use Pterodactyl\Mcp\Servers\HydrodactylServer;
 use Pterodactyl\Mcp\Tools\GetServerActivityTool;
-use Pterodactyl\Tests\Integration\Api\Client\ClientApiIntegrationTestCase;
 
-class ActivityToolTest extends ClientApiIntegrationTestCase
+class ActivityToolTest extends McpTestCase
 {
     protected function tearDown(): void
     {
@@ -29,7 +27,7 @@ class ActivityToolTest extends ClientApiIntegrationTestCase
         $this->actingAs($user);
         Activity::event('server:test.event')->subject($server)->property('foo', 'bar')->log();
 
-        $response = HydrodactylServer::actingAs($user)->tool(GetServerActivityTool::class, [
+        $response = $this->callMcpTool($user, GetServerActivityTool::class, [
             'server' => $server->uuid,
         ]);
 
@@ -48,7 +46,7 @@ class ActivityToolTest extends ClientApiIntegrationTestCase
     {
         [$user, $server] = $this->generateTestAccount([Permission::ACTION_FILE_READ]);
 
-        $response = HydrodactylServer::actingAs($user)->tool(GetServerActivityTool::class, [
+        $response = $this->callMcpTool($user, GetServerActivityTool::class, [
             'server' => $server->uuid,
         ]);
 

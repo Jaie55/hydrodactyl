@@ -19,10 +19,8 @@ use Pterodactyl\Mcp\Tools\DeleteNestTool;
 use Pterodactyl\Mcp\Tools\UpdateNestTool;
 use Pterodactyl\Mcp\Tools\ListLocationsTool;
 use Illuminate\Testing\Fluent\AssertableJson;
-use Pterodactyl\Mcp\Servers\HydrodactylServer;
-use Pterodactyl\Tests\Integration\Api\Client\ClientApiIntegrationTestCase;
 
-class AdminNestEggToolsTest extends ClientApiIntegrationTestCase
+class AdminNestEggToolsTest extends McpTestCase
 {
     protected function tearDown(): void
     {
@@ -57,7 +55,7 @@ class AdminNestEggToolsTest extends ClientApiIntegrationTestCase
         $admin = $this->admin();
         $location = Location::factory()->create(['short' => 'loc1', 'long' => 'Location One']);
 
-        $response = HydrodactylServer::actingAs($admin)->tool(ListLocationsTool::class);
+        $response = $this->callMcpTool($admin, ListLocationsTool::class);
 
         $response->assertOk()->assertStructuredContent(function (AssertableJson $json) use ($location) {
             $json->has('locations', 1, fn (AssertableJson $json) => $json
@@ -73,7 +71,7 @@ class AdminNestEggToolsTest extends ClientApiIntegrationTestCase
         $admin = $this->admin();
         $nest = Nest::factory()->create(['name' => 'MCP Test Nest']);
 
-        $response = HydrodactylServer::actingAs($admin)->tool(ListNestsTool::class, [
+        $response = $this->callMcpTool($admin, ListNestsTool::class, [
             'search' => 'MCP Test Nest',
         ]);
 
@@ -90,7 +88,7 @@ class AdminNestEggToolsTest extends ClientApiIntegrationTestCase
     {
         $admin = $this->admin();
 
-        $created = HydrodactylServer::actingAs($admin)->tool(CreateNestTool::class, [
+        $created = $this->callMcpTool($admin, CreateNestTool::class, [
             'name' => 'Test Nest',
             'description' => 'A nest',
         ]);
@@ -99,7 +97,7 @@ class AdminNestEggToolsTest extends ClientApiIntegrationTestCase
         $nest = Nest::query()->where('name', 'Test Nest')->firstOrFail();
         $this->assertSame('A nest', $nest->description);
 
-        $updated = HydrodactylServer::actingAs($admin)->tool(UpdateNestTool::class, [
+        $updated = $this->callMcpTool($admin, UpdateNestTool::class, [
             'nest' => $nest->id,
             'name' => 'Renamed Nest',
         ]);
@@ -110,7 +108,7 @@ class AdminNestEggToolsTest extends ClientApiIntegrationTestCase
                 ->etc();
         });
 
-        $deleted = HydrodactylServer::actingAs($admin)->tool(DeleteNestTool::class, [
+        $deleted = $this->callMcpTool($admin, DeleteNestTool::class, [
             'nest' => $nest->id,
         ]);
 
@@ -131,7 +129,7 @@ class AdminNestEggToolsTest extends ClientApiIntegrationTestCase
 
         EggVariable::factory()->create(['egg_id' => $egg->id, 'env_variable' => 'SERVER_JARFILE']);
 
-        $listed = HydrodactylServer::actingAs($admin)->tool(ListEggsTool::class, [
+        $listed = $this->callMcpTool($admin, ListEggsTool::class, [
             'nest_id' => $nest->id,
         ]);
 
@@ -143,7 +141,7 @@ class AdminNestEggToolsTest extends ClientApiIntegrationTestCase
                 ->etc();
         });
 
-        $read = HydrodactylServer::actingAs($admin)->tool(GetEggTool::class, [
+        $read = $this->callMcpTool($admin, GetEggTool::class, [
             'egg' => $egg->uuid,
         ]);
 
@@ -158,7 +156,7 @@ class AdminNestEggToolsTest extends ClientApiIntegrationTestCase
         $admin = $this->admin();
         $nest = Nest::factory()->create();
 
-        $created = HydrodactylServer::actingAs($admin)->tool(CreateEggTool::class, [
+        $created = $this->callMcpTool($admin, CreateEggTool::class, [
             'nest_id' => $nest->id,
             'name' => 'Test Egg',
             'startup' => 'java -jar server.jar',
@@ -177,7 +175,7 @@ class AdminNestEggToolsTest extends ClientApiIntegrationTestCase
 
         $egg = Egg::query()->where('name', 'Test Egg')->firstOrFail();
 
-        $updated = HydrodactylServer::actingAs($admin)->tool(UpdateEggTool::class, [
+        $updated = $this->callMcpTool($admin, UpdateEggTool::class, [
             'egg' => $egg->id,
             'name' => 'Renamed Egg',
         ]);
@@ -188,7 +186,7 @@ class AdminNestEggToolsTest extends ClientApiIntegrationTestCase
                 ->etc();
         });
 
-        $deleted = HydrodactylServer::actingAs($admin)->tool(DeleteEggTool::class, [
+        $deleted = $this->callMcpTool($admin, DeleteEggTool::class, [
             'egg' => $egg->id,
         ]);
 

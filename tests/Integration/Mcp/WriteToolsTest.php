@@ -9,7 +9,6 @@ use Pterodactyl\Mcp\Tools\WriteFileTool;
 use Pterodactyl\Mcp\Tools\RenameFileTool;
 use Pterodactyl\Mcp\Tools\DeleteFilesTool;
 use Illuminate\Testing\Fluent\AssertableJson;
-use Pterodactyl\Mcp\Servers\HydrodactylServer;
 use Pterodactyl\Mcp\Tools\CreateDirectoryTool;
 use Pterodactyl\Mcp\Tools\SendPowerActionTool;
 use GuzzleHttp\Psr7\Response as GuzzleResponse;
@@ -17,9 +16,8 @@ use Pterodactyl\Mcp\Tools\SendConsoleCommandTool;
 use Pterodactyl\Repositories\Wings\DaemonFileRepository;
 use Pterodactyl\Repositories\Wings\DaemonPowerRepository;
 use Pterodactyl\Repositories\Wings\DaemonCommandRepository;
-use Pterodactyl\Tests\Integration\Api\Client\ClientApiIntegrationTestCase;
 
-class WriteToolsTest extends ClientApiIntegrationTestCase
+class WriteToolsTest extends McpTestCase
 {
     protected function tearDown(): void
     {
@@ -43,7 +41,7 @@ class WriteToolsTest extends ClientApiIntegrationTestCase
             ->andReturnSelf();
         $repository->shouldReceive('send')->once()->with('restart')->andReturn(new GuzzleResponse());
 
-        $response = HydrodactylServer::actingAs($user)->tool(SendPowerActionTool::class, [
+        $response = $this->callMcpTool($user, SendPowerActionTool::class, [
             'server' => $server->uuid,
             'signal' => 'restart',
         ]);
@@ -60,7 +58,7 @@ class WriteToolsTest extends ClientApiIntegrationTestCase
     {
         [$user, $server] = $this->generateTestAccount([Permission::ACTION_CONTROL_STOP]);
 
-        $response = HydrodactylServer::actingAs($user)->tool(SendPowerActionTool::class, [
+        $response = $this->callMcpTool($user, SendPowerActionTool::class, [
             'server' => $server->uuid,
             'signal' => 'restart',
         ]);
@@ -74,7 +72,7 @@ class WriteToolsTest extends ClientApiIntegrationTestCase
         $user = User::factory()->create();
         $server = $this->createServerModel(['owner_id' => $user->id]);
 
-        $response = HydrodactylServer::actingAs($user)->tool(SendPowerActionTool::class, [
+        $response = $this->callMcpTool($user, SendPowerActionTool::class, [
             'server' => $server->uuid,
             'signal' => 'explode',
         ]);
@@ -97,7 +95,7 @@ class WriteToolsTest extends ClientApiIntegrationTestCase
             ->andReturnSelf();
         $repository->shouldReceive('send')->once()->with('say hello')->andReturn(new GuzzleResponse());
 
-        $response = HydrodactylServer::actingAs($user)->tool(SendConsoleCommandTool::class, [
+        $response = $this->callMcpTool($user, SendConsoleCommandTool::class, [
             'server' => $server->uuid,
             'command' => 'say hello',
         ]);
@@ -125,7 +123,7 @@ class WriteToolsTest extends ClientApiIntegrationTestCase
             ->with('/server.properties', "motd=hello\n")
             ->andReturn(new GuzzleResponse());
 
-        $response = HydrodactylServer::actingAs($user)->tool(WriteFileTool::class, [
+        $response = $this->callMcpTool($user, WriteFileTool::class, [
             'server' => $server->uuid,
             'file' => '/server.properties',
             'content' => "motd=hello\n",
@@ -154,7 +152,7 @@ class WriteToolsTest extends ClientApiIntegrationTestCase
             ->with('plugins', '/')
             ->andReturn(new GuzzleResponse());
 
-        $response = HydrodactylServer::actingAs($user)->tool(CreateDirectoryTool::class, [
+        $response = $this->callMcpTool($user, CreateDirectoryTool::class, [
             'server' => $server->uuid,
             'root' => '/',
             'name' => 'plugins',
@@ -183,7 +181,7 @@ class WriteToolsTest extends ClientApiIntegrationTestCase
             ->with('/', [['from' => 'server.properties', 'to' => 'server.properties.bak']])
             ->andReturn(new GuzzleResponse());
 
-        $response = HydrodactylServer::actingAs($user)->tool(RenameFileTool::class, [
+        $response = $this->callMcpTool($user, RenameFileTool::class, [
             'server' => $server->uuid,
             'root' => '/',
             'from' => 'server.properties',
@@ -213,7 +211,7 @@ class WriteToolsTest extends ClientApiIntegrationTestCase
             ->with('/', ['old.log', 'old.txt'])
             ->andReturn(new GuzzleResponse());
 
-        $response = HydrodactylServer::actingAs($user)->tool(DeleteFilesTool::class, [
+        $response = $this->callMcpTool($user, DeleteFilesTool::class, [
             'server' => $server->uuid,
             'root' => '/',
             'files' => ['old.log', 'old.txt'],

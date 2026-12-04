@@ -4,9 +4,8 @@ namespace Pterodactyl\Tests\Integration\Mcp;
 
 use Pterodactyl\Models\User;
 use Pterodactyl\Models\ApiKey;
-use Pterodactyl\Tests\Integration\Api\Client\ClientApiIntegrationTestCase;
 
-class McpEndpointTest extends ClientApiIntegrationTestCase
+class McpEndpointTest extends McpTestCase
 {
     protected function tearDown(): void
     {
@@ -98,6 +97,28 @@ class McpEndpointTest extends ClientApiIntegrationTestCase
         ], $headers));
     }
 
+    /**
+     * @param array<string, string> $headers
+     *
+     * @return array<int, string>
+     */
+    private function searchToolNames(array $headers, string $query): array
+    {
+        $response = $this->withHeaders($headers)
+            ->modernRequest('tools/call', [
+                'name' => 'search_tools',
+                'arguments' => ['query' => $query, 'limit' => 10],
+            ], ['Mcp-Name' => 'search_tools'])
+            ->assertOk();
+
+        $text = $response->json('result.content.0.text');
+        $decoded = json_decode((string) $text, true);
+
+        $this->assertIsArray($decoded, (string) $text);
+
+        return array_column($decoded['tools'], 'name');
+    }
+
     public function testServerDiscoverAdvertisesSupportedProtocol(): void
     {
         config()->set('pterodactyl.mcp.enabled', true);
@@ -140,7 +161,7 @@ class McpEndpointTest extends ClientApiIntegrationTestCase
         /** @var array<int, array<string, mixed>> $tools */
         $tools = $response->json('result.tools');
         $this->assertIsArray($tools, (string) $response->getContent());
-        $this->assertSame('list-servers', $tools[0]['name']);
+        $this->assertSame(['search_tools', 'execute_tools'], array_column($tools, 'name'));
     }
 
     public function testModernToolCallRequiresMatchingNameHeader(): void
@@ -153,21 +174,20 @@ class McpEndpointTest extends ClientApiIntegrationTestCase
 
         $this->withHeaders($headers)
             ->modernRequest('tools/call', [
-                'name' => 'list-servers',
-                'arguments' => ['limit' => 1],
+                'name' => 'search_tools',
+                'arguments' => ['query' => 'list-servers'],
             ], ['Mcp-Name' => 'wrong-tool'])
             ->assertStatus(400)
             ->assertJsonPath('error.code', -32020);
 
         $response = $this->withHeaders($headers)
             ->modernRequest('tools/call', [
-                'name' => 'list-servers',
-                'arguments' => ['limit' => 1],
-            ], ['Mcp-Name' => 'list-servers'])
+                'name' => 'search_tools',
+                'arguments' => ['query' => 'list-servers'],
+            ], ['Mcp-Name' => 'search_tools'])
             ->assertOk();
 
-        $response->assertJsonPath('result.resultType', 'complete')
-            ->assertJsonPath('result.structuredContent.total', 0);
+        $response->assertJsonPath('result.resultType', 'complete');
     }
 
     public function testModernResourcesAndPromptsAreListed(): void
@@ -193,45 +213,31 @@ class McpEndpointTest extends ClientApiIntegrationTestCase
             ->assertJsonPath('result.prompts.0.name', 'troubleshoot-server');
     }
 
-    public function testModernToolsListHidesToolsOutsideMcpScopes(): void
+    public function testModernToolSearchHidesToolsOutsideMcpScopes(): void
     {
         config()->set('pterodactyl.mcp.enabled', true);
 
         /** @var User $user */
         $user = User::factory()->create(['root_admin' => true]);
         $readToken = $user->createToken('mcp-read', [], ['read']);
+        $headers = ['Authorization' => 'Bearer ' . $readToken->accessToken->identifier . $readToken->plainTextToken];
 
-        $readResponse = $this->withHeader('Authorization', 'Bearer ' . $readToken->accessToken->identifier . $readToken->plainTextToken)
-            ->modernRequest('tools/list')
-            ->assertOk();
-
-        /** @var array<int, array<string, mixed>> $readTools */
-        $readTools = $readResponse->json('result.tools');
-        $readNames = array_column($readTools, 'name');
-
-        $this->assertContains('list-servers', $readNames);
-        $this->assertNotContains('send-power-action', $readNames);
-        $this->assertNotContains('list-users', $readNames);
+        $this->assertContains('list-servers', $this->searchToolNames($headers, 'list-servers'));
+        $this->assertNotContains('send-power-action', $this->searchToolNames($headers, 'send-power-action'));
+        $this->assertNotContains('list-users', $this->searchToolNames($headers, 'list-users'));
     }
 
-    public function testModernToolsListShowsAdminToolsForAdminScope(): void
+    public function testModernToolSearchShowsAdminToolsForAdminScope(): void
     {
         config()->set('pterodactyl.mcp.enabled', true);
 
         /** @var User $admin */
         $admin = User::factory()->create(['root_admin' => true]);
         $adminToken = $admin->createToken('mcp-admin', [], ['admin']);
+        $headers = ['Authorization' => 'Bearer ' . $adminToken->accessToken->identifier . $adminToken->plainTextToken];
 
-        $adminResponse = $this->withHeader('Authorization', 'Bearer ' . $adminToken->accessToken->identifier . $adminToken->plainTextToken)
-            ->modernRequest('tools/list')
-            ->assertOk();
-
-        /** @var array<int, array<string, mixed>> $adminTools */
-        $adminTools = $adminResponse->json('result.tools');
-        $names = array_column($adminTools, 'name');
-
-        $this->assertContains('send-power-action', $names);
-        $this->assertContains('list-users', $names);
+        $this->assertContains('send-power-action', $this->searchToolNames($headers, 'send-power-action'));
+        $this->assertContains('list-users', $this->searchToolNames($headers, 'list-users'));
     }
 
     public function testInitializeSucceedsWithAnAccountApiKey(): void
@@ -249,32 +255,50 @@ class McpEndpointTest extends ClientApiIntegrationTestCase
         $response->assertJsonPath('result.serverInfo.name', 'Hydrodactyl');
     }
 
-    public function testToolsListExposesOutputSchemas(): void
+    public function testToolSearchReturnsSchemasAndExecuteToolsCallsThem(): void
     {
         config()->set('pterodactyl.mcp.enabled', true);
 
         /** @var User $user */
         $user = User::factory()->create();
-        $token = $user->createToken('mcp', []);
+        $headers = $this->tokenHeaders($user);
 
-        $response = $this->withHeader('Authorization', 'Bearer ' . $token->accessToken->identifier . $token->plainTextToken)
-            ->postJson('/mcp', [
-                'jsonrpc' => '2.0',
-                'id' => 2,
-                'method' => 'tools/list',
-                'params' => [],
-            ])
+        $search = $this->withHeaders($headers)
+            ->modernRequest('tools/call', [
+                'name' => 'search_tools',
+                'arguments' => ['query' => 'get-server-resources'],
+            ], ['Mcp-Name' => 'search_tools'])
             ->assertOk();
 
-        /** @var array<int, array<string, mixed>> $tools */
-        $tools = $response->json('result.tools');
-        $this->assertIsArray($tools, (string) $response->getContent());
-        $this->assertSame('list-servers', $tools[0]['name']);
-
-        $tool = collect($tools)->firstWhere('name', 'get-server-resources');
+        /** @var array<string, mixed> $payload */
+        $payload = json_decode((string) $search->json('result.content.0.text'), true);
+        $tool = collect($payload['tools'])->firstWhere('name', 'get-server-resources');
 
         $this->assertIsArray($tool);
-        $this->assertArrayHasKey('outputSchema', $tool);
-        $this->assertArrayHasKey('properties', $tool['outputSchema']);
+        $this->assertArrayHasKey('inputSchema', $tool);
+        $this->assertArrayHasKey('properties', $tool['inputSchema']);
+
+        $execute = $this->withHeaders($headers)
+            ->modernRequest('tools/call', [
+                'name' => 'execute_tools',
+                'arguments' => [
+                    'calls' => [
+                        ['name' => 'list-servers', 'arguments' => ['limit' => 1]],
+                    ],
+                ],
+            ], ['Mcp-Name' => 'execute_tools'])
+            ->assertOk();
+
+        $body = $execute->streamedContent();
+        preg_match_all('/^data: (.+)$/m', $body, $matches);
+        $this->assertNotEmpty($matches[1], $body);
+
+        /** @var array<string, mixed> $payload */
+        $payload = json_decode((string) end($matches[1]), true);
+
+        /** @var array<string, mixed> $result */
+        $result = json_decode((string) $payload['result']['content'][0]['text'], true);
+        $this->assertTrue($result['ok']);
+        $this->assertSame('list-servers', $result['results'][0]['name']);
     }
 }

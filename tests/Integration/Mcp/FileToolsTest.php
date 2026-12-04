@@ -13,13 +13,11 @@ use Pterodactyl\Mcp\Tools\ChmodFilesTool;
 use Pterodactyl\Mcp\Tools\CompressFilesTool;
 use Illuminate\Testing\Fluent\AssertableJson;
 use Pterodactyl\Mcp\Tools\DecompressFileTool;
-use Pterodactyl\Mcp\Servers\HydrodactylServer;
 use Pterodactyl\Mcp\Tools\GetFileUploadUrlTool;
 use Pterodactyl\Mcp\Tools\GetFileDownloadUrlTool;
 use Pterodactyl\Repositories\Wings\DaemonFileRepository;
-use Pterodactyl\Tests\Integration\Api\Client\ClientApiIntegrationTestCase;
 
-class FileToolsTest extends ClientApiIntegrationTestCase
+class FileToolsTest extends McpTestCase
 {
     protected function tearDown(): void
     {
@@ -50,7 +48,7 @@ class FileToolsTest extends ClientApiIntegrationTestCase
             ['name' => 'c.txt', 'file' => true, 'size' => 3],
         ]);
 
-        $response = HydrodactylServer::actingAs($user)->tool(ListFilesTool::class, [
+        $response = $this->callMcpTool($user, ListFilesTool::class, [
             'server' => $server->uuid,
             'directory' => '/',
             'limit' => 2,
@@ -78,7 +76,7 @@ class FileToolsTest extends ClientApiIntegrationTestCase
         $repository = $this->mockRepository();
         $repository->shouldReceive('copyFile')->once()->with('/server.properties');
 
-        $response = HydrodactylServer::actingAs($user)->tool(CopyFileTool::class, [
+        $response = $this->callMcpTool($user, CopyFileTool::class, [
             'server' => $server->uuid,
             'location' => '/server.properties',
         ]);
@@ -104,7 +102,7 @@ class FileToolsTest extends ClientApiIntegrationTestCase
             'mime' => 'application/gzip',
         ]);
 
-        $response = HydrodactylServer::actingAs($user)->tool(CompressFilesTool::class, [
+        $response = $this->callMcpTool($user, CompressFilesTool::class, [
             'server' => $server->uuid,
             'root' => '/',
             'files' => ['a.txt'],
@@ -126,7 +124,7 @@ class FileToolsTest extends ClientApiIntegrationTestCase
         $repository = $this->mockRepository();
         $repository->shouldReceive('decompressFile')->once()->with('/', 'a.tar.gz');
 
-        $response = HydrodactylServer::actingAs($user)->tool(DecompressFileTool::class, [
+        $response = $this->callMcpTool($user, DecompressFileTool::class, [
             'server' => $server->uuid,
             'root' => '/',
             'file' => 'a.tar.gz',
@@ -150,7 +148,7 @@ class FileToolsTest extends ClientApiIntegrationTestCase
             ->once()
             ->with('/', [['file' => 'a.txt', 'mode' => '644']]);
 
-        $response = HydrodactylServer::actingAs($user)->tool(ChmodFilesTool::class, [
+        $response = $this->callMcpTool($user, ChmodFilesTool::class, [
             'server' => $server->uuid,
             'root' => '/',
             'files' => [['file' => 'a.txt', 'mode' => '644']],
@@ -168,7 +166,7 @@ class FileToolsTest extends ClientApiIntegrationTestCase
         $user = User::factory()->create();
         $server = $this->createServerModel(['owner_id' => $user->id]);
 
-        $download = HydrodactylServer::actingAs($user)->tool(GetFileDownloadUrlTool::class, [
+        $download = $this->callMcpTool($user, GetFileDownloadUrlTool::class, [
             'server' => $server->uuid,
             'file' => '/server.properties',
         ]);
@@ -181,7 +179,7 @@ class FileToolsTest extends ClientApiIntegrationTestCase
 
         $download->assertSee('/download/file?token=');
 
-        $upload = HydrodactylServer::actingAs($user)->tool(GetFileUploadUrlTool::class, [
+        $upload = $this->callMcpTool($user, GetFileUploadUrlTool::class, [
             'server' => $server->uuid,
         ]);
 
@@ -192,7 +190,7 @@ class FileToolsTest extends ClientApiIntegrationTestCase
     {
         [$user, $server] = $this->generateTestAccount([Permission::ACTION_FILE_READ]);
 
-        $response = HydrodactylServer::actingAs($user)->tool(GetFileUploadUrlTool::class, [
+        $response = $this->callMcpTool($user, GetFileUploadUrlTool::class, [
             'server' => $server->uuid,
         ]);
 
@@ -205,11 +203,11 @@ class FileToolsTest extends ClientApiIntegrationTestCase
         $user = User::factory()->create();
         $server = $this->createServerModel(['owner_id' => $user->id]);
 
-        HydrodactylServer::actingAs($user)->tool(ReadFileTool::class, [
+        $this->callMcpTool($user, ReadFileTool::class, [
             'server' => $server->uuid,
         ])->assertHasErrors(['file']);
 
-        HydrodactylServer::actingAs($user)->tool(ChmodFilesTool::class, [
+        $this->callMcpTool($user, ChmodFilesTool::class, [
             'server' => $server->uuid,
             'files' => [['file' => 'server.properties', 'mode' => '999']],
         ])->assertHasErrors(['mode']);

@@ -8,14 +8,12 @@ use Pterodactyl\Models\ApiKey;
 use Pterodactyl\Models\Location;
 use Pterodactyl\Models\Allocation;
 use Illuminate\Testing\Fluent\AssertableJson;
-use Pterodactyl\Mcp\Servers\HydrodactylServer;
 use Pterodactyl\Mcp\Tools\ListNodeAllocationsTool;
 use Pterodactyl\Mcp\Tools\DeleteNodeAllocationTool;
 use Pterodactyl\Mcp\Tools\UpdateNodeAllocationTool;
 use Pterodactyl\Mcp\Tools\CreateNodeAllocationsTool;
-use Pterodactyl\Tests\Integration\Api\Client\ClientApiIntegrationTestCase;
 
-class AdminNodeAllocationToolsTest extends ClientApiIntegrationTestCase
+class AdminNodeAllocationToolsTest extends McpTestCase
 {
     protected function tearDown(): void
     {
@@ -40,7 +38,7 @@ class AdminNodeAllocationToolsTest extends ClientApiIntegrationTestCase
         $node = $this->node();
         $allocation = Allocation::factory()->create(['node_id' => $node->id, 'server_id' => null]);
 
-        $response = HydrodactylServer::actingAs($admin)->tool(ListNodeAllocationsTool::class, [
+        $response = $this->callMcpTool($admin, ListNodeAllocationsTool::class, [
             'node' => $node->id,
         ]);
 
@@ -59,7 +57,7 @@ class AdminNodeAllocationToolsTest extends ClientApiIntegrationTestCase
         $admin = $this->admin();
         $node = $this->node();
 
-        $response = HydrodactylServer::actingAs($admin)->tool(CreateNodeAllocationsTool::class, [
+        $response = $this->callMcpTool($admin, CreateNodeAllocationsTool::class, [
             'node' => $node->id,
             'allocation_ip' => '127.0.0.1',
             'allocation_ports' => ['25565'],
@@ -84,7 +82,7 @@ class AdminNodeAllocationToolsTest extends ClientApiIntegrationTestCase
         $node = $this->node();
         $allocation = Allocation::factory()->create(['node_id' => $node->id, 'server_id' => null]);
 
-        $response = HydrodactylServer::actingAs($admin)->tool(UpdateNodeAllocationTool::class, [
+        $response = $this->callMcpTool($admin, UpdateNodeAllocationTool::class, [
             'node' => $node->id,
             'allocation_id' => $allocation->id,
             'alias' => 'MCP alias',
@@ -105,7 +103,7 @@ class AdminNodeAllocationToolsTest extends ClientApiIntegrationTestCase
         $node = $this->node();
         $allocation = Allocation::factory()->create(['node_id' => $node->id, 'server_id' => null]);
 
-        $response = HydrodactylServer::actingAs($admin)->tool(DeleteNodeAllocationTool::class, [
+        $response = $this->callMcpTool($admin, DeleteNodeAllocationTool::class, [
             'node' => $node->id,
             'allocation_id' => $allocation->id,
         ]);

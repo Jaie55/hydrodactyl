@@ -12,10 +12,8 @@ use Pterodactyl\Mcp\Tools\UpdateUserTool;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Testing\Fluent\AssertableJson;
 use Pterodactyl\Notifications\AccountCreated;
-use Pterodactyl\Mcp\Servers\HydrodactylServer;
-use Pterodactyl\Tests\Integration\Api\Client\ClientApiIntegrationTestCase;
 
-class AdminUserToolsTest extends ClientApiIntegrationTestCase
+class AdminUserToolsTest extends McpTestCase
 {
     protected function tearDown(): void
     {
@@ -34,7 +32,7 @@ class AdminUserToolsTest extends ClientApiIntegrationTestCase
         $admin = $this->admin();
         $other = User::factory()->create(['username' => 'target-user']);
 
-        $response = HydrodactylServer::actingAs($admin)->tool(ListUsersTool::class, [
+        $response = $this->callMcpTool($admin, ListUsersTool::class, [
             'search' => 'target-user',
         ]);
 
@@ -53,7 +51,7 @@ class AdminUserToolsTest extends ClientApiIntegrationTestCase
         $admin = $this->admin();
         $user = User::factory()->create();
 
-        $response = HydrodactylServer::actingAs($admin)->tool(GetUserTool::class, [
+        $response = $this->callMcpTool($admin, GetUserTool::class, [
             'user' => $user->email,
         ]);
 
@@ -70,7 +68,7 @@ class AdminUserToolsTest extends ClientApiIntegrationTestCase
 
         $admin = $this->admin();
 
-        $response = HydrodactylServer::actingAs($admin)->tool(CreateUserTool::class, [
+        $response = $this->callMcpTool($admin, CreateUserTool::class, [
             'email' => 'new-user@example.com',
             'username' => 'new-user',
             'name_first' => 'New',
@@ -99,7 +97,7 @@ class AdminUserToolsTest extends ClientApiIntegrationTestCase
         $admin = $this->admin();
         $user = User::factory()->create(['name_first' => 'Old']);
 
-        $response = HydrodactylServer::actingAs($admin)->tool(UpdateUserTool::class, [
+        $response = $this->callMcpTool($admin, UpdateUserTool::class, [
             'user' => $user->id,
             'name_first' => 'Updated',
             'root_admin' => true,
@@ -121,7 +119,7 @@ class AdminUserToolsTest extends ClientApiIntegrationTestCase
         $admin = $this->admin();
         $user = User::factory()->create();
 
-        $response = HydrodactylServer::actingAs($admin)->tool(DeleteUserTool::class, [
+        $response = $this->callMcpTool($admin, DeleteUserTool::class, [
             'user' => $user->id,
         ]);
 
@@ -138,7 +136,7 @@ class AdminUserToolsTest extends ClientApiIntegrationTestCase
     {
         $admin = $this->admin();
 
-        $response = HydrodactylServer::actingAs($admin)->tool(DeleteUserTool::class, [
+        $response = $this->callMcpTool($admin, DeleteUserTool::class, [
             'user' => $admin->id,
         ]);
 
@@ -150,7 +148,7 @@ class AdminUserToolsTest extends ClientApiIntegrationTestCase
     {
         $user = User::factory()->create();
 
-        $response = HydrodactylServer::actingAs($user)->tool(ListUsersTool::class);
+        $response = $this->callMcpTool($user, ListUsersTool::class);
 
         $response->assertHasErrors(['root administrator']);
     }

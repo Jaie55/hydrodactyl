@@ -8,13 +8,11 @@ use Pterodactyl\Models\User;
 use Pterodactyl\Models\ApiKey;
 use Pterodactyl\Models\EggVariable;
 use Illuminate\Testing\Fluent\AssertableJson;
-use Pterodactyl\Mcp\Servers\HydrodactylServer;
 use Pterodactyl\Mcp\Tools\CreateEggVariableTool;
 use Pterodactyl\Mcp\Tools\DeleteEggVariableTool;
 use Pterodactyl\Mcp\Tools\UpdateEggVariableTool;
-use Pterodactyl\Tests\Integration\Api\Client\ClientApiIntegrationTestCase;
 
-class AdminEggVariableToolsTest extends ClientApiIntegrationTestCase
+class AdminEggVariableToolsTest extends McpTestCase
 {
     protected function tearDown(): void
     {
@@ -48,7 +46,7 @@ class AdminEggVariableToolsTest extends ClientApiIntegrationTestCase
         $admin = $this->admin();
         $egg = $this->egg();
 
-        $created = HydrodactylServer::actingAs($admin)->tool(CreateEggVariableTool::class, [
+        $created = $this->callMcpTool($admin, CreateEggVariableTool::class, [
             'egg' => $egg->id,
             'name' => 'Server jar',
             'env_variable' => 'SERVER_JARFILE',
@@ -77,7 +75,7 @@ class AdminEggVariableToolsTest extends ClientApiIntegrationTestCase
             ->firstOrFail();
         $variableId = $variable->id;
 
-        $updated = HydrodactylServer::actingAs($admin)->tool(UpdateEggVariableTool::class, [
+        $updated = $this->callMcpTool($admin, UpdateEggVariableTool::class, [
             'egg' => $egg->id,
             'variable_id' => $variableId,
             'default_value' => 'other.jar',
@@ -91,7 +89,7 @@ class AdminEggVariableToolsTest extends ClientApiIntegrationTestCase
                 ->etc();
         });
 
-        $deleted = HydrodactylServer::actingAs($admin)->tool(DeleteEggVariableTool::class, [
+        $deleted = $this->callMcpTool($admin, DeleteEggVariableTool::class, [
             'egg' => $egg->id,
             'variable_id' => $variableId,
         ]);

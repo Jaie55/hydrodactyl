@@ -6,7 +6,6 @@ use Pterodactyl\Models\User;
 use Pterodactyl\Models\ApiKey;
 use Pterodactyl\Models\DatabaseHost;
 use Illuminate\Testing\Fluent\AssertableJson;
-use Pterodactyl\Mcp\Servers\HydrodactylServer;
 use Pterodactyl\Mcp\Tools\GetDatabaseHostTool;
 use Pterodactyl\Mcp\Tools\ListDatabaseHostsTool;
 use Pterodactyl\Mcp\Tools\CreateDatabaseHostTool;
@@ -14,9 +13,8 @@ use Pterodactyl\Mcp\Tools\DeleteDatabaseHostTool;
 use Pterodactyl\Mcp\Tools\UpdateDatabaseHostTool;
 use Pterodactyl\Services\Databases\Hosts\HostUpdateService;
 use Pterodactyl\Services\Databases\Hosts\HostCreationService;
-use Pterodactyl\Tests\Integration\Api\Client\ClientApiIntegrationTestCase;
 
-class AdminDatabaseHostToolsTest extends ClientApiIntegrationTestCase
+class AdminDatabaseHostToolsTest extends McpTestCase
 {
     protected function tearDown(): void
     {
@@ -35,7 +33,7 @@ class AdminDatabaseHostToolsTest extends ClientApiIntegrationTestCase
         $admin = $this->admin();
         $host = DatabaseHost::factory()->create(['name' => 'MCP Host']);
 
-        $listed = HydrodactylServer::actingAs($admin)->tool(ListDatabaseHostsTool::class);
+        $listed = $this->callMcpTool($admin, ListDatabaseHostsTool::class);
 
         $listed->assertOk()->assertStructuredContent(function (AssertableJson $json) use ($host) {
             $json->has('database_hosts', 1, fn (AssertableJson $json) => $json
@@ -45,7 +43,7 @@ class AdminDatabaseHostToolsTest extends ClientApiIntegrationTestCase
                 ->etc();
         });
 
-        $read = HydrodactylServer::actingAs($admin)->tool(GetDatabaseHostTool::class, [
+        $read = $this->callMcpTool($admin, GetDatabaseHostTool::class, [
             'database_host' => $host->id,
         ]);
 
@@ -72,7 +70,7 @@ class AdminDatabaseHostToolsTest extends ClientApiIntegrationTestCase
             }))
             ->andReturn($host);
 
-        $response = HydrodactylServer::actingAs($admin)->tool(CreateDatabaseHostTool::class, [
+        $response = $this->callMcpTool($admin, CreateDatabaseHostTool::class, [
             'name' => 'Created Host',
             'host' => 'mysql.example.com',
             'username' => 'pterodactyl',
@@ -103,7 +101,7 @@ class AdminDatabaseHostToolsTest extends ClientApiIntegrationTestCase
                 return $host;
             });
 
-        $response = HydrodactylServer::actingAs($admin)->tool(UpdateDatabaseHostTool::class, [
+        $response = $this->callMcpTool($admin, UpdateDatabaseHostTool::class, [
             'database_host' => $host->id,
             'name' => 'New Host',
         ]);
@@ -120,7 +118,7 @@ class AdminDatabaseHostToolsTest extends ClientApiIntegrationTestCase
         $admin = $this->admin();
         $host = DatabaseHost::factory()->create();
 
-        $response = HydrodactylServer::actingAs($admin)->tool(DeleteDatabaseHostTool::class, [
+        $response = $this->callMcpTool($admin, DeleteDatabaseHostTool::class, [
             'database_host' => $host->id,
         ]);
 

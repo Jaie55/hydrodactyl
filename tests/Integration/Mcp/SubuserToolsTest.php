@@ -11,11 +11,9 @@ use Pterodactyl\Mcp\Tools\CreateSubuserTool;
 use Pterodactyl\Mcp\Tools\DeleteSubuserTool;
 use Pterodactyl\Mcp\Tools\UpdateSubuserTool;
 use Illuminate\Testing\Fluent\AssertableJson;
-use Pterodactyl\Mcp\Servers\HydrodactylServer;
 use Pterodactyl\Repositories\Wings\DaemonServerRepository;
-use Pterodactyl\Tests\Integration\Api\Client\ClientApiIntegrationTestCase;
 
-class SubuserToolsTest extends ClientApiIntegrationTestCase
+class SubuserToolsTest extends McpTestCase
 {
     protected function tearDown(): void
     {
@@ -38,7 +36,7 @@ class SubuserToolsTest extends ClientApiIntegrationTestCase
             'permissions' => [Permission::ACTION_FILE_READ],
         ]);
 
-        $response = HydrodactylServer::actingAs($owner)->tool(ListSubusersTool::class, [
+        $response = $this->callMcpTool($owner, ListSubusersTool::class, [
             'server' => $server->uuid,
         ]);
 
@@ -61,7 +59,7 @@ class SubuserToolsTest extends ClientApiIntegrationTestCase
         /** @var User $user */
         $user = User::factory()->create(['email' => 'subuser@example.com']);
 
-        $response = HydrodactylServer::actingAs($owner)->tool(CreateSubuserTool::class, [
+        $response = $this->callMcpTool($owner, CreateSubuserTool::class, [
             'server' => $server->uuid,
             'email' => $user->email,
             'permissions' => [Permission::ACTION_FILE_READ, 'not.a.permission'],
@@ -102,7 +100,7 @@ class SubuserToolsTest extends ClientApiIntegrationTestCase
             ->andReturnSelf();
         $repository->shouldReceive('revokeUserJTI')->once()->with($user->id);
 
-        $response = HydrodactylServer::actingAs($owner)->tool(UpdateSubuserTool::class, [
+        $response = $this->callMcpTool($owner, UpdateSubuserTool::class, [
             'server' => $server->uuid,
             'subuser_id' => $subuser->id,
             'permissions' => [Permission::ACTION_FILE_READ, Permission::ACTION_CONTROL_CONSOLE],
@@ -142,7 +140,7 @@ class SubuserToolsTest extends ClientApiIntegrationTestCase
         $repository->shouldReceive('setServer')->once()->andReturnSelf();
         $repository->shouldReceive('revokeUserJTI')->once()->with($user->id);
 
-        $response = HydrodactylServer::actingAs($owner)->tool(DeleteSubuserTool::class, [
+        $response = $this->callMcpTool($owner, DeleteSubuserTool::class, [
             'server' => $server->uuid,
             'subuser_id' => $subuser->id,
         ]);
@@ -160,7 +158,7 @@ class SubuserToolsTest extends ClientApiIntegrationTestCase
     {
         [$user, $server] = $this->generateTestAccount([Permission::ACTION_FILE_READ]);
 
-        $response = HydrodactylServer::actingAs($user)->tool(ListSubusersTool::class, [
+        $response = $this->callMcpTool($user, ListSubusersTool::class, [
             'server' => $server->uuid,
         ]);
 

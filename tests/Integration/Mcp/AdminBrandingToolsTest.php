@@ -9,10 +9,8 @@ use Illuminate\Support\Facades\Cache;
 use Pterodactyl\Mcp\Tools\GetBrandingTool;
 use Illuminate\Testing\Fluent\AssertableJson;
 use Pterodactyl\Mcp\Tools\UpdateBrandingTool;
-use Pterodactyl\Mcp\Servers\HydrodactylServer;
-use Pterodactyl\Tests\Integration\Api\Client\ClientApiIntegrationTestCase;
 
-class AdminBrandingToolsTest extends ClientApiIntegrationTestCase
+class AdminBrandingToolsTest extends McpTestCase
 {
     private const KEYS = [
         'settings::app:brand_color',
@@ -39,7 +37,7 @@ class AdminBrandingToolsTest extends ClientApiIntegrationTestCase
     {
         $admin = $this->admin();
 
-        $response = HydrodactylServer::actingAs($admin)->tool(GetBrandingTool::class);
+        $response = $this->callMcpTool($admin, GetBrandingTool::class);
 
         $response->assertOk()->assertStructuredContent(function (AssertableJson $json) {
             $json->has('branding.brand_color')
@@ -53,7 +51,7 @@ class AdminBrandingToolsTest extends ClientApiIntegrationTestCase
     {
         $admin = $this->admin();
 
-        $response = HydrodactylServer::actingAs($admin)->tool(UpdateBrandingTool::class, [
+        $response = $this->callMcpTool($admin, UpdateBrandingTool::class, [
             'brand_color' => '#112233',
         ]);
 
@@ -72,7 +70,7 @@ class AdminBrandingToolsTest extends ClientApiIntegrationTestCase
     {
         $admin = $this->admin();
 
-        $updated = HydrodactylServer::actingAs($admin)->tool(UpdateBrandingTool::class, [
+        $updated = $this->callMcpTool($admin, UpdateBrandingTool::class, [
             'logo_url' => 'https://example.com/logo.png',
         ]);
 
@@ -82,7 +80,7 @@ class AdminBrandingToolsTest extends ClientApiIntegrationTestCase
                 ->etc();
         });
 
-        $removed = HydrodactylServer::actingAs($admin)->tool(UpdateBrandingTool::class, [
+        $removed = $this->callMcpTool($admin, UpdateBrandingTool::class, [
             'remove_logo' => true,
         ]);
 
@@ -99,7 +97,7 @@ class AdminBrandingToolsTest extends ClientApiIntegrationTestCase
 
         $png = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Wl2nXQAAAAASUVORK5CYII=';
 
-        $response = HydrodactylServer::actingAs($admin)->tool(UpdateBrandingTool::class, [
+        $response = $this->callMcpTool($admin, UpdateBrandingTool::class, [
             'logo_base64' => $png,
             'logo_filename' => 'logo.png',
         ]);

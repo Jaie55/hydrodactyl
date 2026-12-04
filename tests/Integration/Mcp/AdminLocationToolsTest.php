@@ -9,10 +9,8 @@ use Illuminate\Testing\Fluent\AssertableJson;
 use Pterodactyl\Mcp\Tools\CreateLocationTool;
 use Pterodactyl\Mcp\Tools\DeleteLocationTool;
 use Pterodactyl\Mcp\Tools\UpdateLocationTool;
-use Pterodactyl\Mcp\Servers\HydrodactylServer;
-use Pterodactyl\Tests\Integration\Api\Client\ClientApiIntegrationTestCase;
 
-class AdminLocationToolsTest extends ClientApiIntegrationTestCase
+class AdminLocationToolsTest extends McpTestCase
 {
     protected function tearDown(): void
     {
@@ -30,7 +28,7 @@ class AdminLocationToolsTest extends ClientApiIntegrationTestCase
     {
         $admin = $this->admin();
 
-        $response = HydrodactylServer::actingAs($admin)->tool(CreateLocationTool::class, [
+        $response = $this->callMcpTool($admin, CreateLocationTool::class, [
             'short' => 'mcp-loc',
             'long' => 'MCP Location',
             'region_flag' => 'es',
@@ -51,7 +49,7 @@ class AdminLocationToolsTest extends ClientApiIntegrationTestCase
         $admin = $this->admin();
         $location = Location::factory()->create(['short' => 'old-loc']);
 
-        $response = HydrodactylServer::actingAs($admin)->tool(UpdateLocationTool::class, [
+        $response = $this->callMcpTool($admin, UpdateLocationTool::class, [
             'location' => $location->id,
             'short' => 'new-loc',
             'long' => 'New Name',
@@ -70,7 +68,7 @@ class AdminLocationToolsTest extends ClientApiIntegrationTestCase
         $admin = $this->admin();
         $location = Location::factory()->create();
 
-        $response = HydrodactylServer::actingAs($admin)->tool(DeleteLocationTool::class, [
+        $response = $this->callMcpTool($admin, DeleteLocationTool::class, [
             'location' => $location->id,
         ]);
 

@@ -8,12 +8,10 @@ use Pterodactyl\Models\Permission;
 use Pterodactyl\Mcp\Tools\RenameServerTool;
 use Illuminate\Testing\Fluent\AssertableJson;
 use Pterodactyl\Mcp\Tools\SetDockerImageTool;
-use Pterodactyl\Mcp\Servers\HydrodactylServer;
 use Pterodactyl\Mcp\Tools\ReinstallServerTool;
 use Pterodactyl\Services\Servers\ReinstallServerService;
-use Pterodactyl\Tests\Integration\Api\Client\ClientApiIntegrationTestCase;
 
-class ServerSettingsToolsTest extends ClientApiIntegrationTestCase
+class ServerSettingsToolsTest extends McpTestCase
 {
     protected function tearDown(): void
     {
@@ -28,7 +26,7 @@ class ServerSettingsToolsTest extends ClientApiIntegrationTestCase
         $user = User::factory()->create();
         $server = $this->createServerModel(['owner_id' => $user->id]);
 
-        $response = HydrodactylServer::actingAs($user)->tool(RenameServerTool::class, [
+        $response = $this->callMcpTool($user, RenameServerTool::class, [
             'server' => $server->uuid,
             'name' => 'Renamed Server',
             'description' => 'New description',
@@ -57,7 +55,7 @@ class ServerSettingsToolsTest extends ClientApiIntegrationTestCase
             ->once()
             ->with(\Mockery::on(fn ($value) => $value->is($server)));
 
-        $response = HydrodactylServer::actingAs($user)->tool(ReinstallServerTool::class, [
+        $response = $this->callMcpTool($user, ReinstallServerTool::class, [
             'server' => $server->uuid,
         ]);
 
@@ -77,7 +75,7 @@ class ServerSettingsToolsTest extends ClientApiIntegrationTestCase
 
         $image = array_values($server->egg->docker_images)[0];
 
-        $response = HydrodactylServer::actingAs($user)->tool(SetDockerImageTool::class, [
+        $response = $this->callMcpTool($user, SetDockerImageTool::class, [
             'server' => $server->uuid,
             'docker_image' => $image,
         ]);
@@ -97,7 +95,7 @@ class ServerSettingsToolsTest extends ClientApiIntegrationTestCase
         $user = User::factory()->create();
         $server = $this->createServerModel(['owner_id' => $user->id]);
 
-        $response = HydrodactylServer::actingAs($user)->tool(SetDockerImageTool::class, [
+        $response = $this->callMcpTool($user, SetDockerImageTool::class, [
             'server' => $server->uuid,
             'docker_image' => 'not/allowed:latest',
         ]);
@@ -109,7 +107,7 @@ class ServerSettingsToolsTest extends ClientApiIntegrationTestCase
     {
         [$user, $server] = $this->generateTestAccount([Permission::ACTION_FILE_READ]);
 
-        $response = HydrodactylServer::actingAs($user)->tool(RenameServerTool::class, [
+        $response = $this->callMcpTool($user, RenameServerTool::class, [
             'server' => $server->uuid,
             'name' => 'Nope',
         ]);

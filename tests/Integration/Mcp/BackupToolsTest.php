@@ -13,7 +13,6 @@ use Pterodactyl\Mcp\Tools\DeleteBackupTool;
 use Pterodactyl\Mcp\Tools\RestoreBackupTool;
 use Illuminate\Testing\Fluent\AssertableJson;
 use Pterodactyl\Mcp\Tools\DownloadBackupTool;
-use Pterodactyl\Mcp\Servers\HydrodactylServer;
 use GuzzleHttp\Psr7\Response as GuzzleResponse;
 use Pterodactyl\Mcp\Tools\ToggleBackupLockTool;
 use Pterodactyl\Services\Elytra\ElytraJobService;
@@ -21,9 +20,8 @@ use Pterodactyl\Services\Backups\DownloadLinkService;
 use Pterodactyl\Repositories\Wings\DaemonBackupRepository;
 use Pterodactyl\Services\Backups\Wings\DeleteBackupService;
 use Pterodactyl\Services\Backups\Wings\InitiateBackupService;
-use Pterodactyl\Tests\Integration\Api\Client\ClientApiIntegrationTestCase;
 
-class BackupToolsTest extends ClientApiIntegrationTestCase
+class BackupToolsTest extends McpTestCase
 {
     protected function tearDown(): void
     {
@@ -47,7 +45,7 @@ class BackupToolsTest extends ClientApiIntegrationTestCase
         $server = $this->createServerModel(['owner_id' => $user->id]);
         $backup = $this->backupFor($server->id);
 
-        $response = HydrodactylServer::actingAs($user)->tool(ListBackupsTool::class, [
+        $response = $this->callMcpTool($user, ListBackupsTool::class, [
             'server' => $server->uuid,
         ]);
 
@@ -73,7 +71,7 @@ class BackupToolsTest extends ClientApiIntegrationTestCase
         $service->shouldReceive('setIsLocked')->once()->with(false)->andReturnSelf();
         $service->shouldReceive('handle')->once()->andReturn($backup);
 
-        $response = HydrodactylServer::actingAs($user)->tool(CreateBackupTool::class, [
+        $response = $this->callMcpTool($user, CreateBackupTool::class, [
             'server' => $server->uuid,
             'name' => 'Nightly',
         ]);
@@ -98,7 +96,7 @@ class BackupToolsTest extends ClientApiIntegrationTestCase
             ->with(\Mockery::on(fn ($value) => $value->is($server)), 'backup_create', \Mockery::type('array'), \Mockery::on(fn ($value) => $value->is($user)))
             ->andReturn(['job_id' => 'job-123', 'status' => 'submitted']);
 
-        $response = HydrodactylServer::actingAs($user)->tool(CreateBackupTool::class, [
+        $response = $this->callMcpTool($user, CreateBackupTool::class, [
             'server' => $server->uuid,
             'name' => 'Nightly',
         ]);
@@ -122,7 +120,7 @@ class BackupToolsTest extends ClientApiIntegrationTestCase
             ->once()
             ->with(\Mockery::on(fn ($value) => $value->is($backup)));
 
-        $response = HydrodactylServer::actingAs($user)->tool(DeleteBackupTool::class, [
+        $response = $this->callMcpTool($user, DeleteBackupTool::class, [
             'server' => $server->uuid,
             'backup_uuid' => $backup->uuid,
         ]);
@@ -147,7 +145,7 @@ class BackupToolsTest extends ClientApiIntegrationTestCase
         $repository->shouldReceive('setServer')->once()->andReturnSelf();
         $repository->shouldReceive('restore')->once()->andReturn(new GuzzleResponse());
 
-        $response = HydrodactylServer::actingAs($user)->tool(RestoreBackupTool::class, [
+        $response = $this->callMcpTool($user, RestoreBackupTool::class, [
             'server' => $server->uuid,
             'backup_uuid' => $backup->uuid,
         ]);
@@ -175,7 +173,7 @@ class BackupToolsTest extends ClientApiIntegrationTestCase
             ->with(\Mockery::on(fn ($value) => $value->is($backup)), \Mockery::on(fn ($value) => $value->is($user)))
             ->andReturn('https://example.test/backup');
 
-        $response = HydrodactylServer::actingAs($user)->tool(DownloadBackupTool::class, [
+        $response = $this->callMcpTool($user, DownloadBackupTool::class, [
             'server' => $server->uuid,
             'backup_uuid' => $backup->uuid,
         ]);
@@ -193,7 +191,7 @@ class BackupToolsTest extends ClientApiIntegrationTestCase
         $server = $this->createServerModel(['owner_id' => $user->id]);
         $backup = $this->backupFor($server->id);
 
-        $response = HydrodactylServer::actingAs($user)->tool(ToggleBackupLockTool::class, [
+        $response = $this->callMcpTool($user, ToggleBackupLockTool::class, [
             'server' => $server->uuid,
             'backup_uuid' => $backup->uuid,
         ]);
@@ -211,7 +209,7 @@ class BackupToolsTest extends ClientApiIntegrationTestCase
     {
         [$user, $server] = $this->generateTestAccount([Permission::ACTION_FILE_READ]);
 
-        $response = HydrodactylServer::actingAs($user)->tool(ListBackupsTool::class, [
+        $response = $this->callMcpTool($user, ListBackupsTool::class, [
             'server' => $server->uuid,
         ]);
 

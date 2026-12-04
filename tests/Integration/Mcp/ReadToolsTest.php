@@ -12,14 +12,12 @@ use Pterodactyl\Mcp\Tools\ListFilesTool;
 use Pterodactyl\Mcp\Tools\ListServersTool;
 use Pterodactyl\Mcp\Tools\GetServerLogsTool;
 use Illuminate\Testing\Fluent\AssertableJson;
-use Pterodactyl\Mcp\Servers\HydrodactylServer;
 use Pterodactyl\Mcp\Tools\GetServerStartupTool;
 use Pterodactyl\Mcp\Tools\GetServerResourcesTool;
 use Pterodactyl\Repositories\Wings\DaemonFileRepository;
 use Pterodactyl\Repositories\Wings\DaemonServerRepository;
-use Pterodactyl\Tests\Integration\Api\Client\ClientApiIntegrationTestCase;
 
-class ReadToolsTest extends ClientApiIntegrationTestCase
+class ReadToolsTest extends McpTestCase
 {
     protected function tearDown(): void
     {
@@ -36,7 +34,7 @@ class ReadToolsTest extends ClientApiIntegrationTestCase
 
         $this->createServerModel();
 
-        $response = HydrodactylServer::actingAs($user)->tool(ListServersTool::class);
+        $response = $this->callMcpTool($user, ListServersTool::class);
 
         $response->assertOk()->assertStructuredContent(function (AssertableJson $json) use ($server) {
             $json->where('total', 1)
@@ -53,7 +51,7 @@ class ReadToolsTest extends ClientApiIntegrationTestCase
     {
         [$user, $server] = $this->generateTestAccount([Permission::ACTION_FILE_READ]);
 
-        $response = HydrodactylServer::actingAs($user)->tool(ReadFileTool::class, [
+        $response = $this->callMcpTool($user, ReadFileTool::class, [
             'server' => $server->uuid,
             'file' => '/server.properties',
         ]);
@@ -67,7 +65,7 @@ class ReadToolsTest extends ClientApiIntegrationTestCase
 
         [$user, $server] = $this->generateTestAccount([Permission::ACTION_FILE_READ]);
 
-        $response = HydrodactylServer::actingAs($user)->tool(ReadFileTool::class, [
+        $response = $this->callMcpTool($user, ReadFileTool::class, [
             'server' => $server->uuid,
             'file' => '/server.properties',
         ]);
@@ -100,7 +98,7 @@ class ReadToolsTest extends ClientApiIntegrationTestCase
             ],
         ]);
 
-        $response = HydrodactylServer::actingAs($user)->tool(GetServerResourcesTool::class, [
+        $response = $this->callMcpTool($user, GetServerResourcesTool::class, [
             'server' => $server->uuid,
         ]);
 
@@ -148,7 +146,7 @@ class ReadToolsTest extends ClientApiIntegrationTestCase
             ],
         ]);
 
-        $response = HydrodactylServer::actingAs($user)->tool(ListFilesTool::class, [
+        $response = $this->callMcpTool($user, ListFilesTool::class, [
             'server' => $server->uuid,
             'directory' => '/',
         ]);
@@ -178,7 +176,7 @@ class ReadToolsTest extends ClientApiIntegrationTestCase
             ->with('/server.properties', config('pterodactyl.files.max_edit_size'))
             ->andReturn("motd=hello\n");
 
-        $response = HydrodactylServer::actingAs($user)->tool(ReadFileTool::class, [
+        $response = $this->callMcpTool($user, ReadFileTool::class, [
             'server' => $server->uuid,
             'file' => '/server.properties',
         ]);
@@ -210,7 +208,7 @@ class ReadToolsTest extends ClientApiIntegrationTestCase
             ->with('/logs/latest.log', config('pterodactyl.files.max_edit_size'))
             ->andReturn("one\ntwo\nthree\n");
 
-        $response = HydrodactylServer::actingAs($user)->tool(GetServerLogsTool::class, [
+        $response = $this->callMcpTool($user, GetServerLogsTool::class, [
             'server' => $server->uuid,
             'lines' => 2,
         ]);
@@ -229,7 +227,7 @@ class ReadToolsTest extends ClientApiIntegrationTestCase
         [$user, $server] = $this->generateTestAccount([Permission::ACTION_FILE_READ]);
         $server->forceFill(['startup' => 'java -jar {{SERVER_JARFILE}}'])->save();
 
-        $response = HydrodactylServer::actingAs($user)->tool(GetServerTool::class, [
+        $response = $this->callMcpTool($user, GetServerTool::class, [
             'server' => $server->uuid,
         ]);
 
@@ -242,7 +240,7 @@ class ReadToolsTest extends ClientApiIntegrationTestCase
         $user = User::factory()->create();
         $server = $this->createServerModel(['owner_id' => $user->id]);
 
-        $response = HydrodactylServer::actingAs($user)->tool(GetServerStartupTool::class, [
+        $response = $this->callMcpTool($user, GetServerStartupTool::class, [
             'server' => $server->uuid,
         ]);
 

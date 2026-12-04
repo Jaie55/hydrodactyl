@@ -7,12 +7,10 @@ use Pterodactyl\Models\ApiKey;
 use Pterodactyl\Models\Setting;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Testing\Fluent\AssertableJson;
-use Pterodactyl\Mcp\Servers\HydrodactylServer;
 use Pterodactyl\Mcp\Tools\GetCustomNavigationTool;
 use Pterodactyl\Mcp\Tools\UpdateCustomNavigationTool;
-use Pterodactyl\Tests\Integration\Api\Client\ClientApiIntegrationTestCase;
 
-class AdminCustomNavigationToolsTest extends ClientApiIntegrationTestCase
+class AdminCustomNavigationToolsTest extends McpTestCase
 {
     protected function tearDown(): void
     {
@@ -27,7 +25,7 @@ class AdminCustomNavigationToolsTest extends ClientApiIntegrationTestCase
     {
         $admin = User::factory()->create(['root_admin' => true]);
 
-        $updated = HydrodactylServer::actingAs($admin)->tool(UpdateCustomNavigationTool::class, [
+        $updated = $this->callMcpTool($admin, UpdateCustomNavigationTool::class, [
             'items' => [
                 ['label' => 'Docs', 'url' => 'https://example.com/docs', 'icon' => 'book'],
                 ['label' => '', 'url' => '', 'icon' => 'link'],
@@ -49,7 +47,7 @@ class AdminCustomNavigationToolsTest extends ClientApiIntegrationTestCase
             json_decode((string) $stored->value, true),
         );
 
-        $read = HydrodactylServer::actingAs($admin)->tool(GetCustomNavigationTool::class);
+        $read = $this->callMcpTool($admin, GetCustomNavigationTool::class);
 
         $read->assertOk()->assertStructuredContent(function (AssertableJson $json) {
             $json->has('items', 1, fn (AssertableJson $json) => $json

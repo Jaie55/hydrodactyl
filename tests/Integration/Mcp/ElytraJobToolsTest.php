@@ -8,12 +8,10 @@ use Pterodactyl\Contracts\Elytra\Job;
 use Pterodactyl\Mcp\Tools\GetElytraJobTool;
 use Illuminate\Testing\Fluent\AssertableJson;
 use Pterodactyl\Mcp\Tools\ListElytraJobsTool;
-use Pterodactyl\Mcp\Servers\HydrodactylServer;
 use Pterodactyl\Mcp\Tools\CancelElytraJobTool;
 use Pterodactyl\Services\Elytra\ElytraJobService;
-use Pterodactyl\Tests\Integration\Api\Client\ClientApiIntegrationTestCase;
 
-class ElytraJobToolsTest extends ClientApiIntegrationTestCase
+class ElytraJobToolsTest extends McpTestCase
 {
     protected function tearDown(): void
     {
@@ -53,7 +51,7 @@ class ElytraJobToolsTest extends ClientApiIntegrationTestCase
                 ['job_id' => 'job-1', 'type' => 'backup_create', 'status' => 'running'],
             ]);
 
-        $response = HydrodactylServer::actingAs($user)->tool(ListElytraJobsTool::class, [
+        $response = $this->callMcpTool($user, ListElytraJobsTool::class, [
             'server' => $server->uuid,
         ]);
 
@@ -77,7 +75,7 @@ class ElytraJobToolsTest extends ClientApiIntegrationTestCase
             ->andReturn(['job_id' => 'job-1', 'type' => 'backup_create', 'status' => 'running']);
         $service->shouldReceive('getJobHandler')->once()->with('backup_create')->andReturn($this->handler());
 
-        $response = HydrodactylServer::actingAs($user)->tool(GetElytraJobTool::class, [
+        $response = $this->callMcpTool($user, GetElytraJobTool::class, [
             'server' => $server->uuid,
             'job_id' => 'job-1',
         ]);
@@ -105,7 +103,7 @@ class ElytraJobToolsTest extends ClientApiIntegrationTestCase
             ->with(\Mockery::on(fn ($value) => $value->is($server)), 'job-1')
             ->andReturn(['job_id' => 'job-1', 'status' => 'cancelled']);
 
-        $response = HydrodactylServer::actingAs($user)->tool(CancelElytraJobTool::class, [
+        $response = $this->callMcpTool($user, CancelElytraJobTool::class, [
             'server' => $server->uuid,
             'job_id' => 'job-1',
         ]);
@@ -123,7 +121,7 @@ class ElytraJobToolsTest extends ClientApiIntegrationTestCase
         $user = User::factory()->create();
         $server = $this->createServerModel(['owner_id' => $user->id]);
 
-        $response = HydrodactylServer::actingAs($user)->tool(ListElytraJobsTool::class, [
+        $response = $this->callMcpTool($user, ListElytraJobsTool::class, [
             'server' => $server->uuid,
         ]);
 

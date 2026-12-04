@@ -8,13 +8,11 @@ use Pterodactyl\Models\ApiKey;
 use Pterodactyl\Models\Permission;
 use Pterodactyl\Mcp\Tools\SetEggTool;
 use Illuminate\Testing\Fluent\AssertableJson;
-use Pterodactyl\Mcp\Servers\HydrodactylServer;
 use Pterodactyl\Mcp\Tools\UpdateStartupCommandTool;
 use Pterodactyl\Mcp\Tools\UpdateStartupVariableTool;
 use Pterodactyl\Services\Servers\StartupCommandUpdateService;
-use Pterodactyl\Tests\Integration\Api\Client\ClientApiIntegrationTestCase;
 
-class StartupToolsTest extends ClientApiIntegrationTestCase
+class StartupToolsTest extends McpTestCase
 {
     protected function tearDown(): void
     {
@@ -29,7 +27,7 @@ class StartupToolsTest extends ClientApiIntegrationTestCase
         $user = User::factory()->create();
         $server = $this->createServerModel(['owner_id' => $user->id]);
 
-        $response = HydrodactylServer::actingAs($user)->tool(UpdateStartupVariableTool::class, [
+        $response = $this->callMcpTool($user, UpdateStartupVariableTool::class, [
             'server' => $server->uuid,
             'key' => 'SERVER_JARFILE',
             'value' => 'custom.jar',
@@ -58,7 +56,7 @@ class StartupToolsTest extends ClientApiIntegrationTestCase
             ->with(\Mockery::on(fn ($value) => $value->is($server)), 'java -jar custom.jar')
             ->andReturn($server);
 
-        $response = HydrodactylServer::actingAs($user)->tool(UpdateStartupCommandTool::class, [
+        $response = $this->callMcpTool($user, UpdateStartupCommandTool::class, [
             'server' => $server->uuid,
             'startup' => 'java -jar custom.jar',
         ]);
@@ -82,7 +80,7 @@ class StartupToolsTest extends ClientApiIntegrationTestCase
             ->where('id', '!=', $server->egg_id)
             ->firstOrFail();
 
-        $response = HydrodactylServer::actingAs($user)->tool(SetEggTool::class, [
+        $response = $this->callMcpTool($user, SetEggTool::class, [
             'server' => $server->uuid,
             'egg_id' => $egg->id,
             'nest_id' => $egg->nest_id,
@@ -102,7 +100,7 @@ class StartupToolsTest extends ClientApiIntegrationTestCase
     {
         [$user, $server] = $this->generateTestAccount([Permission::ACTION_FILE_READ]);
 
-        $response = HydrodactylServer::actingAs($user)->tool(UpdateStartupVariableTool::class, [
+        $response = $this->callMcpTool($user, UpdateStartupVariableTool::class, [
             'server' => $server->uuid,
             'key' => 'SERVER_JARFILE',
             'value' => 'nope.jar',

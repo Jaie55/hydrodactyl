@@ -16,13 +16,11 @@ use Pterodactyl\Mcp\Tools\CreateServerTool;
 use Pterodactyl\Mcp\Tools\DeleteServerTool;
 use Illuminate\Testing\Fluent\AssertableJson;
 use Pterodactyl\Mcp\Tools\UpdateSettingsTool;
-use Pterodactyl\Mcp\Servers\HydrodactylServer;
 use Pterodactyl\Mcp\Tools\ListAdminServersTool;
 use Pterodactyl\Services\Servers\ServerCreationService;
 use Pterodactyl\Services\Servers\ServerDeletionService;
-use Pterodactyl\Tests\Integration\Api\Client\ClientApiIntegrationTestCase;
 
-class AdminServerSettingsToolsTest extends ClientApiIntegrationTestCase
+class AdminServerSettingsToolsTest extends McpTestCase
 {
     private const SETTINGS_KEYS = [
         'settings::app:name',
@@ -68,7 +66,7 @@ class AdminServerSettingsToolsTest extends ClientApiIntegrationTestCase
         $admin = $this->admin();
         $server = $this->createServerModel(['name' => 'MCP Admin Server']);
 
-        $response = HydrodactylServer::actingAs($admin)->tool(ListAdminServersTool::class, [
+        $response = $this->callMcpTool($admin, ListAdminServersTool::class, [
             'search' => 'MCP Admin Server',
         ]);
 
@@ -107,7 +105,7 @@ class AdminServerSettingsToolsTest extends ClientApiIntegrationTestCase
             }))
             ->andReturn($server);
 
-        $response = HydrodactylServer::actingAs($admin)->tool(CreateServerTool::class, [
+        $response = $this->callMcpTool($admin, CreateServerTool::class, [
             'name' => 'Created By MCP',
             'owner_id' => $owner->id,
             'node_id' => $node->id,
@@ -134,7 +132,7 @@ class AdminServerSettingsToolsTest extends ClientApiIntegrationTestCase
         $service->shouldReceive('withForce')->once()->with(true)->andReturnSelf();
         $service->shouldReceive('handle')->once()->with(\Mockery::on(fn ($value) => $value->is($server)));
 
-        $response = HydrodactylServer::actingAs($admin)->tool(DeleteServerTool::class, [
+        $response = $this->callMcpTool($admin, DeleteServerTool::class, [
             'server' => $server->uuid,
             'force' => true,
         ]);
@@ -150,7 +148,7 @@ class AdminServerSettingsToolsTest extends ClientApiIntegrationTestCase
     {
         $admin = $this->admin();
 
-        $response = HydrodactylServer::actingAs($admin)->tool(GetSettingsTool::class);
+        $response = $this->callMcpTool($admin, GetSettingsTool::class);
 
         $response->assertOk()->assertStructuredContent(function (AssertableJson $json) {
             $json->has('general')
@@ -167,7 +165,7 @@ class AdminServerSettingsToolsTest extends ClientApiIntegrationTestCase
     {
         $admin = $this->admin();
 
-        $response = HydrodactylServer::actingAs($admin)->tool(UpdateSettingsTool::class, [
+        $response = $this->callMcpTool($admin, UpdateSettingsTool::class, [
             'group' => 'general',
             'values' => [
                 ['key' => 'app:name', 'value' => 'Hydrodactyl Test'],
@@ -191,7 +189,7 @@ class AdminServerSettingsToolsTest extends ClientApiIntegrationTestCase
     {
         $admin = $this->admin();
 
-        $response = HydrodactylServer::actingAs($admin)->tool(UpdateSettingsTool::class, [
+        $response = $this->callMcpTool($admin, UpdateSettingsTool::class, [
             'group' => 'advanced',
             'values' => [
                 ['key' => 'pterodactyl:mcp:enabled', 'value' => 'true'],
@@ -210,7 +208,7 @@ class AdminServerSettingsToolsTest extends ClientApiIntegrationTestCase
     {
         $admin = $this->admin();
 
-        $response = HydrodactylServer::actingAs($admin)->tool(UpdateSettingsTool::class, [
+        $response = $this->callMcpTool($admin, UpdateSettingsTool::class, [
             'group' => 'passkeys',
             'values' => [
                 ['key' => 'passkeys:enabled', 'value' => true],
@@ -236,7 +234,7 @@ class AdminServerSettingsToolsTest extends ClientApiIntegrationTestCase
     {
         $user = User::factory()->create();
 
-        $response = HydrodactylServer::actingAs($user)->tool(UpdateSettingsTool::class, [
+        $response = $this->callMcpTool($user, UpdateSettingsTool::class, [
             'group' => 'general',
             'values' => [
                 ['key' => 'app:name', 'value' => 'Nope'],

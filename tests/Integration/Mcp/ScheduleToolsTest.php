@@ -12,11 +12,9 @@ use Illuminate\Testing\Fluent\AssertableJson;
 use Pterodactyl\Mcp\Tools\CreateScheduleTool;
 use Pterodactyl\Mcp\Tools\DeleteScheduleTool;
 use Pterodactyl\Mcp\Tools\UpdateScheduleTool;
-use Pterodactyl\Mcp\Servers\HydrodactylServer;
 use Pterodactyl\Services\Schedules\ProcessScheduleService;
-use Pterodactyl\Tests\Integration\Api\Client\ClientApiIntegrationTestCase;
 
-class ScheduleToolsTest extends ClientApiIntegrationTestCase
+class ScheduleToolsTest extends McpTestCase
 {
     protected function tearDown(): void
     {
@@ -40,7 +38,7 @@ class ScheduleToolsTest extends ClientApiIntegrationTestCase
         $server = $this->createServerModel(['owner_id' => $user->id]);
         $schedule = $this->scheduleFor($server->id);
 
-        $response = HydrodactylServer::actingAs($user)->tool(ListSchedulesTool::class, [
+        $response = $this->callMcpTool($user, ListSchedulesTool::class, [
             'server' => $server->uuid,
         ]);
 
@@ -59,7 +57,7 @@ class ScheduleToolsTest extends ClientApiIntegrationTestCase
         $user = User::factory()->create();
         $server = $this->createServerModel(['owner_id' => $user->id]);
 
-        $response = HydrodactylServer::actingAs($user)->tool(CreateScheduleTool::class, [
+        $response = $this->callMcpTool($user, CreateScheduleTool::class, [
             'server' => $server->uuid,
             'name' => 'Nightly restart',
             'minute' => '0',
@@ -93,7 +91,7 @@ class ScheduleToolsTest extends ClientApiIntegrationTestCase
         $server = $this->createServerModel(['owner_id' => $user->id]);
         $schedule = $this->scheduleFor($server->id);
 
-        $response = HydrodactylServer::actingAs($user)->tool(UpdateScheduleTool::class, [
+        $response = $this->callMcpTool($user, UpdateScheduleTool::class, [
             'server' => $server->uuid,
             'schedule_id' => $schedule->id,
             'name' => 'Updated',
@@ -123,7 +121,7 @@ class ScheduleToolsTest extends ClientApiIntegrationTestCase
         $server = $this->createServerModel(['owner_id' => $user->id]);
         $schedule = $this->scheduleFor($server->id);
 
-        $response = HydrodactylServer::actingAs($user)->tool(DeleteScheduleTool::class, [
+        $response = $this->callMcpTool($user, DeleteScheduleTool::class, [
             'server' => $server->uuid,
             'schedule_id' => $schedule->id,
         ]);
@@ -150,7 +148,7 @@ class ScheduleToolsTest extends ClientApiIntegrationTestCase
             ->once()
             ->with(\Mockery::on(fn ($value) => $value->is($schedule)), true);
 
-        $response = HydrodactylServer::actingAs($user)->tool(RunScheduleTool::class, [
+        $response = $this->callMcpTool($user, RunScheduleTool::class, [
             'server' => $server->uuid,
             'schedule_id' => $schedule->id,
         ]);
@@ -166,7 +164,7 @@ class ScheduleToolsTest extends ClientApiIntegrationTestCase
     {
         [$user, $server] = $this->generateTestAccount([Permission::ACTION_FILE_READ]);
 
-        $response = HydrodactylServer::actingAs($user)->tool(ListSchedulesTool::class, [
+        $response = $this->callMcpTool($user, ListSchedulesTool::class, [
             'server' => $server->uuid,
         ]);
 

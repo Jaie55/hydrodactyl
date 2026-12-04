@@ -17,11 +17,9 @@ use Pterodactyl\Mcp\Tools\CreateMountTool;
 use Pterodactyl\Mcp\Tools\DeleteMountTool;
 use Pterodactyl\Mcp\Tools\UpdateMountTool;
 use Illuminate\Testing\Fluent\AssertableJson;
-use Pterodactyl\Mcp\Servers\HydrodactylServer;
 use Pterodactyl\Mcp\Tools\UpdateMountTargetsTool;
-use Pterodactyl\Tests\Integration\Api\Client\ClientApiIntegrationTestCase;
 
-class AdminMountToolsTest extends ClientApiIntegrationTestCase
+class AdminMountToolsTest extends McpTestCase
 {
     protected function tearDown(): void
     {
@@ -53,7 +51,7 @@ class AdminMountToolsTest extends ClientApiIntegrationTestCase
         $admin = $this->admin();
         $mount = $this->mount();
 
-        $listed = HydrodactylServer::actingAs($admin)->tool(ListMountsTool::class);
+        $listed = $this->callMcpTool($admin, ListMountsTool::class);
 
         $listed->assertOk()->assertStructuredContent(function (AssertableJson $json) use ($mount) {
             $json->has('mounts', 1, fn (AssertableJson $json) => $json
@@ -63,7 +61,7 @@ class AdminMountToolsTest extends ClientApiIntegrationTestCase
                 ->etc();
         });
 
-        $read = HydrodactylServer::actingAs($admin)->tool(GetMountTool::class, [
+        $read = $this->callMcpTool($admin, GetMountTool::class, [
             'mount' => $mount->uuid,
         ]);
 
@@ -78,7 +76,7 @@ class AdminMountToolsTest extends ClientApiIntegrationTestCase
     {
         $admin = $this->admin();
 
-        $created = HydrodactylServer::actingAs($admin)->tool(CreateMountTool::class, [
+        $created = $this->callMcpTool($admin, CreateMountTool::class, [
             'name' => 'Created Mount',
             'source' => '/var/lib/created-src',
             'target' => '/mnt/created-target',
@@ -87,7 +85,7 @@ class AdminMountToolsTest extends ClientApiIntegrationTestCase
         $created->assertOk();
         $mount = Mount::query()->where('name', 'Created Mount')->firstOrFail();
 
-        $updated = HydrodactylServer::actingAs($admin)->tool(UpdateMountTool::class, [
+        $updated = $this->callMcpTool($admin, UpdateMountTool::class, [
             'mount' => $mount->id,
             'name' => 'Renamed Mount',
             'read_only' => true,
@@ -100,7 +98,7 @@ class AdminMountToolsTest extends ClientApiIntegrationTestCase
                 ->etc();
         });
 
-        $deleted = HydrodactylServer::actingAs($admin)->tool(DeleteMountTool::class, [
+        $deleted = $this->callMcpTool($admin, DeleteMountTool::class, [
             'mount' => $mount->id,
         ]);
 
@@ -124,7 +122,7 @@ class AdminMountToolsTest extends ClientApiIntegrationTestCase
         ]);
         $node = Node::factory()->create(['location_id' => Location::factory()->create()->id]);
 
-        $response = HydrodactylServer::actingAs($admin)->tool(UpdateMountTargetsTool::class, [
+        $response = $this->callMcpTool($admin, UpdateMountTargetsTool::class, [
             'mount' => $mount->id,
             'add_eggs' => [$egg->id],
             'add_nodes' => [$node->id],

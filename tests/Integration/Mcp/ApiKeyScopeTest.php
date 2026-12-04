@@ -8,11 +8,9 @@ use Pterodactyl\Mcp\Tools\ListUsersTool;
 use Pterodactyl\Mcp\Tools\DeleteFilesTool;
 use Pterodactyl\Mcp\Tools\ListServersTool;
 use Pterodactyl\Mcp\Tools\RenameServerTool;
-use Pterodactyl\Mcp\Servers\HydrodactylServer;
 use Pterodactyl\Repositories\Wings\DaemonFileRepository;
-use Pterodactyl\Tests\Integration\Api\Client\ClientApiIntegrationTestCase;
 
-class ApiKeyScopeTest extends ClientApiIntegrationTestCase
+class ApiKeyScopeTest extends McpTestCase
 {
     protected function tearDown(): void
     {
@@ -39,7 +37,7 @@ class ApiKeyScopeTest extends ClientApiIntegrationTestCase
         $user = User::factory()->create(['root_admin' => true]);
         $user->withAccessToken($this->keyFor($user, null));
 
-        $response = HydrodactylServer::actingAs($user)->tool(ListUsersTool::class);
+        $response = $this->callMcpTool($user, ListUsersTool::class);
 
         $response->assertOk();
     }
@@ -51,7 +49,7 @@ class ApiKeyScopeTest extends ClientApiIntegrationTestCase
         $server = $this->createServerModel(['owner_id' => $user->id]);
         $user->withAccessToken($this->keyFor($user, ['read']));
 
-        $response = HydrodactylServer::actingAs($user)->tool(ListServersTool::class);
+        $response = $this->callMcpTool($user, ListServersTool::class);
 
         $response->assertOk();
     }
@@ -63,7 +61,7 @@ class ApiKeyScopeTest extends ClientApiIntegrationTestCase
         $server = $this->createServerModel(['owner_id' => $user->id]);
         $user->withAccessToken($this->keyFor($user, ['read']));
 
-        $response = HydrodactylServer::actingAs($user)->tool(RenameServerTool::class, [
+        $response = $this->callMcpTool($user, RenameServerTool::class, [
             'server' => $server->uuid,
             'name' => 'Renamed',
         ]);
@@ -79,7 +77,7 @@ class ApiKeyScopeTest extends ClientApiIntegrationTestCase
         $server = $this->createServerModel(['owner_id' => $user->id]);
         $user->withAccessToken($this->keyFor($user, ['write']));
 
-        $response = HydrodactylServer::actingAs($user)->tool(RenameServerTool::class, [
+        $response = $this->callMcpTool($user, RenameServerTool::class, [
             'server' => $server->uuid,
             'name' => 'Renamed By Scope',
         ]);
@@ -95,7 +93,7 @@ class ApiKeyScopeTest extends ClientApiIntegrationTestCase
         $server = $this->createServerModel(['owner_id' => $user->id]);
         $user->withAccessToken($this->keyFor($user, ['write']));
 
-        $response = HydrodactylServer::actingAs($user)->tool(DeleteFilesTool::class, [
+        $response = $this->callMcpTool($user, DeleteFilesTool::class, [
             'server' => $server->uuid,
             'root' => '/',
             'files' => ['server.properties'],
@@ -116,7 +114,7 @@ class ApiKeyScopeTest extends ClientApiIntegrationTestCase
         $repository->shouldReceive('setServer')->andReturnSelf();
         $repository->shouldReceive('deleteFiles')->once()->with('/', ['server.properties']);
 
-        $response = HydrodactylServer::actingAs($user)->tool(DeleteFilesTool::class, [
+        $response = $this->callMcpTool($user, DeleteFilesTool::class, [
             'server' => $server->uuid,
             'root' => '/',
             'files' => ['server.properties'],
@@ -131,7 +129,7 @@ class ApiKeyScopeTest extends ClientApiIntegrationTestCase
         $user = User::factory()->create(['root_admin' => true]);
         $user->withAccessToken($this->keyFor($user, ['read']));
 
-        $response = HydrodactylServer::actingAs($user)->tool(ListUsersTool::class);
+        $response = $this->callMcpTool($user, ListUsersTool::class);
 
         $response->assertHasErrors(['admin']);
     }
@@ -142,7 +140,7 @@ class ApiKeyScopeTest extends ClientApiIntegrationTestCase
         $user = User::factory()->create(['root_admin' => true]);
         $user->withAccessToken($this->keyFor($user, ['admin']));
 
-        $response = HydrodactylServer::actingAs($user)->tool(ListUsersTool::class);
+        $response = $this->callMcpTool($user, ListUsersTool::class);
 
         $response->assertOk();
     }

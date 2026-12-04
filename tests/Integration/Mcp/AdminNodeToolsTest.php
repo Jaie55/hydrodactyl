@@ -12,11 +12,9 @@ use Pterodactyl\Mcp\Tools\CreateNodeTool;
 use Pterodactyl\Mcp\Tools\DeleteNodeTool;
 use Pterodactyl\Mcp\Tools\UpdateNodeTool;
 use Illuminate\Testing\Fluent\AssertableJson;
-use Pterodactyl\Mcp\Servers\HydrodactylServer;
 use Pterodactyl\Services\Nodes\NodeUpdateService;
-use Pterodactyl\Tests\Integration\Api\Client\ClientApiIntegrationTestCase;
 
-class AdminNodeToolsTest extends ClientApiIntegrationTestCase
+class AdminNodeToolsTest extends McpTestCase
 {
     protected function tearDown(): void
     {
@@ -35,7 +33,7 @@ class AdminNodeToolsTest extends ClientApiIntegrationTestCase
         $admin = $this->admin();
         $node = Node::factory()->create(['location_id' => Location::factory()->create()->id]);
 
-        $response = HydrodactylServer::actingAs($admin)->tool(ListNodesTool::class, [
+        $response = $this->callMcpTool($admin, ListNodesTool::class, [
             'search' => $node->name,
         ]);
 
@@ -54,7 +52,7 @@ class AdminNodeToolsTest extends ClientApiIntegrationTestCase
         $admin = $this->admin();
         $node = Node::factory()->create(['location_id' => Location::factory()->create()->id]);
 
-        $response = HydrodactylServer::actingAs($admin)->tool(GetNodeTool::class, [
+        $response = $this->callMcpTool($admin, GetNodeTool::class, [
             'node' => $node->uuid,
         ]);
 
@@ -70,7 +68,7 @@ class AdminNodeToolsTest extends ClientApiIntegrationTestCase
         $admin = $this->admin();
         $location = Location::factory()->create();
 
-        $response = HydrodactylServer::actingAs($admin)->tool(CreateNodeTool::class, [
+        $response = $this->callMcpTool($admin, CreateNodeTool::class, [
             'name' => 'Test Node',
             'location_id' => $location->id,
             'fqdn' => '127.0.0.1',
@@ -111,7 +109,7 @@ class AdminNodeToolsTest extends ClientApiIntegrationTestCase
                 return $node;
             });
 
-        $response = HydrodactylServer::actingAs($admin)->tool(UpdateNodeTool::class, [
+        $response = $this->callMcpTool($admin, UpdateNodeTool::class, [
             'node' => $node->id,
             'name' => 'Renamed Node',
             'memory' => 4096,
@@ -131,7 +129,7 @@ class AdminNodeToolsTest extends ClientApiIntegrationTestCase
         $admin = $this->admin();
         $node = Node::factory()->create(['location_id' => Location::factory()->create()->id]);
 
-        $response = HydrodactylServer::actingAs($admin)->tool(DeleteNodeTool::class, [
+        $response = $this->callMcpTool($admin, DeleteNodeTool::class, [
             'node' => $node->id,
         ]);
 
@@ -149,7 +147,7 @@ class AdminNodeToolsTest extends ClientApiIntegrationTestCase
         $user = User::factory()->create();
         $location = Location::factory()->create();
 
-        $response = HydrodactylServer::actingAs($user)->tool(CreateNodeTool::class, [
+        $response = $this->callMcpTool($user, CreateNodeTool::class, [
             'name' => 'Nope',
             'location_id' => $location->id,
             'fqdn' => '127.0.0.1',

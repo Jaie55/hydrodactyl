@@ -7,16 +7,14 @@ use Pterodactyl\Models\ApiKey;
 use Pterodactyl\Models\Allocation;
 use Pterodactyl\Models\Permission;
 use Illuminate\Testing\Fluent\AssertableJson;
-use Pterodactyl\Mcp\Servers\HydrodactylServer;
 use Pterodactyl\Mcp\Tools\ListAllocationsTool;
 use Pterodactyl\Mcp\Tools\CreateAllocationTool;
 use Pterodactyl\Mcp\Tools\DeleteAllocationTool;
 use Pterodactyl\Mcp\Tools\UpdateAllocationTool;
 use Pterodactyl\Mcp\Tools\SetPrimaryAllocationTool;
 use Pterodactyl\Services\Allocations\FindAssignableAllocationService;
-use Pterodactyl\Tests\Integration\Api\Client\ClientApiIntegrationTestCase;
 
-class NetworkToolsTest extends ClientApiIntegrationTestCase
+class NetworkToolsTest extends McpTestCase
 {
     protected function tearDown(): void
     {
@@ -34,7 +32,7 @@ class NetworkToolsTest extends ClientApiIntegrationTestCase
         /** @var Allocation $allocation */
         $allocation = Allocation::factory()->forServer($server)->create(['notes' => 'extra']);
 
-        $response = HydrodactylServer::actingAs($user)->tool(ListAllocationsTool::class, [
+        $response = $this->callMcpTool($user, ListAllocationsTool::class, [
             'server' => $server->uuid,
         ]);
 
@@ -63,7 +61,7 @@ class NetworkToolsTest extends ClientApiIntegrationTestCase
             ->with(\Mockery::on(fn ($value) => $value->is($server)))
             ->andReturn($allocation);
 
-        $response = HydrodactylServer::actingAs($user)->tool(CreateAllocationTool::class, [
+        $response = $this->callMcpTool($user, CreateAllocationTool::class, [
             'server' => $server->uuid,
         ]);
 
@@ -83,7 +81,7 @@ class NetworkToolsTest extends ClientApiIntegrationTestCase
         /** @var Allocation $allocation */
         $allocation = Allocation::factory()->forServer($server)->create();
 
-        $response = HydrodactylServer::actingAs($user)->tool(UpdateAllocationTool::class, [
+        $response = $this->callMcpTool($user, UpdateAllocationTool::class, [
             'server' => $server->uuid,
             'allocation_id' => $allocation->id,
             'notes' => 'public port',
@@ -107,7 +105,7 @@ class NetworkToolsTest extends ClientApiIntegrationTestCase
         /** @var Allocation $allocation */
         $allocation = Allocation::factory()->forServer($server)->create();
 
-        $response = HydrodactylServer::actingAs($user)->tool(SetPrimaryAllocationTool::class, [
+        $response = $this->callMcpTool($user, SetPrimaryAllocationTool::class, [
             'server' => $server->uuid,
             'allocation_id' => $allocation->id,
         ]);
@@ -130,7 +128,7 @@ class NetworkToolsTest extends ClientApiIntegrationTestCase
         /** @var Allocation $allocation */
         $allocation = Allocation::factory()->forServer($server)->create();
 
-        $response = HydrodactylServer::actingAs($user)->tool(DeleteAllocationTool::class, [
+        $response = $this->callMcpTool($user, DeleteAllocationTool::class, [
             'server' => $server->uuid,
             'allocation_id' => $allocation->id,
         ]);
@@ -148,7 +146,7 @@ class NetworkToolsTest extends ClientApiIntegrationTestCase
     {
         [$user, $server] = $this->generateTestAccount([Permission::ACTION_FILE_READ]);
 
-        $response = HydrodactylServer::actingAs($user)->tool(ListAllocationsTool::class, [
+        $response = $this->callMcpTool($user, ListAllocationsTool::class, [
             'server' => $server->uuid,
         ]);
 

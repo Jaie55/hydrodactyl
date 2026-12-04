@@ -31,6 +31,8 @@ The endpoint is built on [`laravel/mcp`](https://github.com/laravel/mcp) and imp
 - Results include `resultType`, `ttlMs` and `cacheScope`, as required by the revision.
 - Legacy clients that still start with `initialize` are negotiated down to `2025-11-25`, `2025-06-18` or `2025-03-26` and do not need the modern headers.
 
+`tools/list` only returns `search_tools` and `execute_tools`. Use `search_tools` to browse or search the catalog and `execute_tools` to invoke one or more discovered tools. This keeps the initial tool payload small instead of sending every tool definition at once.
+
 ## API key scopes
 
 Every account API key can carry optional **MCP scopes**. A key without scopes keeps full access, exactly as before scopes existed. A key with scopes can only use the tools those scopes cover:
@@ -42,7 +44,7 @@ Every account API key can carry optional **MCP scopes**. A key without scopes ke
 | `destructive` | `write` plus power actions, deletes, restores and reinstalls.      |
 | `admin`       | Everything, including root administrator tools.                    |
 
-Scopes only affect `/mcp`; the same key continues to work normally against the client API. An empty scope list denies every MCP tool. `tools/list` only advertises the tools the key can actually use, and administrative tools are only listed for root administrators.
+Scopes only affect `/mcp`; the same key continues to work normally against the client API. An empty scope list denies every MCP tool. `search_tools` only returns the tools the key can actually use, and administrative tools are only returned for root administrators.
 
 ## Connecting a client
 
@@ -70,6 +72,10 @@ Configuration formats vary between clients. A generic remote-server entry looks 
 Some clients expect an explicit HTTP transport (`"type": "http"`); check your client's documentation. The endpoint speaks JSON-RPC over HTTP POST. `GET` and `DELETE` requests return `405`.
 
 ## Tools
+
+`search_tools` takes a `query` and an optional `limit` (1–50). An empty query browses the catalog. Each result includes the exact tool name, description, input schema and annotations needed to call it. `execute_tools` takes a `calls` array of `{ "name": "...", "arguments": { ... } }` entries and runs them in order, stopping at the first error.
+
+The catalog contains the tools below. Their permission and scope requirements are enforced the same way whether they are called through `execute_tools` or directly.
 
 ### Discovery and server information
 

@@ -14,9 +14,8 @@ use Pterodactyl\Mcp\Servers\HydrodactylServer;
 use Pterodactyl\Mcp\Tools\GetServerConsoleTool;
 use Pterodactyl\Mcp\Prompts\TroubleshootServerPrompt;
 use Pterodactyl\Repositories\Wings\DaemonFileRepository;
-use Pterodactyl\Tests\Integration\Api\Client\ClientApiIntegrationTestCase;
 
-class ConsoleResourcePromptTest extends ClientApiIntegrationTestCase
+class ConsoleResourcePromptTest extends McpTestCase
 {
     protected function tearDown(): void
     {
@@ -31,7 +30,7 @@ class ConsoleResourcePromptTest extends ClientApiIntegrationTestCase
         $user = User::factory()->create();
         $server = $this->createServerModel(['owner_id' => $user->id]);
 
-        $response = HydrodactylServer::actingAs($user)->tool(GetServerConsoleTool::class, [
+        $response = $this->callMcpTool($user, GetServerConsoleTool::class, [
             'server' => $server->uuid,
         ]);
 
@@ -50,7 +49,7 @@ class ConsoleResourcePromptTest extends ClientApiIntegrationTestCase
     {
         [$user, $server] = $this->generateTestAccount([Permission::ACTION_FILE_READ]);
 
-        $response = HydrodactylServer::actingAs($user)->tool(GetServerConsoleTool::class, [
+        $response = $this->callMcpTool($user, GetServerConsoleTool::class, [
             'server' => $server->uuid,
         ]);
 
@@ -74,7 +73,7 @@ class ConsoleResourcePromptTest extends ClientApiIntegrationTestCase
             '[10:00:05] [Server thread/INFO]: TPS from last 1m, 5m, 15m: 19.98, 19.95, 19.90',
         ]));
 
-        $response = HydrodactylServer::actingAs($user)->tool(GetServerTpsTool::class, [
+        $response = $this->callMcpTool($user, GetServerTpsTool::class, [
             'server' => $server->uuid,
         ]);
 

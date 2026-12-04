@@ -11,7 +11,6 @@ use Pterodactyl\Models\Allocation;
 use Pterodactyl\Models\ServerTransfer;
 use Illuminate\Testing\Fluent\AssertableJson;
 use Pterodactyl\Mcp\Tools\TransferServerTool;
-use Pterodactyl\Mcp\Servers\HydrodactylServer;
 use Pterodactyl\Mcp\Tools\UpdateServerBuildTool;
 use Pterodactyl\Mcp\Tools\SetServerSuspensionTool;
 use Pterodactyl\Mcp\Tools\UpdateServerDetailsTool;
@@ -19,9 +18,8 @@ use Pterodactyl\Services\Servers\SuspensionService;
 use Pterodactyl\Services\Servers\ServerTransferService;
 use Pterodactyl\Services\Servers\BuildModificationService;
 use Pterodactyl\Services\Servers\DetailsModificationService;
-use Pterodactyl\Tests\Integration\Api\Client\ClientApiIntegrationTestCase;
 
-class AdminServerManagementToolsTest extends ClientApiIntegrationTestCase
+class AdminServerManagementToolsTest extends McpTestCase
 {
     protected function tearDown(): void
     {
@@ -56,7 +54,7 @@ class AdminServerManagementToolsTest extends ClientApiIntegrationTestCase
                 return $server;
             });
 
-        $response = HydrodactylServer::actingAs($admin)->tool(UpdateServerBuildTool::class, [
+        $response = $this->callMcpTool($admin, UpdateServerBuildTool::class, [
             'server' => $server->uuid,
             'memory' => 4096,
             'cpu' => 200,
@@ -89,7 +87,7 @@ class AdminServerManagementToolsTest extends ClientApiIntegrationTestCase
                 return $server;
             });
 
-        $response = HydrodactylServer::actingAs($admin)->tool(UpdateServerDetailsTool::class, [
+        $response = $this->callMcpTool($admin, UpdateServerDetailsTool::class, [
             'server' => $server->uuid,
             'owner_id' => $owner->id,
             'name' => 'Renamed By Admin',
@@ -117,7 +115,7 @@ class AdminServerManagementToolsTest extends ClientApiIntegrationTestCase
                 $server->update(['status' => Server::STATUS_SUSPENDED]);
             });
 
-        $response = HydrodactylServer::actingAs($admin)->tool(SetServerSuspensionTool::class, [
+        $response = $this->callMcpTool($admin, SetServerSuspensionTool::class, [
             'server' => $server->uuid,
             'action' => 'suspend',
         ]);
@@ -160,7 +158,7 @@ class AdminServerManagementToolsTest extends ClientApiIntegrationTestCase
                 return $transfer;
             });
 
-        $response = HydrodactylServer::actingAs($admin)->tool(TransferServerTool::class, [
+        $response = $this->callMcpTool($admin, TransferServerTool::class, [
             'server' => $server->uuid,
             'node_id' => $target->id,
             'allocation_id' => $allocation->id,

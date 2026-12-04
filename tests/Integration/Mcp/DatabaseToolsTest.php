@@ -11,15 +11,13 @@ use Pterodactyl\Mcp\Tools\ListDatabasesTool;
 use Illuminate\Testing\Fluent\AssertableJson;
 use Pterodactyl\Mcp\Tools\CreateDatabaseTool;
 use Pterodactyl\Mcp\Tools\DeleteDatabaseTool;
-use Pterodactyl\Mcp\Servers\HydrodactylServer;
 use Pterodactyl\Mcp\Tools\GetDatabaseCredentialsTool;
 use Pterodactyl\Mcp\Tools\RotateDatabasePasswordTool;
 use Pterodactyl\Services\Databases\DatabasePasswordService;
 use Pterodactyl\Services\Databases\DatabaseManagementService;
 use Pterodactyl\Services\Databases\DeployServerDatabaseService;
-use Pterodactyl\Tests\Integration\Api\Client\ClientApiIntegrationTestCase;
 
-class DatabaseToolsTest extends ClientApiIntegrationTestCase
+class DatabaseToolsTest extends McpTestCase
 {
     protected function tearDown(): void
     {
@@ -49,7 +47,7 @@ class DatabaseToolsTest extends ClientApiIntegrationTestCase
         $server = $this->createServerModel(['owner_id' => $user->id]);
         $this->databaseFor($server->id);
 
-        $response = HydrodactylServer::actingAs($user)->tool(ListDatabasesTool::class, [
+        $response = $this->callMcpTool($user, ListDatabasesTool::class, [
             'server' => $server->uuid,
         ]);
 
@@ -76,7 +74,7 @@ class DatabaseToolsTest extends ClientApiIntegrationTestCase
             ->with(\Mockery::on(fn ($value) => $value->is($server)), ['database' => 'backup', 'remote' => '%'])
             ->andReturn($database);
 
-        $response = HydrodactylServer::actingAs($user)->tool(CreateDatabaseTool::class, [
+        $response = $this->callMcpTool($user, CreateDatabaseTool::class, [
             'server' => $server->uuid,
             'database' => 'backup',
         ]);
@@ -101,7 +99,7 @@ class DatabaseToolsTest extends ClientApiIntegrationTestCase
             ->once()
             ->with(\Mockery::on(fn ($value) => $value->is($database)));
 
-        $response = HydrodactylServer::actingAs($user)->tool(RotateDatabasePasswordTool::class, [
+        $response = $this->callMcpTool($user, RotateDatabasePasswordTool::class, [
             'server' => $server->uuid,
             'database_id' => $database->id,
         ]);
@@ -126,7 +124,7 @@ class DatabaseToolsTest extends ClientApiIntegrationTestCase
             ->once()
             ->with(\Mockery::on(fn ($value) => $value->is($database)));
 
-        $response = HydrodactylServer::actingAs($user)->tool(DeleteDatabaseTool::class, [
+        $response = $this->callMcpTool($user, DeleteDatabaseTool::class, [
             'server' => $server->uuid,
             'database_id' => $database->id,
         ]);
@@ -145,7 +143,7 @@ class DatabaseToolsTest extends ClientApiIntegrationTestCase
         $server = $this->createServerModel(['owner_id' => $user->id]);
         $database = $this->databaseFor($server->id);
 
-        $response = HydrodactylServer::actingAs($user)->tool(GetDatabaseCredentialsTool::class, [
+        $response = $this->callMcpTool($user, GetDatabaseCredentialsTool::class, [
             'server' => $server->uuid,
             'database_id' => $database->id,
         ]);
@@ -161,7 +159,7 @@ class DatabaseToolsTest extends ClientApiIntegrationTestCase
     {
         [$user, $server] = $this->generateTestAccount([Permission::ACTION_FILE_READ]);
 
-        $response = HydrodactylServer::actingAs($user)->tool(ListDatabasesTool::class, [
+        $response = $this->callMcpTool($user, ListDatabasesTool::class, [
             'server' => $server->uuid,
         ]);
 
