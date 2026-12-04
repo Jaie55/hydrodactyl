@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import Code from '@/components/elements/Code';
 import CopyOnClick from '@/components/elements/CopyOnClick';
 import { Button } from '@/components/ui/button';
 import { useTranslation } from '@/i18n/I18nProvider';
@@ -15,37 +16,30 @@ const McpConnectionCard = ({ enabled }: Props) => {
 
     return (
         <>
-            <div className='flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between'>
-                <p className='min-w-0 text-sm text-zinc-300'>{t('ui.account.api_keys.mcp_connect_helper')}</p>
+            <p className='text-sm text-zinc-300'>{t('ui.account.api_keys.mcp_connect_helper')}</p>
+            <p className='mt-2 text-xs text-zinc-400'>{t('ui.account.api_keys.mcp_connect_note')}</p>
 
-                <div className='flex shrink-0 flex-wrap gap-2'>
-                    <CopyOnClick text={mcpPrompt(t)}>
-                        <Button type='button' variant='secondary' size='sm' disabled={!enabled}>
-                            {t('ui.account.api_keys.mcp_copy_prompt')}
-                        </Button>
-                    </CopyOnClick>
-                    <Button
-                        type='button'
-                        variant='outline'
-                        size='sm'
-                        disabled={!enabled}
-                        onClick={() => setDetailsVisible(true)}
-                    >
-                        {t('ui.account.api_keys.mcp_advanced_details')}
+            <div className='mt-4 flex flex-wrap gap-2'>
+                <CopyOnClick text={mcpPrompt(t)}>
+                    <Button type='button' variant='secondary' disabled={!enabled}>
+                        {t('ui.account.api_keys.mcp_copy_prompt')}
                     </Button>
-                </div>
+                </CopyOnClick>
+                <Button type='button' variant='outline' disabled={!enabled} onClick={() => setDetailsVisible(true)}>
+                    {t('ui.account.api_keys.mcp_advanced_details')}
+                </Button>
             </div>
 
-            <div className='mt-3'>
-                <p className='mb-2 text-xs text-text/50'>{t('ui.account.api_keys.mcp_endpoint_helper')}</p>
+            <div className='mt-4'>
+                <p className='mb-2 text-xs font-medium uppercase tracking-wide text-zinc-500'>
+                    {t('ui.account.api_keys.mcp_endpoint_title')}
+                </p>
                 <CopyOnClick text={mcpServerUrl()}>
-                    <code className='inline-block rounded border border-mocha-200 bg-mocha-400 px-2 py-1 font-mono text-xs text-zinc-300'>
-                        {mcpServerUrl()}
-                    </code>
+                    <Code>{mcpServerUrl()}</Code>
                 </CopyOnClick>
             </div>
 
-            {!enabled && <p className='mt-2 text-xs text-amber-400'>{t('ui.account.api_keys.mcp_disabled')}</p>}
+            {!enabled && <p className='mt-3 text-xs text-amber-400'>{t('ui.account.api_keys.mcp_disabled')}</p>}
 
             <McpDetailsModal visible={detailsVisible} onModalDismissed={() => setDetailsVisible(false)} />
         </>

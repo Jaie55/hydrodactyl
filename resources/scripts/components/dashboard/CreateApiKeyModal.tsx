@@ -1,11 +1,13 @@
+import { ChevronDown } from '@gravity-ui/icons';
 import { Field, Form, Formik, type FormikHelpers } from 'formik';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { object, string } from 'yup';
 import { Dialog } from '@/components/elements/dialog';
 import FormikFieldWrapper from '@/components/elements/FormikFieldWrapper';
 import Input from '@/components/elements/Input';
 import SpinnerOverlay from '@/components/elements/SpinnerOverlay';
 import { useTranslation } from '@/i18n/I18nProvider';
+import { mcpScopeKey } from '@/lib/mcp';
 
 interface CreateValues {
     description: string;
@@ -24,6 +26,7 @@ interface CreateApiKeyModalProps {
 
 export default function CreateApiKeyModal({ open, onClose, onSubmit, isSubmitting = false }: CreateApiKeyModalProps) {
     const { t } = useTranslation();
+    const [showMcpScopes, setShowMcpScopes] = useState(false);
 
     const validationSchema = useMemo(
         () =>
@@ -83,30 +86,58 @@ export default function CreateApiKeyModal({ open, onClose, onSubmit, isSubmittin
                             />
                         </FormikFieldWrapper>
 
-                        <FormikFieldWrapper
-                            label={t('ui.account.api_keys.mcp_scopes_label')}
-                            name='mcpScopes'
-                            description={t('ui.account.api_keys.mcp_scopes_helper')}
-                        >
-                            <div className='grid grid-cols-1 sm:grid-cols-2 gap-2'>
-                                {MCP_SCOPES.map((scope) => (
-                                    <label
-                                        key={scope}
-                                        htmlFor={`mcp-scope-${scope}`}
-                                        className='flex items-center gap-2 text-sm text-zinc-200 cursor-pointer'
-                                    >
-                                        <Field
-                                            id={`mcp-scope-${scope}`}
-                                            type='checkbox'
-                                            name='mcpScopes'
-                                            value={scope}
-                                            className='h-4 w-4 rounded border-zinc-600 bg-transparent'
-                                        />
-                                        {t(`ui.account.api_keys.scope_${scope}`)}
-                                    </label>
-                                ))}
-                            </div>
-                        </FormikFieldWrapper>
+                        <div className='rounded-lg border border-mocha-400/60 bg-mocha-500/30'>
+                            <button
+                                type='button'
+                                aria-expanded={showMcpScopes}
+                                onClick={() => setShowMcpScopes((value) => !value)}
+                                className='flex w-full items-start justify-between gap-3 p-3 text-left'
+                            >
+                                <span className='min-w-0'>
+                                    <span className='block text-sm font-medium text-zinc-200'>
+                                        {t('ui.account.api_keys.mcp_advanced_label')}
+                                    </span>
+                                    <span className='mt-0.5 block text-xs text-zinc-400'>
+                                        {t('ui.account.api_keys.mcp_advanced_helper')}
+                                    </span>
+                                </span>
+                                <ChevronDown
+                                    width={18}
+                                    height={18}
+                                    className={
+                                        showMcpScopes
+                                            ? 'mt-0.5 shrink-0 rotate-180 transition-transform'
+                                            : 'mt-0.5 shrink-0 transition-transform'
+                                    }
+                                />
+                            </button>
+
+                            {showMcpScopes && (
+                                <div className='border-t border-mocha-400/60 p-3'>
+                                    <p className='mb-3 text-xs text-zinc-400'>
+                                        {t('ui.account.api_keys.mcp_scopes_helper')}
+                                    </p>
+                                    <div className='grid grid-cols-1 gap-2 sm:grid-cols-2'>
+                                        {MCP_SCOPES.map((scope) => (
+                                            <label
+                                                key={scope}
+                                                htmlFor={`mcp-scope-${scope}`}
+                                                className='flex cursor-pointer items-center gap-2 text-sm text-zinc-200'
+                                            >
+                                                <Field
+                                                    id={`mcp-scope-${scope}`}
+                                                    type='checkbox'
+                                                    name='mcpScopes'
+                                                    value={scope}
+                                                    className='h-4 w-4 accent-branding'
+                                                />
+                                                {t(mcpScopeKey(scope))}
+                                            </label>
+                                        ))}
+                                    </div>
+                                </div>
+                            )}
+                        </div>
 
                         {/* Hidden submit button — triggered by Dialog confirm */}
                         <button type='submit' className='hidden' />

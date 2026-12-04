@@ -1,6 +1,15 @@
-import type { Translate } from '@/i18n/types';
+import type { Translate, TranslationKey } from '@/i18n/types';
 
 export const MCP_SERVER_NAME = 'hydrodactyl';
+
+const MCP_SCOPE_KEYS: Record<string, TranslationKey> = {
+    read: 'ui.account.api_keys.scope_read',
+    write: 'ui.account.api_keys.scope_write',
+    destructive: 'ui.account.api_keys.scope_destructive',
+    admin: 'ui.account.api_keys.scope_admin',
+};
+
+export const mcpScopeKey = (scope: string): TranslationKey => MCP_SCOPE_KEYS[scope] ?? 'ui.account.api_keys.scope_read';
 
 export const mcpServerUrl = (): string => `${window.location.origin}/mcp`;
 

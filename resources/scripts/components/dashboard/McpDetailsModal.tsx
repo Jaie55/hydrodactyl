@@ -1,4 +1,5 @@
 import { useContext, useMemo } from 'react';
+import Code from '@/components/elements/Code';
 import CopyOnClick from '@/components/elements/CopyOnClick';
 import { Button } from '@/components/ui/button';
 import ModalContext from '@/context/ModalContext';
@@ -17,9 +18,11 @@ const CopyableValue = ({ label, value }: { label: string; value: string }) => {
         <div className='space-y-1'>
             <p className='text-xs font-medium uppercase tracking-wide text-zinc-500'>{label}</p>
             <div className='flex items-start gap-2'>
-                <code className='min-w-0 flex-1 break-words whitespace-pre-wrap rounded border border-mocha-200 bg-mocha-400 px-2 py-1.5 font-mono text-xs text-zinc-300'>
-                    {value}
-                </code>
+                <div className='min-w-0 flex-1'>
+                    <Code className='block max-h-56 max-w-full overflow-auto whitespace-pre-wrap break-words'>
+                        {value}
+                    </Code>
+                </div>
                 <CopyOnClick text={value}>
                     <Button type='button' variant='secondary' size='sm' className='shrink-0'>
                         {t('ui.account.api_keys.mcp_copy_value')}

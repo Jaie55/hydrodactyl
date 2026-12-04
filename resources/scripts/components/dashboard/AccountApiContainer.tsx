@@ -17,6 +17,7 @@ import FlashMessageRender from '@/components/FlashMessageRender';
 import { Button } from '@/components/ui/button';
 import { useTranslation } from '@/i18n/I18nProvider';
 import { formatDateTime } from '@/lib/formatters';
+import { mcpScopeKey } from '@/lib/mcp';
 import { useFlashKey } from '@/plugins/useFlash';
 import type { ApplicationStore } from '@/state';
 import ServerHeader from '../HeaderManger';
@@ -130,74 +131,82 @@ const AccountApiContainer = () => {
 
                         <VirtualizedList
                             items={keys}
-                            renderItem={(key) => (
-                                <div className='flex items-center justify-between'>
-                                    <div className='flex-1 min-w-0'>
-                                        <div className='flex items-center gap-3 mb-2'>
-                                            <h4 className='text-sm font-medium text-text truncate'>
-                                                {key.description}
-                                            </h4>
-                                        </div>
-                                        <div className='flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-large text-text/20'>
-                                            {key.mcpScopes && key.mcpScopes.length > 0 && (
-                                                <span>
-                                                    {t('ui.account.api_keys.scopes_label')} {key.mcpScopes.join(', ')}
-                                                </span>
-                                            )}
-                                            <span>
-                                                {t('ui.account.api_keys.last_used')}{' '}
-                                                {key.lastUsedAt
-                                                    ? formatDateTime(key.lastUsedAt, locale, 'medium')
-                                                    : t('ui.common.never')}
-                                            </span>
-                                            <div className='flex items-center gap-2 hover:cursor-pointer'>
-                                                <span>{t('ui.account.api_keys.key_label')}</span>
+                            renderItem={(key) => {
+                                const scopes = key.mcpScopes ?? [];
+                                const fullAccess = scopes.length === 4;
 
-                                                <code className='font-mono px-2 py-1 bg-mocha-400 border border-mocha-200 rounded text-zinc-300 flex'>
-                                                    <span className='flex items-center gap-1'>
-                                                        {showKeys[key.identifier] ? (
-                                                            <EyeSlash
-                                                                onClick={() => toggleKeyVisibility(key.identifier)}
-                                                                width={18}
-                                                                height={18}
-                                                                fill='currentColor'
-                                                            />
-                                                        ) : (
-                                                            <Eye
-                                                                onClick={() => toggleKeyVisibility(key.identifier)}
-                                                                width={18}
-                                                                height={18}
-                                                                fill='currentColor'
-                                                            />
-                                                        )}
-                                                        {showKeys[key.identifier] ? (
-                                                            <CopyOnClick text={key.identifier}>
-                                                                <pre>{key.identifier}</pre>
-                                                            </CopyOnClick>
-                                                        ) : (
-                                                            <button
-                                                                type='button'
-                                                                onClick={() => toggleKeyVisibility(key.identifier)}
-                                                            >
-                                                                ••••••••••••••••
-                                                            </button>
-                                                        )}
+                                return (
+                                    <div className='flex items-center justify-between'>
+                                        <div className='flex-1 min-w-0'>
+                                            <div className='flex items-center gap-3 mb-2'>
+                                                <h4 className='text-sm font-medium text-text truncate'>
+                                                    {key.description}
+                                                </h4>
+                                            </div>
+                                            <div className='flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-large text-text/20'>
+                                                {scopes.length > 0 && (
+                                                    <span>
+                                                        {t('ui.account.api_keys.scopes_label')}{' '}
+                                                        {fullAccess
+                                                            ? t('ui.account.api_keys.scope_full')
+                                                            : scopes.map((scope) => t(mcpScopeKey(scope))).join(', ')}
                                                     </span>
-                                                </code>
+                                                )}
+                                                <span>
+                                                    {t('ui.account.api_keys.last_used')}{' '}
+                                                    {key.lastUsedAt
+                                                        ? formatDateTime(key.lastUsedAt, locale, 'medium')
+                                                        : t('ui.common.never')}
+                                                </span>
+                                                <div className='flex items-center gap-2 hover:cursor-pointer'>
+                                                    <span>{t('ui.account.api_keys.key_label')}</span>
+
+                                                    <code className='font-mono px-2 py-1 bg-mocha-400 border border-mocha-200 rounded text-zinc-300 flex'>
+                                                        <span className='flex items-center gap-1'>
+                                                            {showKeys[key.identifier] ? (
+                                                                <EyeSlash
+                                                                    onClick={() => toggleKeyVisibility(key.identifier)}
+                                                                    width={18}
+                                                                    height={18}
+                                                                    fill='currentColor'
+                                                                />
+                                                            ) : (
+                                                                <Eye
+                                                                    onClick={() => toggleKeyVisibility(key.identifier)}
+                                                                    width={18}
+                                                                    height={18}
+                                                                    fill='currentColor'
+                                                                />
+                                                            )}
+                                                            {showKeys[key.identifier] ? (
+                                                                <CopyOnClick text={key.identifier}>
+                                                                    <pre>{key.identifier}</pre>
+                                                                </CopyOnClick>
+                                                            ) : (
+                                                                <button
+                                                                    type='button'
+                                                                    onClick={() => toggleKeyVisibility(key.identifier)}
+                                                                >
+                                                                    ••••••••••••••••
+                                                                </button>
+                                                            )}
+                                                        </span>
+                                                    </code>
+                                                </div>
                                             </div>
                                         </div>
-                                    </div>
 
-                                    <Button
-                                        variant='attention'
-                                        size='sm'
-                                        className='ml-4 shrink-0'
-                                        onClick={() => setDeleteIdentifier(key.identifier)}
-                                    >
-                                        <TrashBin width={20} height={20} fill='currentColor' />
-                                    </Button>
-                                </div>
-                            )}
+                                        <Button
+                                            variant='attention'
+                                            size='sm'
+                                            className='ml-4 shrink-0'
+                                            onClick={() => setDeleteIdentifier(key.identifier)}
+                                        >
+                                            <TrashBin width={20} height={20} fill='currentColor' />
+                                        </Button>
+                                    </div>
+                                );
+                            }}
                             estimateSize={() => 80}
                             gap={12}
                             loading={loading}
