@@ -25,7 +25,7 @@ export default function AppearanceSettings() {
                     <p id='appearance-mode-description' className='mb-2 text-xs text-secondary'>
                         {t('ui.appearance.theme_description')}
                     </p>
-                    <div className='flex flex-wrap gap-2'>
+                    <div className='grid grid-cols-1 gap-2 sm:grid-cols-3'>
                         {(
                             [
                                 ['light', t('ui.appearance.light')],
@@ -33,7 +33,7 @@ export default function AppearanceSettings() {
                                 ['system', t('ui.appearance.system')],
                             ] as const
                         ).map(([value, label]) => (
-                            <label key={value} className={`${choiceClass} flex-1 sm:flex-none`}>
+                            <label key={value} className={choiceClass}>
                                 <input
                                     className={radioClass}
                                     type='radio'
