@@ -2166,6 +2166,7 @@
             "database_host_not_found": "Database host not found.",
             "egg_nest_mismatch": "The egg does not belong to the requested nest.",
             "egg_not_found": "Egg not found.",
+            "egg_variable_not_found": "Variable not found for this egg.",
             "elytra_only": "This tool is only available for servers running on the Elytra daemon.",
             "empty_command": "The command cannot be empty.",
             "files_required": "At least one file or directory must be specified.",

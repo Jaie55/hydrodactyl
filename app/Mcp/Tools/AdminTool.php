@@ -10,6 +10,7 @@ use Pterodactyl\Models\User;
 use Pterodactyl\Models\Mount;
 use Pterodactyl\Models\Location;
 use Pterodactyl\Models\Allocation;
+use Pterodactyl\Models\EggVariable;
 use Pterodactyl\Models\DatabaseHost;
 use Pterodactyl\Exceptions\DisplayException;
 
@@ -132,5 +133,17 @@ abstract class AdminTool extends ServerTool
         }
 
         return $mount;
+    }
+
+    protected function findEggVariable(Egg $egg, int $id): EggVariable
+    {
+        /** @var EggVariable|null $variable */
+        $variable = $egg->variables()->whereKey($id)->first();
+
+        if (is_null($variable)) {
+            throw new DisplayException(__('exceptions.mcp.egg_variable_not_found'));
+        }
+
+        return $variable;
     }
 }

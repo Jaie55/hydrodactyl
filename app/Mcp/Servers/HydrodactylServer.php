@@ -93,8 +93,11 @@ use Pterodactyl\Mcp\Tools\GetServerStartupTool;
 use Pterodactyl\Mcp\Tools\ListAdminServersTool;
 use Pterodactyl\Mcp\Tools\ToggleBackupLockTool;
 use Pterodactyl\Mcp\Tools\UpdateAllocationTool;
+use Pterodactyl\Mcp\Tools\CreateEggVariableTool;
+use Pterodactyl\Mcp\Tools\DeleteEggVariableTool;
 use Pterodactyl\Mcp\Tools\GetServerActivityTool;
 use Pterodactyl\Mcp\Tools\ListDatabaseHostsTool;
+use Pterodactyl\Mcp\Tools\UpdateEggVariableTool;
 use Pterodactyl\Mcp\Tools\UpdateServerBuildTool;
 use Pterodactyl\Mcp\Tools\CreateDatabaseHostTool;
 use Pterodactyl\Mcp\Tools\CreateScheduleTaskTool;
@@ -225,6 +228,9 @@ class HydrodactylServer extends Server
         CreateEggTool::class,
         UpdateEggTool::class,
         DeleteEggTool::class,
+        CreateEggVariableTool::class,
+        UpdateEggVariableTool::class,
+        DeleteEggVariableTool::class,
         ListAdminServersTool::class,
         CreateServerTool::class,
         DeleteServerTool::class,
