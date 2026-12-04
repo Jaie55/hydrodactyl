@@ -2656,6 +2656,7 @@
                 "mcp_scopes_label": "Permisos MCP",
                 "mcp_server_name_label": "Nombre del servidor",
                 "mcp_server_url_label": "URL HTTP",
+                "mcp_settings_hint": "Para conectar tu agente de IA, ve a Ajustes → Conecta tu agente de IA.",
                 "mcp_transport_label": "Transporte",
                 "mcp_transport_value": "HTTP con streaming",
                 "modal_description": "La clave de API que has solicitado se muestra a continuación. Guárdala en un lugar seguro, ya que no se volverá a mostrar.",

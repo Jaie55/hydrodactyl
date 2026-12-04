@@ -2691,6 +2691,7 @@
                 "mcp_scopes_label": "MCP scopes",
                 "mcp_server_name_label": "Server name",
                 "mcp_server_url_label": "HTTP URL",
+                "mcp_settings_hint": "To connect your AI agent, go to Settings → Connect your AI agent.",
                 "mcp_transport_label": "Transport",
                 "mcp_transport_value": "Streamable HTTP",
                 "modal_description": "The API key you have requested is shown below. Please store it in a safe place, as it will not be shown again.",

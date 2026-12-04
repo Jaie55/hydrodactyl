@@ -14,14 +14,9 @@ const McpConnectionCard = ({ enabled }: Props) => {
     const [detailsVisible, setDetailsVisible] = useState(false);
 
     return (
-        <div className='mb-4 rounded-xl border border-mocha-200 bg-mocha-400/30 p-4'>
+        <>
             <div className='flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between'>
-                <div className='min-w-0'>
-                    <h3 className='mb-1 text-sm font-medium text-cream-50'>
-                        {t('ui.account.api_keys.mcp_connect_title')}
-                    </h3>
-                    <p className='text-xs text-text/50'>{t('ui.account.api_keys.mcp_connect_helper')}</p>
-                </div>
+                <p className='min-w-0 text-sm text-zinc-300'>{t('ui.account.api_keys.mcp_connect_helper')}</p>
 
                 <div className='flex shrink-0 flex-wrap gap-2'>
                     <CopyOnClick text={mcpPrompt(t)}>
@@ -53,7 +48,7 @@ const McpConnectionCard = ({ enabled }: Props) => {
             {!enabled && <p className='mt-2 text-xs text-amber-400'>{t('ui.account.api_keys.mcp_disabled')}</p>}
 
             <McpDetailsModal visible={detailsVisible} onModalDismissed={() => setDetailsVisible(false)} />
-        </div>
+        </>
     );
 };
 

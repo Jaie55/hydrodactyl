@@ -1,5 +1,5 @@
 import { Eye, EyeSlash, Key, Plus, TrashBin } from '@gravity-ui/icons';
-import { type Actions, useStoreActions, useStoreState } from 'easy-peasy';
+import { type Actions, useStoreActions } from 'easy-peasy';
 import type { FormikHelpers } from 'formik';
 import { lazy, useEffect, useState } from 'react';
 import createApiKey from '@/api/account/createApiKey';
@@ -7,7 +7,6 @@ import deleteApiKey from '@/api/account/deleteApiKey';
 import getApiKeys, { type ApiKey } from '@/api/account/getApiKeys';
 import { httpErrorToHuman } from '@/api/http';
 import ApiKeyModal from '@/components/dashboard/ApiKeyModal';
-import McpConnectionCard from '@/components/dashboard/McpConnectionCard';
 import Code from '@/components/elements/Code';
 import CopyOnClick from '@/components/elements/CopyOnClick';
 import { Dialog } from '@/components/elements/dialog';
@@ -41,7 +40,6 @@ const AccountApiContainer = () => {
 
     const { clearAndAddHttpError } = useFlashKey('api-keys');
     const { addError, clearFlashes } = useStoreActions((actions: Actions<ApplicationStore>) => actions.flashes);
-    const mcpEnabled = useStoreState((state: ApplicationStore) => state.settings.data?.mcp?.enabled ?? false);
 
     useEffect(() => {
         getApiKeys()
@@ -91,8 +89,6 @@ const AccountApiContainer = () => {
             <FlashMessageRender byKey='account:api-keys' />
             <ApiKeyModal visible={apiKey.length > 0} onModalDismissed={() => setApiKey('')} apiKey={apiKey} />
             <ServerHeader title={t('ui.account.api_keys.heading')} />
-
-            <McpConnectionCard enabled={mcpEnabled} />
 
             <CreateApiKeyModal
                 open={showCreateModal}
