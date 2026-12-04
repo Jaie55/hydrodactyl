@@ -1,7 +1,8 @@
 import { ChevronDown } from '@gravity-ui/icons';
-import { Field, Form, Formik, type FormikHelpers } from 'formik';
+import { Field, Form, Formik, type FormikHelpers, useField } from 'formik';
 import { useMemo, useState } from 'react';
 import { object, string } from 'yup';
+import { Checkbox } from '@/components/elements/CheckboxNew';
 import { Dialog } from '@/components/elements/dialog';
 import FormikFieldWrapper from '@/components/elements/FormikFieldWrapper';
 import Input from '@/components/elements/Input';
@@ -16,6 +17,27 @@ interface CreateValues {
 }
 
 const MCP_SCOPES = ['read', 'write', 'destructive', 'admin'];
+
+const ScopeCheckbox = ({ scope }: { scope: string }) => {
+    const { t } = useTranslation();
+    const [field, , helpers] = useField<string[]>('mcpScopes');
+    const checked = field.value.includes(scope);
+
+    return (
+        <label htmlFor={`mcp-scope-${scope}`} className='flex cursor-pointer items-center gap-2 text-sm text-zinc-200'>
+            <Checkbox
+                id={`mcp-scope-${scope}`}
+                checked={checked}
+                onCheckedChange={(value) => {
+                    helpers.setValue(
+                        value === true ? [...field.value, scope] : field.value.filter((item) => item !== scope),
+                    );
+                }}
+            />
+            {t(mcpScopeKey(scope))}
+        </label>
+    );
+};
 
 interface CreateApiKeyModalProps {
     open: boolean;
@@ -119,20 +141,7 @@ export default function CreateApiKeyModal({ open, onClose, onSubmit, isSubmittin
                                     </p>
                                     <div className='grid grid-cols-1 gap-2 sm:grid-cols-2'>
                                         {MCP_SCOPES.map((scope) => (
-                                            <label
-                                                key={scope}
-                                                htmlFor={`mcp-scope-${scope}`}
-                                                className='flex cursor-pointer items-center gap-2 text-sm text-zinc-200'
-                                            >
-                                                <Field
-                                                    id={`mcp-scope-${scope}`}
-                                                    type='checkbox'
-                                                    name='mcpScopes'
-                                                    value={scope}
-                                                    className='h-4 w-4 accent-branding'
-                                                />
-                                                {t(mcpScopeKey(scope))}
-                                            </label>
+                                            <ScopeCheckbox key={scope} scope={scope} />
                                         ))}
                                     </div>
                                 </div>
