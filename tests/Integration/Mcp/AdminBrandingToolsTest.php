@@ -92,4 +92,23 @@ class AdminBrandingToolsTest extends ClientApiIntegrationTestCase
                 ->etc();
         });
     }
+
+    public function testLogoCanBeUploadedAsBase64(): void
+    {
+        $admin = $this->admin();
+
+        $png = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Wl2nXQAAAAASUVORK5CYII=';
+
+        $response = HydrodactylServer::actingAs($admin)->tool(UpdateBrandingTool::class, [
+            'logo_base64' => $png,
+            'logo_filename' => 'logo.png',
+        ]);
+
+        $response->assertOk()->assertStructuredContent(function (AssertableJson $json) {
+            $json->where('branding.type', 'upload')
+                ->etc();
+        });
+
+        $this->assertDatabaseHas('settings', ['key' => 'settings::app:logo:type', 'value' => 'upload']);
+    }
 }
