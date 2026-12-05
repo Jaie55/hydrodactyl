@@ -71,7 +71,7 @@ Configuration formats vary between clients. A generic remote-server entry looks 
 
 Some clients expect an explicit HTTP transport (`"type": "http"`); check your client's documentation. The endpoint speaks JSON-RPC over HTTP POST. `GET` and `DELETE` requests return `405`.
 
-The panel also provides a **Connect your AI agent** card in **Ajustes → Conecta tu agente de IA**. **Copiar prompt** copies a ready-to-paste instruction for an AI agent, and **Detalles avanzados** shows the server name, URL and JSON configuration. After creating an API key, the confirmation modal points back to that section.
+The panel also provides a **Connect your AI agent** card in **Settings → Connect your AI agent**. **Copy prompt** copies a ready-to-paste instruction for an AI agent, and **Advanced details** shows the server name, URL and JSON configuration. After creating an API key, the confirmation modal points back to that section.
 
 ## Tools
 
