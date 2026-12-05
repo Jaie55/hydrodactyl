@@ -71,13 +71,18 @@ Configuration formats vary between clients. A generic remote-server entry looks 
 
 Some clients expect an explicit HTTP transport (`"type": "http"`); check your client's documentation. The endpoint speaks JSON-RPC over HTTP POST. `GET` and `DELETE` requests return `405`.
 
-The panel also provides a **Connect your AI agent** card in **Account → API Keys**. **Copy prompt** copies a ready-to-paste instruction for an AI agent, and **Advanced details** shows the server name, URL and JSON configuration. Right after creating an API key, the confirmation modal offers a prompt that already includes the new key.
+The panel also provides a **Connect your AI agent** card in **Ajustes → Conecta tu agente de IA**. **Copiar prompt** copies a ready-to-paste instruction for an AI agent, and **Detalles avanzados** shows the server name, URL and JSON configuration. After creating an API key, the confirmation modal points back to that section.
 
 ## Tools
 
-`search_tools` takes a `query` and an optional `limit` (1–50). An empty query browses the catalog. Each result includes the exact tool name, description, input schema and annotations needed to call it. `execute_tools` takes a `calls` array of `{ "name": "...", "arguments": { ... } }` entries and runs them in order, stopping at the first error.
+`search_tools` takes a `query` and an optional `limit` (1–50). An empty query browses the catalog. Each result includes the exact tool name, description, input schema, output schema when the tool defines one, and annotations needed to call it. `execute_tools` takes a `calls` array of `{ "name": "...", "arguments": { ... } }` entries and runs them in order, stopping at the first error.
 
 The catalog contains the tools below. Their permission and scope requirements are enforced the same way whether they are called through `execute_tools` or directly.
+
+### Retries and destructive actions
+
+- **`idempotency_key`** is available on every write tool. Send a unique value per logical action; retrying the same call with the same key and arguments returns the cached result instead of repeating the action. A concurrent retry with the same key returns an "in progress" error.
+- **`dry_run`** is available on the main destructive tools: `delete-files`, `delete-server`, `restore-backup`, `transfer-server`, `set-server-suspension`, `delete-backup`, `delete-database`, `reinstall-server` and `send-power-action`. Set it to `true` to receive a preview with `dry_run: true` and a `would_*` status. No changes are made.
 
 ### Discovery and server information
 
