@@ -62,6 +62,9 @@ class SetEggTool extends ServerTool
             'nest_id' => $schema->integer()
                 ->description('The nest ID the egg belongs to.')
                 ->required(),
+            'idempotency_key' => $schema->string()
+                ->description('Optional unique key that makes retries safe.')
+                ->max(255),
         ];
     }
 }

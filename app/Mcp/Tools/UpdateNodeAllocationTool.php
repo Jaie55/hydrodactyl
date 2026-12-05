@@ -46,6 +46,9 @@ class UpdateNodeAllocationTool extends AdminTool
             'node' => $schema->string()->description('Node ID or UUID.')->required(),
             'allocation_id' => $schema->integer()->description('Allocation ID.')->required(),
             'alias' => $schema->string()->description('New alias. Send null to clear it.')->nullable()->required(),
+            'idempotency_key' => $schema->string()
+                ->description('Optional unique key that makes retries safe.')
+                ->max(255),
         ];
     }
 }

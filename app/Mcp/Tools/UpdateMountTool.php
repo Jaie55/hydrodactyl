@@ -50,6 +50,9 @@ class UpdateMountTool extends AdminTool
             'target' => $schema->string()->description('Container path.'),
             'read_only' => $schema->boolean()->description('Mount read-only.'),
             'user_mountable' => $schema->boolean()->description('Allow users to mount this.'),
+            'idempotency_key' => $schema->string()
+                ->description('Optional unique key that makes retries safe.')
+                ->max(255),
         ];
     }
 }

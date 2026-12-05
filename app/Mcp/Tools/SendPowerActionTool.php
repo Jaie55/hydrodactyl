@@ -36,6 +36,14 @@ class SendPowerActionTool extends ServerTool
 
         $server = $this->server($request, $permission, true);
 
+        if ($this->dryRun($request)) {
+            return $this->dryRunResponse([
+                'uuid' => $server->uuid,
+                'signal' => $signal,
+                'status' => 'would_send',
+            ]);
+        }
+
         $this->daemon->power($server)->setServer($server)->send($signal);
 
         Activity::event('server:power.' . strtolower($signal))->subject($server)->log();
@@ -57,6 +65,12 @@ class SendPowerActionTool extends ServerTool
                 ->description('The power action to send.')
                 ->enum(['start', 'stop', 'restart', 'kill'])
                 ->required(),
+            'idempotency_key' => $schema->string()
+                ->description('Optional unique key that makes retries safe.')
+                ->max(255),
+            'dry_run' => $schema->boolean()
+                ->description('Preview the power action without sending it.')
+                ->default(false),
         ];
     }
 }

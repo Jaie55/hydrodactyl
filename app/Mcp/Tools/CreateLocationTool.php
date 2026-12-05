@@ -51,6 +51,9 @@ class CreateLocationTool extends AdminTool
             'long' => $schema->string()->description('Long location name.'),
             'region_flag' => $schema->string()->description('Two-letter ISO 3166-1 region code.'),
             'region_name' => $schema->string()->description('Region display name.'),
+            'idempotency_key' => $schema->string()
+                ->description('Optional unique key that makes retries safe.')
+                ->max(255),
         ];
     }
 }

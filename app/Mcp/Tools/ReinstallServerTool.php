@@ -26,6 +26,13 @@ class ReinstallServerTool extends ServerTool
     {
         $server = $this->server($request, Permission::ACTION_SETTINGS_REINSTALL, true);
 
+        if ($this->dryRun($request)) {
+            return $this->dryRunResponse([
+                'uuid' => $server->uuid,
+                'status' => 'would_reinstall',
+            ]);
+        }
+
         $this->reinstall->handle($server);
 
         Activity::event('server:reinstall')->subject($server)->log();
@@ -42,6 +49,12 @@ class ReinstallServerTool extends ServerTool
             'server' => $schema->string()
                 ->description('The UUID of the server, as returned by list-servers.')
                 ->required(),
+            'idempotency_key' => $schema->string()
+                ->description('Optional unique key that makes retries safe.')
+                ->max(255),
+            'dry_run' => $schema->boolean()
+                ->description('Preview the reinstall without touching the server.')
+                ->default(false),
         ];
     }
 }

@@ -48,6 +48,9 @@ class CreateNestTool extends AdminTool
         return [
             'name' => $schema->string()->description('Nest name.')->required(),
             'description' => $schema->string()->description('Optional description.'),
+            'idempotency_key' => $schema->string()
+                ->description('Optional unique key that makes retries safe.')
+                ->max(255),
         ];
     }
 }

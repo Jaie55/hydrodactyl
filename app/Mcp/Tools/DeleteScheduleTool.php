@@ -51,6 +51,9 @@ class DeleteScheduleTool extends ServerTool
             'schedule_id' => $schema->integer()
                 ->description('The schedule ID, as returned by list-schedules.')
                 ->required(),
+            'idempotency_key' => $schema->string()
+                ->description('Optional unique key that makes retries safe.')
+                ->max(255),
         ];
     }
 }

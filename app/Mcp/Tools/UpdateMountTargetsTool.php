@@ -57,6 +57,9 @@ class UpdateMountTargetsTool extends AdminTool
             'remove_eggs' => $schema->array()->description('Egg IDs to detach.')->items($schema->integer()),
             'add_nodes' => $schema->array()->description('Node IDs to attach.')->items($schema->integer()),
             'remove_nodes' => $schema->array()->description('Node IDs to detach.')->items($schema->integer()),
+            'idempotency_key' => $schema->string()
+                ->description('Optional unique key that makes retries safe.')
+                ->max(255),
         ];
     }
 }

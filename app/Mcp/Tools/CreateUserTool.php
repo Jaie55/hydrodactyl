@@ -64,6 +64,9 @@ class CreateUserTool extends AdminTool
             'password' => $schema->string()->description('Initial password. A reset link is emailed when omitted.'),
             'root_admin' => $schema->boolean()->description('Grant root administrator access.')->default(false),
             'language' => $schema->string()->description('Panel language code, for example en-US.'),
+            'idempotency_key' => $schema->string()
+                ->description('Optional unique key that makes retries safe.')
+                ->max(255),
         ];
     }
 }

@@ -41,6 +41,9 @@ class DeleteEggTool extends AdminTool
             'egg' => $schema->string()
                 ->description('Egg ID or UUID.')
                 ->required(),
+            'idempotency_key' => $schema->string()
+                ->description('Optional unique key that makes retries safe.')
+                ->max(255),
         ];
     }
 }

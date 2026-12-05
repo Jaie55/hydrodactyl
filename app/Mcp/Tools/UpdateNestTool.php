@@ -60,6 +60,9 @@ class UpdateNestTool extends AdminTool
             'nest' => $schema->string()->description('Nest ID or UUID.')->required(),
             'name' => $schema->string()->description('Nest name.'),
             'description' => $schema->string()->description('Optional description.'),
+            'idempotency_key' => $schema->string()
+                ->description('Optional unique key that makes retries safe.')
+                ->max(255),
         ];
     }
 }

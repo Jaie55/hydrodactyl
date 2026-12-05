@@ -67,6 +67,9 @@ class CancelElytraJobTool extends ServerTool
         return [
             'server' => $schema->string()->description('The UUID of the server.')->required(),
             'job_id' => $schema->string()->description('The Elytra job UUID.')->required(),
+            'idempotency_key' => $schema->string()
+                ->description('Optional unique key that makes retries safe.')
+                ->max(255),
         ];
     }
 }

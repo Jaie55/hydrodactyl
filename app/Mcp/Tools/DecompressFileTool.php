@@ -61,6 +61,9 @@ class DecompressFileTool extends ServerTool
             'file' => $schema->string()
                 ->description('Archive file name.')
                 ->required(),
+            'idempotency_key' => $schema->string()
+                ->description('Optional unique key that makes retries safe.')
+                ->max(255),
         ];
     }
 }

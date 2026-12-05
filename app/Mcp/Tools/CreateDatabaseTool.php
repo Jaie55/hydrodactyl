@@ -61,6 +61,9 @@ class CreateDatabaseTool extends ServerTool
             'remote' => $schema->string()
                 ->description('Host the database accepts connections from. Defaults to %.')
                 ->default('%'),
+            'idempotency_key' => $schema->string()
+                ->description('Optional unique key that makes retries safe.')
+                ->max(255),
         ];
     }
 }

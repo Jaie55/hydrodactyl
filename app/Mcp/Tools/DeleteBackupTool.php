@@ -28,6 +28,14 @@ class DeleteBackupTool extends ServerTool
         $server = $this->server($request, Permission::ACTION_BACKUP_DELETE, true);
         $backup = $this->access->backup($server, (string) $request->get('backup_uuid'));
 
+        if ($this->dryRun($request)) {
+            return $this->dryRunResponse([
+                'uuid' => $server->uuid,
+                'backup_uuid' => $backup->uuid,
+                'status' => 'would_delete',
+            ]);
+        }
+
         if ($this->backups->isElytra($server)) {
             $result = $this->backups->submitElytra($server, 'backup_delete', [
                 'operation' => 'delete',
@@ -69,6 +77,12 @@ class DeleteBackupTool extends ServerTool
             'backup_uuid' => $schema->string()
                 ->description('The backup UUID, as returned by list-backups.')
                 ->required(),
+            'idempotency_key' => $schema->string()
+                ->description('Optional unique key that makes retries safe.')
+                ->max(255),
+            'dry_run' => $schema->boolean()
+                ->description('Preview the deletion without removing the backup.')
+                ->default(false),
         ];
     }
 }

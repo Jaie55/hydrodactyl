@@ -155,6 +155,9 @@ class UpdateBrandingTool extends AdminTool
             'logo_filename' => $schema->string()->description('Original filename for the uploaded logo.'),
             'remove_logo' => $schema->boolean()->description('Remove the current logo.')->default(false),
             'rewind' => $schema->integer()->description('Restore a logo from history by index.'),
+            'idempotency_key' => $schema->string()
+                ->description('Optional unique key that makes retries safe.')
+                ->max(255),
         ];
     }
 }

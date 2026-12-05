@@ -60,6 +60,9 @@ class CreateDirectoryTool extends ServerTool
             'name' => $schema->string()
                 ->description('Name of the folder to create.')
                 ->required(),
+            'idempotency_key' => $schema->string()
+                ->description('Optional unique key that makes retries safe.')
+                ->max(255),
         ];
     }
 }

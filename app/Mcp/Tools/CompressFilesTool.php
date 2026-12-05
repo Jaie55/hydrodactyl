@@ -69,6 +69,9 @@ class CompressFilesTool extends ServerTool
                 ->items($schema->string())
                 ->min(1)
                 ->required(),
+            'idempotency_key' => $schema->string()
+                ->description('Optional unique key that makes retries safe.')
+                ->max(255),
         ];
     }
 }

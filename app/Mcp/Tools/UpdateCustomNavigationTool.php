@@ -75,6 +75,9 @@ class UpdateCustomNavigationTool extends AdminTool
                     'icon' => $schema->string()->description('Icon name.')->enum(self::ICONS),
                 ])->withoutAdditionalProperties())
                 ->max(3),
+            'idempotency_key' => $schema->string()
+                ->description('Optional unique key that makes retries safe.')
+                ->max(255),
         ];
     }
 }

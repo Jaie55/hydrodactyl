@@ -107,6 +107,9 @@ class UpdateNodeTool extends AdminTool
             'daemon_base' => $schema->string()->description('Daemon data directory.'),
             'upload_size' => $schema->integer()->description('Maximum upload size in MiB.'),
             'reset_token' => $schema->boolean()->description('Regenerate the daemon token.')->default(false),
+            'idempotency_key' => $schema->string()
+                ->description('Optional unique key that makes retries safe.')
+                ->max(255),
         ];
     }
 }

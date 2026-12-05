@@ -64,6 +64,9 @@ class DeleteScheduleTaskTool extends ServerTool
             'task_id' => $schema->integer()
                 ->description('The task ID, as returned by list-schedules.')
                 ->required(),
+            'idempotency_key' => $schema->string()
+                ->description('Optional unique key that makes retries safe.')
+                ->max(255),
         ];
     }
 }

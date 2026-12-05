@@ -48,6 +48,9 @@ class CreateMountTool extends AdminTool
             'target' => $schema->string()->description('Container path.')->required(),
             'read_only' => $schema->boolean()->description('Mount read-only.')->default(false),
             'user_mountable' => $schema->boolean()->description('Allow users to mount this.')->default(false),
+            'idempotency_key' => $schema->string()
+                ->description('Optional unique key that makes retries safe.')
+                ->max(255),
         ];
     }
 }

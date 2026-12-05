@@ -41,6 +41,9 @@ class DeleteNodeTool extends AdminTool
             'node' => $schema->string()
                 ->description('Node ID or UUID.')
                 ->required(),
+            'idempotency_key' => $schema->string()
+                ->description('Optional unique key that makes retries safe.')
+                ->max(255),
         ];
     }
 }

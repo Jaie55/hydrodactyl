@@ -42,6 +42,9 @@ class UpdateStartupCommandTool extends ServerTool
             'startup' => $schema->string()
                 ->description('The raw startup command, including variable placeholders.')
                 ->required(),
+            'idempotency_key' => $schema->string()
+                ->description('Optional unique key that makes retries safe.')
+                ->max(255),
         ];
     }
 }

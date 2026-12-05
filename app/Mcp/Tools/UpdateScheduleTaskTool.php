@@ -101,6 +101,9 @@ class UpdateScheduleTaskTool extends ServerTool
             'continue_on_failure' => $schema->boolean()
                 ->description('Continue with the next task if this one fails.')
                 ->default(false),
+            'idempotency_key' => $schema->string()
+                ->description('Optional unique key that makes retries safe.')
+                ->max(255),
         ];
     }
 }

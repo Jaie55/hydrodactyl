@@ -64,6 +64,9 @@ class DeleteSubuserTool extends ServerTool
             'subuser_id' => $schema->integer()
                 ->description('The subuser ID, as returned by list-subusers.')
                 ->required(),
+            'idempotency_key' => $schema->string()
+                ->description('Optional unique key that makes retries safe.')
+                ->max(255),
         ];
     }
 }

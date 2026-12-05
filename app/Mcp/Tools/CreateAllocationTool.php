@@ -55,6 +55,9 @@ class CreateAllocationTool extends ServerTool
             'server' => $schema->string()
                 ->description('The UUID of the server, as returned by list-servers.')
                 ->required(),
+            'idempotency_key' => $schema->string()
+                ->description('Optional unique key that makes retries safe.')
+                ->max(255),
         ];
     }
 }

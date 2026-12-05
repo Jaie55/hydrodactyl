@@ -58,6 +58,9 @@ class UpdateServerDetailsTool extends AdminTool
             'external_id' => $schema->string()->description('External identifier.'),
             'name' => $schema->string()->description('Server name.'),
             'description' => $schema->string()->description('Server description.'),
+            'idempotency_key' => $schema->string()
+                ->description('Optional unique key that makes retries safe.')
+                ->max(255),
         ];
     }
 }

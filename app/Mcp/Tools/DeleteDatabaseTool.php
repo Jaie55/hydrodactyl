@@ -29,6 +29,15 @@ class DeleteDatabaseTool extends ServerTool
 
         $name = $database->database;
 
+        if ($this->dryRun($request)) {
+            return $this->dryRunResponse([
+                'uuid' => $server->uuid,
+                'database_id' => (int) $request->get('database_id'),
+                'database' => $name,
+                'status' => 'would_delete',
+            ]);
+        }
+
         $this->databases->delete($database);
 
         Activity::event('server:database.delete')
@@ -52,6 +61,12 @@ class DeleteDatabaseTool extends ServerTool
             'database_id' => $schema->integer()
                 ->description('The database ID, as returned by list-databases.')
                 ->required(),
+            'idempotency_key' => $schema->string()
+                ->description('Optional unique key that makes retries safe.')
+                ->max(255),
+            'dry_run' => $schema->boolean()
+                ->description('Preview the deletion without dropping the database.')
+                ->default(false),
         ];
     }
 }

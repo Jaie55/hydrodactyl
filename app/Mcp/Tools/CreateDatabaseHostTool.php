@@ -60,6 +60,9 @@ class CreateDatabaseHostTool extends AdminTool
             'username' => $schema->string()->description('MySQL username.')->required(),
             'password' => $schema->string()->description('MySQL password.')->required(),
             'node_id' => $schema->integer()->description('Optional node to link this host to.'),
+            'idempotency_key' => $schema->string()
+                ->description('Optional unique key that makes retries safe.')
+                ->max(255),
         ];
     }
 }

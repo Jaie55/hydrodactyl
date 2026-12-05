@@ -41,6 +41,9 @@ class DeleteNestTool extends AdminTool
             'nest' => $schema->string()
                 ->description('Nest ID or UUID.')
                 ->required(),
+            'idempotency_key' => $schema->string()
+                ->description('Optional unique key that makes retries safe.')
+                ->max(255),
         ];
     }
 }

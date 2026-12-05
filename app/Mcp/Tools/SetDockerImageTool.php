@@ -49,6 +49,9 @@ class SetDockerImageTool extends ServerTool
             'docker_image' => $schema->string()
                 ->description('One of the Docker images allowed by the server egg.')
                 ->required(),
+            'idempotency_key' => $schema->string()
+                ->description('Optional unique key that makes retries safe.')
+                ->max(255),
         ];
     }
 }

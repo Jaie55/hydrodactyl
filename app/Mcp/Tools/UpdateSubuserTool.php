@@ -87,6 +87,9 @@ class UpdateSubuserTool extends ServerTool
                 ->description('The full permission set to apply.')
                 ->items($schema->string())
                 ->default([]),
+            'idempotency_key' => $schema->string()
+                ->description('Optional unique key that makes retries safe.')
+                ->max(255),
         ];
     }
 }

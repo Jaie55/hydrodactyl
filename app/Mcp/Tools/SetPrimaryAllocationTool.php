@@ -56,6 +56,9 @@ class SetPrimaryAllocationTool extends ServerTool
             'allocation_id' => $schema->integer()
                 ->description('The allocation ID, as returned by list-allocations.')
                 ->required(),
+            'idempotency_key' => $schema->string()
+                ->description('Optional unique key that makes retries safe.')
+                ->max(255),
         ];
     }
 }

@@ -52,6 +52,9 @@ class UpdateAllocationTool extends ServerTool
                 ->required(),
             'notes' => $schema->string()
                 ->description('The new notes for the allocation. Omit or pass null to clear them.'),
+            'idempotency_key' => $schema->string()
+                ->description('Optional unique key that makes retries safe.')
+                ->max(255),
         ];
     }
 }

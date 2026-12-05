@@ -46,6 +46,9 @@ class DeleteUserTool extends AdminTool
             'user' => $schema->string()
                 ->description('User ID, UUID or email address.')
                 ->required(),
+            'idempotency_key' => $schema->string()
+                ->description('Optional unique key that makes retries safe.')
+                ->max(255),
         ];
     }
 }

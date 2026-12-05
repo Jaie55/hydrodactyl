@@ -96,6 +96,9 @@ class CreateBackupTool extends ServerTool
             'is_locked' => $schema->boolean()
                 ->description('Lock the backup after creation. Requires backup.delete.')
                 ->default(false),
+            'idempotency_key' => $schema->string()
+                ->description('Optional unique key that makes retries safe.')
+                ->max(255),
         ];
     }
 }

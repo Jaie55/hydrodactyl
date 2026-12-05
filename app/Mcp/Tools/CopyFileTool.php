@@ -49,6 +49,9 @@ class CopyFileTool extends ServerTool
             'location' => $schema->string()
                 ->description('Absolute path of the file to duplicate.')
                 ->required(),
+            'idempotency_key' => $schema->string()
+                ->description('Optional unique key that makes retries safe.')
+                ->max(255),
         ];
     }
 }

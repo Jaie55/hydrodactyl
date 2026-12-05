@@ -139,6 +139,9 @@ class CreateServerTool extends AdminTool
             'start_on_completion' => $schema->boolean()
                 ->description('Start the server once installation finishes.')
                 ->default(false),
+            'idempotency_key' => $schema->string()
+                ->description('Optional unique key that makes retries safe.')
+                ->max(255),
         ];
     }
 }

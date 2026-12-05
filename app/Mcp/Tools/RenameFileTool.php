@@ -70,6 +70,9 @@ class RenameFileTool extends ServerTool
             'to' => $schema->string()
                 ->description('New file name.')
                 ->required(),
+            'idempotency_key' => $schema->string()
+                ->description('Optional unique key that makes retries safe.')
+                ->max(255),
         ];
     }
 }

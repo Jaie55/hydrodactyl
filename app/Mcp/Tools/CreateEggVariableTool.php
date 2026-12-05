@@ -81,6 +81,9 @@ class CreateEggVariableTool extends AdminTool
             'rules' => $schema->string()->description('Laravel validation rules.')->required(),
             'user_viewable' => $schema->boolean()->description('Show to users.')->default(false),
             'user_editable' => $schema->boolean()->description('Allow users to edit it.')->default(false),
+            'idempotency_key' => $schema->string()
+                ->description('Optional unique key that makes retries safe.')
+                ->max(255),
         ];
     }
 }

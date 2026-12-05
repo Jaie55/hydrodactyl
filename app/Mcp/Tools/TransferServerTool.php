@@ -44,6 +44,16 @@ class TransferServerTool extends AdminTool
             ],
         ]);
 
+        if ($this->dryRun($request)) {
+            return $this->dryRunResponse([
+                'server_uuid' => $server->uuid,
+                'node_id' => (int) $validated['node_id'],
+                'allocation_id' => (int) $validated['allocation_id'],
+                'allocation_additional' => array_map('intval', $validated['allocation_additional'] ?? []),
+                'status' => 'would_transfer',
+            ]);
+        }
+
         $transfer = $this->transfers->handle(
             $server,
             (int) $validated['node_id'],
@@ -74,6 +84,12 @@ class TransferServerTool extends AdminTool
                 ->description('Extra allocation IDs on the target node.')
                 ->items($schema->integer())
                 ->default([]),
+            'idempotency_key' => $schema->string()
+                ->description('Optional unique key that makes retries safe.')
+                ->max(255),
+            'dry_run' => $schema->boolean()
+                ->description('Preview the transfer without moving the server.')
+                ->default(false),
         ];
     }
 }

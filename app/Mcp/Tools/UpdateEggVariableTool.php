@@ -84,6 +84,9 @@ class UpdateEggVariableTool extends AdminTool
             'rules' => $schema->string()->description('Laravel validation rules.'),
             'user_viewable' => $schema->boolean()->description('Show to users.'),
             'user_editable' => $schema->boolean()->description('Allow users to edit it.'),
+            'idempotency_key' => $schema->string()
+                ->description('Optional unique key that makes retries safe.')
+                ->max(255),
         ];
     }
 }

@@ -40,6 +40,15 @@ class DeleteFilesTool extends ServerTool
             throw new DisplayException(__('exceptions.mcp.files_required'));
         }
 
+        if ($this->dryRun($request)) {
+            return $this->dryRunResponse([
+                'uuid' => $server->uuid,
+                'directory' => $root,
+                'files' => $files,
+                'status' => 'would_delete',
+            ]);
+        }
+
         $this->daemon->files($server)->setServer($server)->deleteFiles($root, $files);
 
         Activity::event('server:file.delete')
@@ -70,6 +79,12 @@ class DeleteFilesTool extends ServerTool
                 ->items($schema->string())
                 ->min(1)
                 ->required(),
+            'idempotency_key' => $schema->string()
+                ->description('Optional unique key that makes retries safe.')
+                ->max(255),
+            'dry_run' => $schema->boolean()
+                ->description('Preview the deletion without changing any files.')
+                ->default(false),
         ];
     }
 }

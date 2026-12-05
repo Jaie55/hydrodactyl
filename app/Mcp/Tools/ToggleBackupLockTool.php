@@ -45,6 +45,9 @@ class ToggleBackupLockTool extends ServerTool
             'backup_uuid' => $schema->string()
                 ->description('The backup UUID, as returned by list-backups.')
                 ->required(),
+            'idempotency_key' => $schema->string()
+                ->description('Optional unique key that makes retries safe.')
+                ->max(255),
         ];
     }
 }

@@ -39,6 +39,9 @@ class DeleteLocationTool extends AdminTool
     {
         return [
             'location' => $schema->string()->description('Location ID or short code.')->required(),
+            'idempotency_key' => $schema->string()
+                ->description('Optional unique key that makes retries safe.')
+                ->max(255),
         ];
     }
 }

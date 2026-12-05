@@ -29,6 +29,14 @@ class DeleteServerTool extends AdminTool
 
         $force = (bool) $request->get('force', false);
 
+        if ($this->dryRun($request)) {
+            return $this->dryRunResponse([
+                'server_uuid' => $server->uuid,
+                'force' => $force,
+                'status' => 'would_delete',
+            ]);
+        }
+
         $this->servers->withForce($force)->handle($server);
 
         return Response::structured([
@@ -45,6 +53,12 @@ class DeleteServerTool extends AdminTool
                 ->required(),
             'force' => $schema->boolean()
                 ->description('Delete from the panel even if the daemon cannot be reached.')
+                ->default(false),
+            'idempotency_key' => $schema->string()
+                ->description('Optional unique key that makes retries safe.')
+                ->max(255),
+            'dry_run' => $schema->boolean()
+                ->description('Preview the deletion without removing the server.')
                 ->default(false),
         ];
     }

@@ -65,6 +65,9 @@ class UpdateScheduleTool extends ServerTool
             'day_of_week' => $schema->string()->description('Cron day-of-week field.')->default('*'),
             'is_active' => $schema->boolean()->description('Whether the schedule is active.')->default(true),
             'only_when_online' => $schema->boolean()->description('Only run while the server is online.')->default(false),
+            'idempotency_key' => $schema->string()
+                ->description('Optional unique key that makes retries safe.')
+                ->max(255),
         ];
     }
 }

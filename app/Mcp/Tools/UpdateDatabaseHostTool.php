@@ -74,6 +74,9 @@ class UpdateDatabaseHostTool extends AdminTool
             'username' => $schema->string()->description('MySQL username.'),
             'password' => $schema->string()->description('New MySQL password.'),
             'node_id' => $schema->integer()->description('Linked node ID.')->nullable(),
+            'idempotency_key' => $schema->string()
+                ->description('Optional unique key that makes retries safe.')
+                ->max(255),
         ];
     }
 }

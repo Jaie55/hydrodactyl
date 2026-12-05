@@ -66,6 +66,9 @@ class UpdateUserTool extends AdminTool
             'password' => $schema->string()->description('New password.'),
             'root_admin' => $schema->boolean()->description('Grant or revoke root administrator access.'),
             'language' => $schema->string()->description('Panel language code, for example en-US.'),
+            'idempotency_key' => $schema->string()
+                ->description('Optional unique key that makes retries safe.')
+                ->max(255),
         ];
     }
 }

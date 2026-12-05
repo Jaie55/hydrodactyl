@@ -97,6 +97,9 @@ class UpdateStartupVariableTool extends ServerTool
             'value' => $schema->string()
                 ->description('The new variable value.')
                 ->required(),
+            'idempotency_key' => $schema->string()
+                ->description('Optional unique key that makes retries safe.')
+                ->max(255),
         ];
     }
 }

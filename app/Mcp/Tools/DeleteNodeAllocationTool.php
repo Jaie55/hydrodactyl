@@ -42,6 +42,9 @@ class DeleteNodeAllocationTool extends AdminTool
         return [
             'node' => $schema->string()->description('Node ID or UUID.')->required(),
             'allocation_id' => $schema->integer()->description('Allocation ID.')->required(),
+            'idempotency_key' => $schema->string()
+                ->description('Optional unique key that makes retries safe.')
+                ->max(255),
         ];
     }
 }

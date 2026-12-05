@@ -36,6 +36,15 @@ class RestoreBackupTool extends ServerTool
         $backup = $this->access->backup($server, (string) $request->get('backup_uuid'));
         $truncate = (bool) $request->get('truncate', false);
 
+        if ($this->dryRun($request)) {
+            return $this->dryRunResponse([
+                'uuid' => $server->uuid,
+                'backup_uuid' => $backup->uuid,
+                'truncate' => $truncate,
+                'status' => 'would_restore',
+            ]);
+        }
+
         if ($this->backups->isElytra($server)) {
             $result = $this->backups->submitElytra($server, 'backup_restore', [
                 'operation' => 'restore',
@@ -97,6 +106,12 @@ class RestoreBackupTool extends ServerTool
                 ->required(),
             'truncate' => $schema->boolean()
                 ->description('Delete files that are not present in the backup.')
+                ->default(false),
+            'idempotency_key' => $schema->string()
+                ->description('Optional unique key that makes retries safe.')
+                ->max(255),
+            'dry_run' => $schema->boolean()
+                ->description('Preview the restore without changing the server.')
                 ->default(false),
         ];
     }

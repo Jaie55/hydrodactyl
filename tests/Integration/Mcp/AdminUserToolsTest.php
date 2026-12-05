@@ -4,6 +4,7 @@ namespace Pterodactyl\Tests\Integration\Mcp;
 
 use Pterodactyl\Models\User;
 use Pterodactyl\Models\ApiKey;
+use Illuminate\Support\Facades\Cache;
 use Pterodactyl\Mcp\Tools\GetUserTool;
 use Pterodactyl\Mcp\Tools\ListUsersTool;
 use Pterodactyl\Mcp\Tools\CreateUserTool;
@@ -44,6 +45,33 @@ class AdminUserToolsTest extends McpTestCase
                     ->etc())
                 ->etc();
         });
+    }
+
+    public function testCreateUserIsIdempotentWithTheSameKey(): void
+    {
+        Notification::fake();
+        Cache::flush();
+
+        $admin = $this->admin();
+
+        $arguments = [
+            'email' => 'idempotent-user@example.com',
+            'username' => 'idempotent-user',
+            'name_first' => 'Idempotent',
+            'name_last' => 'User',
+            'password' => 'SuperSecret123',
+            'idempotency_key' => 'create-user-once',
+        ];
+
+        $this->callMcpTool($admin, CreateUserTool::class, $arguments)->assertOk();
+        $this->callMcpTool($admin, CreateUserTool::class, $arguments)->assertOk();
+
+        $this->assertSame(
+            1,
+            User::query()->where('email', 'idempotent-user@example.com')->count(),
+        );
+
+        Cache::flush();
     }
 
     public function testUserCanBeReadByEmail(): void

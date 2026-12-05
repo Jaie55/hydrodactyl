@@ -39,6 +39,9 @@ class DeleteDatabaseHostTool extends AdminTool
     {
         return [
             'database_host' => $schema->integer()->description('Database host ID.')->required(),
+            'idempotency_key' => $schema->string()
+                ->description('Optional unique key that makes retries safe.')
+                ->max(255),
         ];
     }
 }

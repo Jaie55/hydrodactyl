@@ -64,6 +64,9 @@ class SendConsoleCommandTool extends ServerTool
             'command' => $schema->string()
                 ->description('The console command to send.')
                 ->required(),
+            'idempotency_key' => $schema->string()
+                ->description('Optional unique key that makes retries safe.')
+                ->max(255),
         ];
     }
 }

@@ -10,6 +10,7 @@ use Pterodactyl\Mcp\Tools\CopyFileTool;
 use Pterodactyl\Mcp\Tools\ReadFileTool;
 use Pterodactyl\Mcp\Tools\ListFilesTool;
 use Pterodactyl\Mcp\Tools\ChmodFilesTool;
+use Pterodactyl\Mcp\Tools\DeleteFilesTool;
 use Pterodactyl\Mcp\Tools\CompressFilesTool;
 use Illuminate\Testing\Fluent\AssertableJson;
 use Pterodactyl\Mcp\Tools\DecompressFileTool;
@@ -195,6 +196,30 @@ class FileToolsTest extends McpTestCase
         ]);
 
         $response->assertHasErrors(['file.create']);
+    }
+
+    public function testFileDeletionCanBePreviewedWithoutCallingTheDaemon(): void
+    {
+        /** @var User $user */
+        $user = User::factory()->create();
+        $server = $this->createServerModel(['owner_id' => $user->id]);
+
+        $repository = $this->mockRepository();
+        $repository->shouldNotReceive('deleteFiles');
+
+        $response = $this->callMcpTool($user, DeleteFilesTool::class, [
+            'server' => $server->uuid,
+            'root' => '/',
+            'files' => ['server.properties'],
+            'dry_run' => true,
+        ]);
+
+        $response->assertOk()->assertStructuredContent(function (AssertableJson $json) {
+            $json->where('dry_run', true)
+                ->where('files.0', 'server.properties')
+                ->where('status', 'would_delete')
+                ->etc();
+        });
     }
 
     public function testFileArgumentsAreValidated(): void

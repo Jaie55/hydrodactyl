@@ -30,6 +30,14 @@ class SetServerSuspensionTool extends AdminTool
             'action' => ['required', 'in:suspend,unsuspend'],
         ]);
 
+        if ($this->dryRun($request)) {
+            return $this->dryRunResponse([
+                'server_uuid' => $server->uuid,
+                'action' => $validated['action'],
+                'status' => 'would_update',
+            ]);
+        }
+
         $this->suspensions->toggle($server, $validated['action']);
 
         return Response::structured([
@@ -45,6 +53,12 @@ class SetServerSuspensionTool extends AdminTool
                 ->description('Whether to suspend or unsuspend the server.')
                 ->enum(['suspend', 'unsuspend'])
                 ->required(),
+            'idempotency_key' => $schema->string()
+                ->description('Optional unique key that makes retries safe.')
+                ->max(255),
+            'dry_run' => $schema->boolean()
+                ->description('Preview the change without suspending or unsuspending the server.')
+                ->default(false),
         ];
     }
 }

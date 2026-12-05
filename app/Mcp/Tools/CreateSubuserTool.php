@@ -55,6 +55,9 @@ class CreateSubuserTool extends ServerTool
                 ->description('Permission keys to grant, for example control.console or file.read.')
                 ->items($schema->string())
                 ->default([]),
+            'idempotency_key' => $schema->string()
+                ->description('Optional unique key that makes retries safe.')
+                ->max(255),
         ];
     }
 }

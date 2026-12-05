@@ -93,6 +93,9 @@ class CreateNodeTool extends AdminTool
                 ->description('Daemon data directory.')
                 ->default('/var/lib/pterodactyl/volumes'),
             'upload_size' => $schema->integer()->description('Maximum upload size in MiB.')->default(100),
+            'idempotency_key' => $schema->string()
+                ->description('Optional unique key that makes retries safe.')
+                ->max(255),
         ];
     }
 }

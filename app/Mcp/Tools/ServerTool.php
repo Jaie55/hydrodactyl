@@ -10,6 +10,7 @@ use Pterodactyl\Models\Task;
 use Pterodactyl\Models\User;
 use Pterodactyl\Models\Server;
 use Laravel\Mcp\ResponseFactory;
+use Illuminate\Support\Facades\Cache;
 use Pterodactyl\Mcp\Support\ServerAccess;
 use Pterodactyl\Exceptions\DisplayException;
 use Illuminate\Validation\ValidationException;
@@ -29,10 +30,39 @@ abstract class ServerTool extends Tool
 
     final public function handle(Request $request): Response|ResponseFactory
     {
+        $idempotency = null;
+        $locked = false;
+
         try {
             $this->ensureScope($request);
 
-            return $this->execute($request);
+            $idempotency = $this->idempotency($request);
+
+            if ($idempotency !== null) {
+                $cached = Cache::get($idempotency['cache']);
+
+                if (is_array($cached)) {
+                    return Response::structured($cached);
+                }
+
+                if (!Cache::add($idempotency['lock'], true, 60)) {
+                    throw new DisplayException(__('exceptions.mcp.idempotency_in_progress'));
+                }
+
+                $locked = true;
+            }
+
+            $response = $this->execute($request);
+
+            if ($idempotency !== null && $this->isSuccessful($response)) {
+                $content = $response instanceof ResponseFactory ? $response->getStructuredContent() : null;
+
+                if (is_array($content)) {
+                    Cache::put($idempotency['cache'], $content, now()->addDay());
+                }
+            }
+
+            return $response;
         } catch (DisplayException $exception) {
             return Response::error($exception->getMessage());
         } catch (ValidationException $exception) {
@@ -41,7 +71,60 @@ abstract class ServerTool extends Tool
             return Response::error(is_string($message) ? $message : $exception->getMessage());
         } catch (HttpExceptionInterface $exception) {
             return Response::error($exception->getMessage() ?: class_basename($exception));
+        } finally {
+            if ($locked) {
+                Cache::forget($idempotency['lock']);
+            }
         }
+    }
+
+    /**
+     * @return array{cache: string, lock: string}|null
+     */
+    private function idempotency(Request $request): ?array
+    {
+        if ($this->hasAttribute(IsReadOnly::class)) {
+            return null;
+        }
+
+        $key = trim((string) $request->get('idempotency_key', ''));
+
+        if ($key === '') {
+            return null;
+        }
+
+        if (mb_strlen($key) > 255) {
+            throw new DisplayException(__('exceptions.mcp.idempotency_key_invalid'));
+        }
+
+        $arguments = $request->all();
+        unset($arguments['idempotency_key']);
+
+        $encoded = json_encode($arguments, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+
+        if ($encoded === false) {
+            throw new DisplayException(__('exceptions.mcp.idempotency_key_invalid'));
+        }
+
+        $user = $request->user();
+        $base = sprintf(
+            'mcp:idempotency:%s:%s:%s:%s',
+            $user instanceof User ? $user->getAuthIdentifier() : 'guest',
+            $this->name(),
+            hash('sha256', $key),
+            hash('sha256', $encoded),
+        );
+
+        return ['cache' => $base, 'lock' => $base . ':lock'];
+    }
+
+    private function isSuccessful(Response|ResponseFactory $response): bool
+    {
+        if ($response instanceof Response) {
+            return !$response->isError();
+        }
+
+        return !$response->responses()->contains(fn (Response $item): bool => $item->isError());
     }
 
     /**
@@ -120,20 +203,40 @@ abstract class ServerTool extends Tool
             return 'admin';
         }
 
-        $reflection = new \ReflectionClass($this);
-
-        if ($reflection->getAttributes(IsDestructive::class) !== []) {
+        if ($this->hasAttribute(IsDestructive::class)) {
             return 'destructive';
         }
 
-        if ($reflection->getAttributes(IsReadOnly::class) !== []) {
+        if ($this->hasAttribute(IsReadOnly::class)) {
             return 'read';
         }
 
         return 'write';
     }
 
+    private function hasAttribute(string $attribute): bool
+    {
+        return (new \ReflectionClass($this))->getAttributes($attribute) !== [];
+    }
+
     abstract protected function execute(Request $request): Response|ResponseFactory;
+
+    protected function dryRun(Request $request): bool
+    {
+        return filter_var($request->get('dry_run', false), FILTER_VALIDATE_BOOLEAN);
+    }
+
+    /**
+     * @param array<string, mixed> $payload
+     */
+    protected function dryRunResponse(array $payload): ResponseFactory
+    {
+        return Response::structured([
+            'dry_run' => true,
+            'message' => __('exceptions.mcp.dry_run'),
+            ...$payload,
+        ]);
+    }
 
     protected function user(Request $request): User
     {

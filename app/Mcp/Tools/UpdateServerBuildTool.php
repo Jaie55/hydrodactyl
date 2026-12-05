@@ -94,6 +94,9 @@ class UpdateServerBuildTool extends AdminTool
             'oom_disabled' => $schema->boolean()->description('Disable the OOM killer.'),
             'exclude_from_resource_calculation' => $schema->boolean()->description('Exclude from node resource usage.'),
             'software_enabled' => $schema->boolean()->description('Enable software management.'),
+            'idempotency_key' => $schema->string()
+                ->description('Optional unique key that makes retries safe.')
+                ->max(255),
         ];
     }
 }

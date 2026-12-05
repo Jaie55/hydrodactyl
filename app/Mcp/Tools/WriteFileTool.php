@@ -64,6 +64,9 @@ class WriteFileTool extends ServerTool
             'content' => $schema->string()
                 ->description('The full text content to write.')
                 ->required(),
+            'idempotency_key' => $schema->string()
+                ->description('Optional unique key that makes retries safe.')
+                ->max(255),
         ];
     }
 }

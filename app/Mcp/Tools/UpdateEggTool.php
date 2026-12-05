@@ -82,6 +82,9 @@ class UpdateEggTool extends AdminTool
             'features' => $schema->array()->description('Egg features.')->items($schema->string()),
             'file_denylist' => $schema->array()->description('Files that cannot be edited.')->items($schema->string()),
             'force_outgoing_ip' => $schema->boolean()->description('Force the outgoing IP for the server.'),
+            'idempotency_key' => $schema->string()
+                ->description('Optional unique key that makes retries safe.')
+                ->max(255),
         ];
     }
 }

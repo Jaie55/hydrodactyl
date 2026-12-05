@@ -53,6 +53,9 @@ class RotateDatabasePasswordTool extends ServerTool
             'database_id' => $schema->integer()
                 ->description('The database ID, as returned by list-databases.')
                 ->required(),
+            'idempotency_key' => $schema->string()
+                ->description('Optional unique key that makes retries safe.')
+                ->max(255),
         ];
     }
 }

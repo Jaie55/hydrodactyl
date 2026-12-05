@@ -70,6 +70,9 @@ class RenameServerTool extends ServerTool
                 ->required(),
             'description' => $schema->string()
                 ->description('The new server description. Omit to keep the current one.'),
+            'idempotency_key' => $schema->string()
+                ->description('Optional unique key that makes retries safe.')
+                ->max(255),
         ];
     }
 }
