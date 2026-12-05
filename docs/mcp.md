@@ -276,6 +276,20 @@ Prompt arguments for servers, backups, schedules, tasks, allocations, databases,
 
 The endpoint is checked against the official [`@modelcontextprotocol/conformance`](https://github.com/modelcontextprotocol/conformance) suite for revision `2026-07-28`. The protocol scenarios for stateless discovery, caching hints, HTTP headers, DNS rebinding protection, tools/resources/prompts listings and resource-not-found errors pass. Scenarios that call the suite's own diagnostic fixture tools (`test_missing_capability`, `test_streaming_elicitation`, `test_logging_tool`, `json_schema_2020_12_tool`) are not applicable to a production server that does not expose those fixtures.
 
+## Best practices
+
+- **Stateless HTTP.** The endpoint is Streamable HTTP without protocol sessions, session IDs or connection-bound state.
+- **Authentication and least privilege.** Account API keys inherit the panel's 2FA, IP allowlist, revocation and scopes. Server permissions are checked per tool; panel-wide tools require root administration and the `admin` scope.
+- **Input validation.** Every catalog tool is validated against its `inputSchema` before execution, including required fields, types, enums, ranges and unknown arguments. Input schemas are closed with `additionalProperties: false`.
+- **Actionable failures.** Validation and business-rule failures return `isError: true` results that name the invalid field and the valid values. Unknown tools called directly remain JSON-RPC protocol errors.
+- **Tool definitions.** Names follow one kebab-case style, descriptions say what each tool does, read-only tools carry `readOnlyHint`, destructive tools carry `destructiveHint`, and `search_tools` returns the title, input schema, output schema and annotations.
+- **Structured output.** Tools that declare `outputSchema` return matching `structuredContent` and also serialize the JSON in a text block for older clients.
+- **Bounded results.** List tools paginate or cap their results, and file reads use the panel's edit-size limit.
+- **Safe retries.** Write tools accept `idempotency_key`; the main destructive tools accept `dry_run` for a preview.
+- **Auditability.** Server actions are written to the panel activity log, including the API key used.
+
+**Known deviation:** the MCP guidance recommends OAuth 2.1 for a shared remote server. Hydrodactyl currently uses account API keys as an interim while the OAuth flow is designed; the key is scoped, revocable, 2FA-protected and IP-restricted, but it is not a full OAuth resource server.
+
 ## Security notes
 
 - MCP authorization is optional. The 2026-07-28 architecture explicitly supports bearer tokens, API keys and custom headers; OAuth is recommended but not required. Hydrodactyl uses the panel's account API keys so MCP access inherits the panel's permissions, 2FA, IP allowlist and revocation.

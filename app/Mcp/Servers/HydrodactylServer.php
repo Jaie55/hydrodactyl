@@ -142,7 +142,7 @@ use Pterodactyl\Mcp\Tools\UpdateCustomNavigationTool;
 #[Name('Hydrodactyl')]
 #[Version('1.0.0')]
 #[Cacheable(ttlMs: 300000, scope: CacheScope::Private)]
-#[Instructions('This server exposes Hydrodactyl game servers to MCP clients. Use search_tools to discover the available tools and their input schemas, then call them through execute_tools. Use list-servers to discover the UUID of a server, then pass that UUID to the other tools. Read hydrodactyl://servers or hydrodactyl://servers/{uuid} for a JSON overview. Access is scoped to the permissions of the account API key used to connect, and the key may also carry MCP scopes. Power and file write tools change server state; only use them when the user explicitly asks.')]
+#[Instructions('This server exposes Hydrodactyl game servers to MCP clients. Use search_tools to discover the available tools and their input schemas, then call them through execute_tools. Call get-account first to learn the authenticated role, MCP scopes and accessible servers. Use list-servers to discover the UUID of a server, then pass that UUID to the other tools. Read hydrodactyl://servers or hydrodactyl://servers/{uuid} for a JSON overview. Access is scoped to the permissions of the account API key used to connect, and the key may also carry MCP scopes. Server owners have full control of their servers; subusers only get their assigned permissions; panel administrators need the admin scope for panel-wide tools. Write tools accept idempotency_key for safe retries, and the main destructive tools accept dry_run for a preview. Power and file write tools change server state; only use them when the user explicitly asks.')]
 class HydrodactylServer extends Server
 {
     public int $maxPaginationLength = 100;
