@@ -43,7 +43,7 @@ class UpdateMountTool extends AdminTool
     public function schema(JsonSchema $schema): array
     {
         return [
-            'mount' => $schema->string()->description('Mount ID or UUID.')->required(),
+            'mount' => $schema->union(['string', 'integer'])->description('Mount ID or UUID.')->required(),
             'name' => $schema->string()->description('Mount name.'),
             'description' => $schema->string()->description('Optional description.'),
             'source' => $schema->string()->description('Host path to mount.'),

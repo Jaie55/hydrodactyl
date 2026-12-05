@@ -45,7 +45,7 @@ class DeleteEggTool extends AdminTool
     public function schema(JsonSchema $schema): array
     {
         return [
-            'egg' => $schema->string()
+            'egg' => $schema->union(['string', 'integer'])
                 ->description('Egg ID or UUID.')
                 ->required(),
             'idempotency_key' => $schema->string()

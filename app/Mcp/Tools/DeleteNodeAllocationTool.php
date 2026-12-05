@@ -48,7 +48,7 @@ class DeleteNodeAllocationTool extends AdminTool
     public function schema(JsonSchema $schema): array
     {
         return [
-            'node' => $schema->string()->description('Node ID or UUID.')->required(),
+            'node' => $schema->union(['string', 'integer'])->description('Node ID or UUID.')->required(),
             'allocation_id' => $schema->integer()->description('Allocation ID.')->required(),
             'idempotency_key' => $schema->string()
                 ->description('Optional unique key that makes retries safe.')

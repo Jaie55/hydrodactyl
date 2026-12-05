@@ -241,7 +241,9 @@ class UpdateSettingsTool extends AdminTool
                 ->description('Settings to change, as a list of key/value pairs.')
                 ->items($schema->object([
                     'key' => $schema->string()->description('Setting key.')->required(),
-                    'value' => $schema->string()->description('Setting value.')->required(),
+                    'value' => $schema->union(['string', 'integer', 'number', 'boolean', 'array', 'object', 'null'])
+                        ->description('Setting value.')
+                        ->required(),
                 ]))
                 ->min(1)
                 ->required(),

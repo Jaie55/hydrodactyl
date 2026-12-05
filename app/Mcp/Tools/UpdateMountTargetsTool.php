@@ -52,7 +52,7 @@ class UpdateMountTargetsTool extends AdminTool
     public function schema(JsonSchema $schema): array
     {
         return [
-            'mount' => $schema->string()->description('Mount ID or UUID.')->required(),
+            'mount' => $schema->union(['string', 'integer'])->description('Mount ID or UUID.')->required(),
             'add_eggs' => $schema->array()->description('Egg IDs to attach.')->items($schema->integer()),
             'remove_eggs' => $schema->array()->description('Egg IDs to detach.')->items($schema->integer()),
             'add_nodes' => $schema->array()->description('Node IDs to attach.')->items($schema->integer()),

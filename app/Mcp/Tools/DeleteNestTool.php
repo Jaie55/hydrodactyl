@@ -45,7 +45,7 @@ class DeleteNestTool extends AdminTool
     public function schema(JsonSchema $schema): array
     {
         return [
-            'nest' => $schema->string()
+            'nest' => $schema->union(['string', 'integer'])
                 ->description('Nest ID or UUID.')
                 ->required(),
             'idempotency_key' => $schema->string()

@@ -67,7 +67,7 @@ class UpdateEggTool extends AdminTool
     public function schema(JsonSchema $schema): array
     {
         return [
-            'egg' => $schema->string()->description('Egg ID or UUID.')->required(),
+            'egg' => $schema->union(['string', 'integer'])->description('Egg ID or UUID.')->required(),
             'name' => $schema->string()->description('Egg name.'),
             'description' => $schema->string()->description('Optional description.'),
             'startup' => $schema->string()->description('Default startup command.'),

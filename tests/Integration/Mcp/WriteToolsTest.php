@@ -77,7 +77,7 @@ class WriteToolsTest extends McpTestCase
             'signal' => 'explode',
         ]);
 
-        $response->assertHasErrors(['Invalid power signal']);
+        $response->assertHasErrors(['must be one of']);
     }
 
     public function testConsoleCommandIsSentToTheDaemon(): void

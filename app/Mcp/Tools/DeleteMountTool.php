@@ -36,7 +36,7 @@ class DeleteMountTool extends AdminTool
     public function schema(JsonSchema $schema): array
     {
         return [
-            'mount' => $schema->string()->description('Mount ID or UUID.')->required(),
+            'mount' => $schema->union(['string', 'integer'])->description('Mount ID or UUID.')->required(),
             'idempotency_key' => $schema->string()
                 ->description('Optional unique key that makes retries safe.')
                 ->max(255),

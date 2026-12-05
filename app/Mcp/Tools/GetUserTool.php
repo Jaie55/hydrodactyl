@@ -32,7 +32,7 @@ class GetUserTool extends AdminTool
     public function schema(JsonSchema $schema): array
     {
         return [
-            'user' => $schema->string()
+            'user' => $schema->union(['string', 'integer'])
                 ->description('User ID, UUID or email address.')
                 ->required(),
         ];

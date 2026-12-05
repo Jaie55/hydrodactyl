@@ -52,7 +52,7 @@ class UpdateLocationTool extends AdminTool
     public function schema(JsonSchema $schema): array
     {
         return [
-            'location' => $schema->string()->description('Location ID or short code.')->required(),
+            'location' => $schema->union(['string', 'integer'])->description('Location ID or short code.')->required(),
             'short' => $schema->string()->description('Short location identifier.'),
             'long' => $schema->string()->description('Long location name.'),
             'region_flag' => $schema->string()->description('Two-letter ISO 3166-1 region code.'),

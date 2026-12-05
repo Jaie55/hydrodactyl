@@ -76,6 +76,18 @@ class ReadToolsTest extends McpTestCase
         $response->assertHasErrors(['No tienes el permiso']);
     }
 
+    public function testToolArgumentsAreValidatedAgainstTheSchema(): void
+    {
+        /** @var User $user */
+        $user = User::factory()->create();
+
+        $this->callMcpTool($user, ListServersTool::class, ['limit' => 'not-a-number'])
+            ->assertHasErrors(['limit field must be of type integer']);
+
+        $this->callMcpTool($user, ListServersTool::class, ['unknown' => true])
+            ->assertHasErrors(['unknown field is not a recognized argument']);
+    }
+
     public function testServerContextAggregatesDetails(): void
     {
         /** @var User $user */

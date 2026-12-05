@@ -30,7 +30,7 @@ class GetNodeTool extends AdminTool
     public function schema(JsonSchema $schema): array
     {
         return [
-            'node' => $schema->string()
+            'node' => $schema->union(['string', 'integer'])
                 ->description('Node ID or UUID.')
                 ->required(),
         ];

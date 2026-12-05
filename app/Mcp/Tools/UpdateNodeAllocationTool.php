@@ -43,7 +43,7 @@ class UpdateNodeAllocationTool extends AdminTool
     public function schema(JsonSchema $schema): array
     {
         return [
-            'node' => $schema->string()->description('Node ID or UUID.')->required(),
+            'node' => $schema->union(['string', 'integer'])->description('Node ID or UUID.')->required(),
             'allocation_id' => $schema->integer()->description('Allocation ID.')->required(),
             'alias' => $schema->string()->description('New alias. Send null to clear it.')->nullable()->required(),
             'idempotency_key' => $schema->string()

@@ -45,7 +45,7 @@ class DeleteLocationTool extends AdminTool
     public function schema(JsonSchema $schema): array
     {
         return [
-            'location' => $schema->string()->description('Location ID or short code.')->required(),
+            'location' => $schema->union(['string', 'integer'])->description('Location ID or short code.')->required(),
             'idempotency_key' => $schema->string()
                 ->description('Optional unique key that makes retries safe.')
                 ->max(255),

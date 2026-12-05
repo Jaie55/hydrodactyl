@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\Cache;
 use Pterodactyl\Mcp\Support\ServerAccess;
 use Pterodactyl\Exceptions\DisplayException;
 use Illuminate\Validation\ValidationException;
+use Pterodactyl\Mcp\Support\ToolInputValidator;
 use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
@@ -35,6 +36,7 @@ abstract class ServerTool extends Tool
 
         try {
             $this->ensureScope($request);
+            ToolInputValidator::validate($this->toArray()['inputSchema'], $request->all());
 
             $idempotency = $this->idempotency($request);
 
@@ -125,6 +127,17 @@ abstract class ServerTool extends Tool
         }
 
         return !$response->responses()->contains(fn (Response $item): bool => $item->isError());
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function toArray(): array
+    {
+        $definition = parent::toArray();
+        $definition['inputSchema']['additionalProperties'] = false;
+
+        return $definition;
     }
 
     /**

@@ -29,7 +29,7 @@ class GetEggTool extends AdminTool
     public function schema(JsonSchema $schema): array
     {
         return [
-            'egg' => $schema->string()
+            'egg' => $schema->union(['string', 'integer'])
                 ->description('Egg ID or UUID.')
                 ->required(),
         ];

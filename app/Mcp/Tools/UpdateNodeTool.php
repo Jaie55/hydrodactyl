@@ -87,7 +87,7 @@ class UpdateNodeTool extends AdminTool
     public function schema(JsonSchema $schema): array
     {
         return [
-            'node' => $schema->string()->description('Node ID or UUID.')->required(),
+            'node' => $schema->union(['string', 'integer'])->description('Node ID or UUID.')->required(),
             'name' => $schema->string()->description('Node name.'),
             'description' => $schema->string()->description('Optional description.'),
             'location_id' => $schema->integer()->description('Location ID.'),

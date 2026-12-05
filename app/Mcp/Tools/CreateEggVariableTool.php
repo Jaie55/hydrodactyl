@@ -73,7 +73,7 @@ class CreateEggVariableTool extends AdminTool
     public function schema(JsonSchema $schema): array
     {
         return [
-            'egg' => $schema->string()->description('Egg ID or UUID.')->required(),
+            'egg' => $schema->union(['string', 'integer'])->description('Egg ID or UUID.')->required(),
             'name' => $schema->string()->description('Variable name.')->required(),
             'description' => $schema->string()->description('Optional description.'),
             'env_variable' => $schema->string()->description('Environment variable name.')->required(),

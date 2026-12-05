@@ -48,7 +48,7 @@ class DeleteEggVariableTool extends AdminTool
     public function schema(JsonSchema $schema): array
     {
         return [
-            'egg' => $schema->string()->description('Egg ID or UUID.')->required(),
+            'egg' => $schema->union(['string', 'integer'])->description('Egg ID or UUID.')->required(),
             'variable_id' => $schema->integer()->description('Variable ID.')->required(),
             'idempotency_key' => $schema->string()
                 ->description('Optional unique key that makes retries safe.')

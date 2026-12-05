@@ -58,7 +58,7 @@ class UpdateUserTool extends AdminTool
     public function schema(JsonSchema $schema): array
     {
         return [
-            'user' => $schema->string()->description('User ID, UUID or email address.')->required(),
+            'user' => $schema->union(['string', 'integer'])->description('User ID, UUID or email address.')->required(),
             'email' => $schema->string()->description('Email address.'),
             'username' => $schema->string()->description('Unique username.'),
             'name_first' => $schema->string()->description('First name.'),

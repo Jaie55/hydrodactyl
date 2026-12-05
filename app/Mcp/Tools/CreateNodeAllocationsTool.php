@@ -52,7 +52,7 @@ class CreateNodeAllocationsTool extends AdminTool
     public function schema(JsonSchema $schema): array
     {
         return [
-            'node' => $schema->string()->description('Node ID or UUID.')->required(),
+            'node' => $schema->union(['string', 'integer'])->description('Node ID or UUID.')->required(),
             'allocation_ip' => $schema->string()->description('IP address or CIDR range.')->required(),
             'allocation_alias' => $schema->string()->description('Optional display alias.'),
             'allocation_ports' => $schema->array()

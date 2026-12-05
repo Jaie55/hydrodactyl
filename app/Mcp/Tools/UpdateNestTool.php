@@ -57,7 +57,7 @@ class UpdateNestTool extends AdminTool
     public function schema(JsonSchema $schema): array
     {
         return [
-            'nest' => $schema->string()->description('Nest ID or UUID.')->required(),
+            'nest' => $schema->union(['string', 'integer'])->description('Nest ID or UUID.')->required(),
             'name' => $schema->string()->description('Nest name.'),
             'description' => $schema->string()->description('Optional description.'),
             'idempotency_key' => $schema->string()

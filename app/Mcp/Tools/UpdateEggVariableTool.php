@@ -75,7 +75,7 @@ class UpdateEggVariableTool extends AdminTool
     public function schema(JsonSchema $schema): array
     {
         return [
-            'egg' => $schema->string()->description('Egg ID or UUID.')->required(),
+            'egg' => $schema->union(['string', 'integer'])->description('Egg ID or UUID.')->required(),
             'variable_id' => $schema->integer()->description('Variable ID.')->required(),
             'name' => $schema->string()->description('Variable name.'),
             'description' => $schema->string()->description('Optional description.'),

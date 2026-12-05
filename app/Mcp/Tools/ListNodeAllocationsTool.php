@@ -46,7 +46,7 @@ class ListNodeAllocationsTool extends AdminTool
     public function schema(JsonSchema $schema): array
     {
         return [
-            'node' => $schema->string()->description('Node ID or UUID.')->required(),
+            'node' => $schema->union(['string', 'integer'])->description('Node ID or UUID.')->required(),
             'ip' => $schema->string()->description('Only list allocations for this IP.'),
             'per_page' => $schema->integer()->description('Allocations per page (1-100).')->default(50),
             'page' => $schema->integer()->description('Page number, starting at 1.')->default(1),
