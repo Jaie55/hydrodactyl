@@ -15,6 +15,7 @@ use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Pterodactyl\Providers\SettingsServiceProvider;
 use Illuminate\Contracts\Config\Repository as ConfigRepository;
 use Pterodactyl\Contracts\Repository\SettingsRepositoryInterface;
+use Pterodactyl\Http\Requests\Admin\Settings\McpSettingsFormRequest;
 use Pterodactyl\Http\Requests\Admin\Settings\BaseSettingsFormRequest;
 use Pterodactyl\Http\Requests\Admin\Settings\MailSettingsFormRequest;
 use Pterodactyl\Http\Requests\Admin\Settings\CaptchaSettingsFormRequest;
@@ -44,6 +45,7 @@ class UpdateSettingsTool extends AdminTool
         [$requestClass, $current] = match ($group) {
             'general' => [new BaseSettingsFormRequest(), $this->generalValues()],
             'advanced' => [new AdvancedSettingsFormRequest(), $this->advancedValues()],
+            'mcp' => [new McpSettingsFormRequest(), $this->mcpValues()],
             'mail' => [new MailSettingsFormRequest(), $this->mailValues()],
             'captcha' => [new CaptchaSettingsFormRequest(), $this->captchaValues()],
             'passkeys' => [new PasskeySettingsFormRequest(), $this->passkeyValues()],
@@ -142,6 +144,15 @@ class UpdateSettingsTool extends AdminTool
             'pterodactyl:client_features:schedules:stuck_timeout' => (string) $this->config->get('pterodactyl.client_features.schedules.stuck_timeout', 1800),
             'pterodactyl:client_features:resource_history:enabled' => $this->boolString($this->config->get('pterodactyl.client_features.resource_history.enabled', true)),
             'pterodactyl:client_features:resource_history:samples' => (string) $this->config->get('pterodactyl.client_features.resource_history.samples', 20),
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function mcpValues(): array
+    {
+        return [
             'pterodactyl:mcp:enabled' => $this->boolString($this->config->get('pterodactyl.mcp.enabled', false)),
         ];
     }
@@ -235,7 +246,7 @@ class UpdateSettingsTool extends AdminTool
         return [
             'group' => $schema->string()
                 ->description('Settings group to update.')
-                ->enum(['general', 'advanced', 'mail', 'captcha', 'passkeys'])
+                ->enum(['general', 'advanced', 'mcp', 'mail', 'captcha', 'passkeys'])
                 ->required(),
             'values' => $schema->array()
                 ->description('Settings to change, as a list of key/value pairs.')

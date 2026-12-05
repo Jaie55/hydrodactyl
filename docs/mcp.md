@@ -10,7 +10,7 @@ The feature is **disabled by default** and must be enabled from the admin settin
 
 ## Enabling the endpoint
 
-1. Open **Admin → Settings → Advanced**.
+1. Open **Admin → Settings → MCP**.
 2. Under **MCP Server**, set the status to **Enabled** and save.
 3. Create an account API key in **Account → API Keys**. The key is shown once; copy the full value.
 

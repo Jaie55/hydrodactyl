@@ -153,9 +153,10 @@ class AdminServerSettingsToolsTest extends McpTestCase
         $response->assertOk()->assertStructuredContent(function (AssertableJson $json) {
             $json->has('general')
                 ->has('advanced')
+                ->has('mcp')
                 ->has('mail')
                 ->has('captcha')
-                ->where('general.pterodactyl:mcp:enabled', false)
+                ->where('mcp.pterodactyl:mcp:enabled', false)
                 ->missing('mail.mail:mailers:smtp:password')
                 ->etc();
         });
@@ -190,7 +191,7 @@ class AdminServerSettingsToolsTest extends McpTestCase
         $admin = $this->admin();
 
         $response = $this->callMcpTool($admin, UpdateSettingsTool::class, [
-            'group' => 'advanced',
+            'group' => 'mcp',
             'values' => [
                 ['key' => 'pterodactyl:mcp:enabled', 'value' => 'true'],
             ],

@@ -52,6 +52,7 @@ Route::group(['prefix' => 'api'], function () {
     Route::get('/settings', [Admin\Api\SettingsController::class, 'index'])->name('admin.api.settings');
     Route::patch('/settings/general', [Admin\Api\SettingsController::class, 'updateGeneral']);
     Route::patch('/settings/advanced', [Admin\Api\SettingsController::class, 'updateAdvanced']);
+    Route::patch('/settings/mcp', [Admin\Api\SettingsController::class, 'updateMcp']);
     Route::patch('/settings/mail', [Admin\Api\SettingsController::class, 'updateMail']);
     Route::patch('/settings/captcha', [Admin\Api\SettingsController::class, 'updateCaptcha']);
     Route::patch('/settings/passkeys', [Admin\Api\SettingsController::class, 'updatePasskeys']);
@@ -223,6 +224,7 @@ Route::get('/users/{id}', [Admin\AppController::class, 'index'])->where('id', '[
 
 Route::get('/settings', [Admin\AppController::class, 'index'])->name('admin.settings');
 Route::get('/settings/advanced', [Admin\AppController::class, 'index'])->name('admin.settings.advanced');
+Route::get('/settings/mcp', [Admin\AppController::class, 'index'])->name('admin.settings.mcp');
 Route::get('/settings/mail', [Admin\AppController::class, 'index'])->name('admin.settings.mail');
 Route::get('/settings/captcha', [Admin\AppController::class, 'index'])->name('admin.settings.captcha');
 Route::get('/settings/passkeys', [Admin\AppController::class, 'index'])->name('admin.settings.passkeys');

@@ -2151,7 +2151,7 @@
             "scope_denied": "Esta clave de API no puede usar herramientas de tipo :scope.",
             "server_not_found": "No se encontró el servidor o no tienes acceso a él.",
             "server_offline": "El servidor está apagado y no puede aceptar comandos de consola.",
-            "settings_group_invalid": "El grupo de ajustes debe ser uno de: general, advanced, mail, captcha, passkeys.",
+            "settings_group_invalid": "El grupo de ajustes debe ser uno de: general, advanced, mcp, mail, captcha, passkeys.",
             "subuser_not_found": "No se encontró el subusuario para este servidor.",
             "task_not_found": "No se encontró la tarea para esta programación.",
             "user_not_found": "No se encontró el usuario."
@@ -3707,6 +3707,7 @@
                 "logo_updated": "Logotipo actualizado.",
                 "logo_update_failed": "No se pudo actualizar el logotipo.",
                 "mcp_hint": "Activa el endpoint del Model Context Protocol en /mcp. Crea una clave de API de cuenta en Cuenta > Claves de API. Los administradores root pueden añadir el permiso Administración para usar las tools de administración.",
+                "mcp_endpoint_label": "Endpoint",
                 "mcp_title": "Servidor MCP",
                 "nav_icons": {
                     "book": "Libro",
@@ -3774,6 +3775,7 @@
                 "url_hint": "Introduce un enlace directo a una imagen alojada en otro sitio.",
                 "use_logo": "Haz clic para usar este logotipo",
                 "tab_passkeys": "Llaves de acceso",
+                "tab_mcp": "MCP",
                 "passkeys_enabled": "Activar llaves de acceso",
                 "passkeys_enabled_hint": "Permite a los usuarios registrar llaves de acceso e iniciar sesión sin introducir la contraseña. El TOTP sigue siendo obligatorio cuando está activo.",
                 "passkeys_relying_party_id": "ID de la parte de confianza",

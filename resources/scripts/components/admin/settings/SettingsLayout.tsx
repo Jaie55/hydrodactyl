@@ -19,6 +19,7 @@ const SettingsLayout = () => {
         { label: t('ui.admin.settings.tab_custom_nav'), to: '/settings/custom-navigation' },
         { label: t('ui.admin.settings.tab_branding'), to: '/settings/logo' },
         { label: t('ui.admin.settings.tab_advanced'), to: '/settings/advanced' },
+        { label: t('ui.admin.settings.tab_mcp'), to: '/settings/mcp' },
     ];
 
     return (

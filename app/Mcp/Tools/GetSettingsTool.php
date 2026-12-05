@@ -31,7 +31,6 @@ class GetSettingsTool extends AdminTool
                 'app:name' => $this->config->get('app.name'),
                 'app:locale' => $this->config->get('app.locale'),
                 'pterodactyl:auth:2fa_required' => (int) $this->config->get('pterodactyl.auth.2fa_required'),
-                'pterodactyl:mcp:enabled' => (bool) $this->config->get('pterodactyl.mcp.enabled', false),
             ],
             'advanced' => [
                 'pterodactyl:guzzle:timeout' => (int) $this->config->get('pterodactyl.guzzle.timeout'),
@@ -44,6 +43,8 @@ class GetSettingsTool extends AdminTool
                 'pterodactyl:client_features:schedules:stuck_timeout' => (int) $this->config->get('pterodactyl.client_features.schedules.stuck_timeout', 1800),
                 'pterodactyl:client_features:resource_history:enabled' => (bool) $this->config->get('pterodactyl.client_features.resource_history.enabled', true),
                 'pterodactyl:client_features:resource_history:samples' => (int) $this->config->get('pterodactyl.client_features.resource_history.samples', 20),
+            ],
+            'mcp' => [
                 'pterodactyl:mcp:enabled' => (bool) $this->config->get('pterodactyl.mcp.enabled', false),
             ],
             'mail' => [
@@ -87,6 +88,7 @@ class GetSettingsTool extends AdminTool
         return [
             'general' => $schema->object(),
             'advanced' => $schema->object(),
+            'mcp' => $schema->object(),
             'mail' => $schema->object(),
             'captcha' => $schema->object(),
         ];

@@ -40,7 +40,7 @@ class SettingsControllerTest extends IntegrationTestCase
             ->assertJsonPath('advanced.pterodactyl:client_features:schedules:stuck_timeout', 1800)
             ->assertJsonPath('advanced.pterodactyl:client_features:resource_history:enabled', true)
             ->assertJsonPath('advanced.pterodactyl:client_features:resource_history:samples', 20)
-            ->assertJsonPath('advanced.pterodactyl:mcp:enabled', false);
+            ->assertJsonPath('mcp.pterodactyl:mcp:enabled', false);
     }
 
     /**
@@ -62,7 +62,6 @@ class SettingsControllerTest extends IntegrationTestCase
                 'pterodactyl:client_features:schedules:stuck_timeout' => 3600,
                 'pterodactyl:client_features:resource_history:enabled' => 'true',
                 'pterodactyl:client_features:resource_history:samples' => 20,
-                'pterodactyl:mcp:enabled' => 'false',
             ])
             ->assertOk();
 
@@ -74,9 +73,24 @@ class SettingsControllerTest extends IntegrationTestCase
             'key' => self::KEYS[1],
             'value' => '3600',
         ]);
+    }
+
+    /**
+     * Test that the MCP settings are validated and persisted.
+     */
+    public function testMcpSettingsCanBeUpdated()
+    {
+        $user = User::factory()->create(['root_admin' => true]);
+
+        $this->actingAs($user)
+            ->patchJson('/admin/api/settings/mcp', [
+                'pterodactyl:mcp:enabled' => 'true',
+            ])
+            ->assertOk();
+
         $this->assertDatabaseHas('settings', [
-            'key' => self::KEYS[2],
-            'value' => 'false',
+            'key' => 'settings::pterodactyl:mcp:enabled',
+            'value' => 'true',
         ]);
     }
 
@@ -99,7 +113,6 @@ class SettingsControllerTest extends IntegrationTestCase
                 'pterodactyl:client_features:schedules:stuck_timeout' => 900,
                 'pterodactyl:client_features:resource_history:enabled' => 'true',
                 'pterodactyl:client_features:resource_history:samples' => 20,
-                'pterodactyl:mcp:enabled' => 'false',
             ]);
 
         $response->assertStatus(422);

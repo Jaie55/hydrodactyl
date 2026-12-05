@@ -91,6 +91,7 @@ const ServerDeleteContainer = lazy(() => import('./servers/ServerDeleteContainer
 const SettingsLayout = lazy(() => import('./settings/SettingsLayout'));
 const GeneralSettings = lazy(() => import('./settings/GeneralSettings'));
 const AdvancedSettings = lazy(() => import('./settings/AdvancedSettings'));
+const McpSettings = lazy(() => import('./settings/McpSettings'));
 const MailSettings = lazy(() => import('./settings/MailSettings'));
 const CaptchaSettings = lazy(() => import('./settings/CaptchaSettings'));
 const PasskeySettings = lazy(() => import('./settings/PasskeySettings'));
@@ -300,6 +301,7 @@ const AdminShell = () => {
                                     <Route path='/settings' element={<SettingsLayout />}>
                                         <Route index element={<GeneralSettings />} />
                                         <Route path='advanced' element={<AdvancedSettings />} />
+                                        <Route path='mcp' element={<McpSettings />} />
                                         <Route path='mail' element={<MailSettings />} />
                                         <Route path='captcha' element={<CaptchaSettings />} />
                                         <Route path='passkeys' element={<PasskeySettings />} />

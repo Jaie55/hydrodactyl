@@ -21,7 +21,6 @@ interface Props {
     stuckTimeout: number;
     resourceHistoryEnabled: boolean;
     resourceHistorySamples: number;
-    mcpEnabled: boolean;
     onSaved: () => void;
 }
 
@@ -51,7 +50,6 @@ const AdvancedForm = ({
     stuckTimeout,
     resourceHistoryEnabled,
     resourceHistorySamples,
-    mcpEnabled,
     onSaved,
 }: Props) => {
     const { t } = useTranslation();
@@ -66,7 +64,6 @@ const AdvancedForm = ({
         stuckTimeout: String(stuckTimeout),
         resourceHistoryEnabled,
         resourceHistorySamples: String(resourceHistorySamples),
-        mcpEnabled,
     });
     const [submitting, setSubmitting] = useState(false);
     const [errors, setErrors] = useState<Record<string, string>>({});
@@ -87,7 +84,6 @@ const AdvancedForm = ({
                 'pterodactyl:client_features:schedules:stuck_timeout': values.stuckTimeout,
                 'pterodactyl:client_features:resource_history:enabled': String(values.resourceHistoryEnabled),
                 'pterodactyl:client_features:resource_history:samples': values.resourceHistorySamples,
-                'pterodactyl:mcp:enabled': String(values.mcpEnabled),
             });
             await onSaved();
             toast.success(t('ui.admin.settings.saved'));
@@ -217,20 +213,6 @@ const AdvancedForm = ({
             </div>
 
             <div className='space-y-4 rounded-xl border border-mocha-400 bg-mocha-500 p-4'>
-                <h2 className='text-sm font-semibold text-cream-50'>{t('ui.admin.settings.mcp_title')}</h2>
-                <Field
-                    label={t('ui.admin.common.status')}
-                    error={errors['pterodactyl:mcp:enabled']}
-                    hint={t('ui.admin.settings.mcp_hint')}
-                >
-                    <Toggle
-                        value={values.mcpEnabled}
-                        onChange={(value) => setValues({ ...values, mcpEnabled: value })}
-                    />
-                </Field>
-            </div>
-
-            <div className='space-y-4 rounded-xl border border-mocha-400 bg-mocha-500 p-4'>
                 <h2 className='text-sm font-semibold text-cream-50'>{t('ui.admin.settings.schedules_title')}</h2>
                 <div className='grid grid-cols-1 md:grid-cols-2 gap-4'>
                     <Field
@@ -294,7 +276,6 @@ const AdvancedSettings = () => {
             stuckTimeout={data.advanced['pterodactyl:client_features:schedules:stuck_timeout']}
             resourceHistoryEnabled={data.advanced['pterodactyl:client_features:resource_history:enabled']}
             resourceHistorySamples={data.advanced['pterodactyl:client_features:resource_history:samples']}
-            mcpEnabled={data.advanced['pterodactyl:mcp:enabled']}
             onSaved={mutate}
         />
     );

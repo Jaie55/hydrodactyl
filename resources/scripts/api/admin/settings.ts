@@ -17,6 +17,9 @@ export interface AdvancedSettings {
     'pterodactyl:client_features:schedules:stuck_timeout': number;
     'pterodactyl:client_features:resource_history:enabled': boolean;
     'pterodactyl:client_features:resource_history:samples': number;
+}
+
+export interface McpSettings {
     'pterodactyl:mcp:enabled': boolean;
 }
 
@@ -74,6 +77,7 @@ export interface TranslationSettings {
 export interface SettingsResponse {
     general: GeneralSettings;
     advanced: AdvancedSettings;
+    mcp: McpSettings;
     mail: MailSettings;
     captcha: CaptchaSettings;
     custom_navigation: CustomNavigationSettings;

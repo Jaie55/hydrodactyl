@@ -15,6 +15,7 @@ use Pterodactyl\Traits\Helpers\AvailableLanguages;
 use Pterodactyl\Services\Translations\TranslationPullService;
 use Illuminate\Contracts\Config\Repository as ConfigRepository;
 use Pterodactyl\Contracts\Repository\SettingsRepositoryInterface;
+use Pterodactyl\Http\Requests\Admin\Settings\McpSettingsFormRequest;
 use Pterodactyl\Http\Requests\Admin\Settings\BaseSettingsFormRequest;
 use Pterodactyl\Http\Requests\Admin\Settings\MailSettingsFormRequest;
 use Pterodactyl\Http\Requests\Admin\Settings\CaptchaSettingsFormRequest;
@@ -74,6 +75,8 @@ class SettingsController extends Controller
                 'pterodactyl:client_features:schedules:stuck_timeout' => (int) $this->config->get('pterodactyl.client_features.schedules.stuck_timeout', 1800),
                 'pterodactyl:client_features:resource_history:enabled' => (bool) $this->config->get('pterodactyl.client_features.resource_history.enabled', true),
                 'pterodactyl:client_features:resource_history:samples' => (int) $this->config->get('pterodactyl.client_features.resource_history.samples', 20),
+            ],
+            'mcp' => [
                 'pterodactyl:mcp:enabled' => (bool) $this->config->get('pterodactyl.mcp.enabled', false),
             ],
             'mail' => [
@@ -124,6 +127,14 @@ class SettingsController extends Controller
      * Update the advanced settings.
      */
     public function updateAdvanced(AdvancedSettingsFormRequest $request): JsonResponse
+    {
+        return $this->store($request->normalize());
+    }
+
+    /**
+     * Update the MCP settings.
+     */
+    public function updateMcp(McpSettingsFormRequest $request): JsonResponse
     {
         return $this->store($request->normalize());
     }

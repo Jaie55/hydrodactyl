@@ -2189,7 +2189,7 @@
             "scope_denied": "This API key is not allowed to use :scope tools.",
             "server_not_found": "Server not found or you do not have access to it.",
             "server_offline": "The server is offline and cannot accept console commands.",
-            "settings_group_invalid": "The settings group must be one of: general, advanced, mail, captcha, passkeys.",
+            "settings_group_invalid": "The settings group must be one of: general, advanced, mcp, mail, captcha, passkeys.",
             "subuser_not_found": "Subuser not found for this server.",
             "task_not_found": "Task not found for this schedule.",
             "user_not_found": "User not found."
@@ -3696,6 +3696,7 @@
                 "brand_color_reset": "Brand color reset to default.",
                 "brand_color_reset_failed": "Failed to reset brand color.",
                 "tab_passkeys": "Passkeys",
+                "tab_mcp": "MCP",
                 "passkeys_enabled": "Enable passkeys",
                 "passkeys_enabled_hint": "Allow users to register passkeys and sign in without entering their password. TOTP is still required when enabled.",
                 "passkeys_relying_party_id": "Relying Party ID",
@@ -3757,6 +3758,7 @@
                 "logo_update_failed": "Failed to update logo.",
                 "logo_updated": "Logo updated.",
                 "mcp_hint": "Enable the Model Context Protocol endpoint at /mcp. Create an account API key in Account > API Keys. Root administrators can add the Administration scope to expose the admin tools.",
+                "mcp_endpoint_label": "Endpoint",
                 "mcp_title": "MCP Server",
                 "nav_icons": {
                     "book": "Book",
