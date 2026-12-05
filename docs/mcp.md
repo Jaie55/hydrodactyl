@@ -100,8 +100,9 @@ The catalog contains the tools below. Their permission and scope requirements ar
 | ---------------------- | ------------------- | ----------------------------------------------------------------------- |
 | `list-servers`         | —                   | Servers the account can access. Root admins can pass `all: true`.       |
 | `get-account`          | —                   | Authenticated account, role, MCP scopes and accessible server counts.   |
-| `get-server`           | —                   | Configuration, limits, node/egg, allocations and effective permissions. |
-| `get-server-resources` | —                   | Live state, CPU, memory, disk, network and uptime from the daemon.      |
+| `get-server`           | -                   | Configuration, limits, node/egg, allocations and effective permissions. |
+| `get-server-context`   | -                   | Compact summary: configuration, permissions, live resources, backups, schedules and recent activity. |
+| `get-server-resources` | -                   | Live state, CPU, memory, disk, network and uptime from the daemon.      |
 | `get-server-startup`   | `startup.read`      | Startup command, Docker images and editable variables.                  |
 | `get-server-activity`  | —                   | Paginated activity log for the server.                                  |
 | `get-server-logs`      | `file.read-content` | Tail of the newest file in `/logs`, or an explicit path.                |
@@ -263,6 +264,13 @@ Resources are read-only and respect the same ownership and subuser rules as the 
 | --------------------- | ----------------- | -------------------------------------------------------------- |
 | `troubleshoot-server` | `server`, `issue` | Guided investigation of a server problem using the read tools. |
 | `audit-server`        | `server`, `focus` | Review backups, schedules, permissions and resource risks.     |
+| `restore-backup`      | `server`, `backup`, `truncate` | Guide a safe backup restore with a dry-run and confirmation. |
+| `tune-schedule`       | `server`, `schedule` | Review a schedule, its cron expression and its tasks.    |
+| `edit-schedule-task`  | `server`, `schedule`, `task` | Review or change one task inside a schedule.     |
+| `inspect-database`    | `server`, `database` | Inspect a database's host, limits and connection details. |
+| `manage-allocation`   | `server`, `allocation` | Review an allocation and its network configuration.   |
+
+Prompt arguments for servers, backups, schedules, tasks, allocations, databases, users and nodes are completed from the account's accessible resources. Tool argument completion is not part of MCP `2026-07-28`; the protocol only supports prompt and resource argument completion.
 
 ## Conformance
 

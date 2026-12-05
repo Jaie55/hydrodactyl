@@ -92,14 +92,17 @@ use Pterodactyl\Mcp\Tools\ReinstallServerTool;
 use Pterodactyl\Mcp\Tools\SendPowerActionTool;
 use Laravel\Mcp\Server\Attributes\Instructions;
 use Laravel\Mcp\Server\Transport\HttpTransport;
+use Pterodactyl\Mcp\Prompts\TuneSchedulePrompt;
 use Pterodactyl\Mcp\Tools\CreateAllocationTool;
 use Pterodactyl\Mcp\Tools\DeleteAllocationTool;
 use Pterodactyl\Mcp\Tools\GetFileUploadUrlTool;
 use Pterodactyl\Mcp\Tools\GetServerConsoleTool;
+use Pterodactyl\Mcp\Tools\GetServerContextTool;
 use Pterodactyl\Mcp\Tools\GetServerStartupTool;
 use Pterodactyl\Mcp\Tools\ListAdminServersTool;
 use Pterodactyl\Mcp\Tools\ToggleBackupLockTool;
 use Pterodactyl\Mcp\Tools\UpdateAllocationTool;
+use Pterodactyl\Mcp\Prompts\RestoreBackupPrompt;
 use Pterodactyl\Mcp\Tools\CreateEggVariableTool;
 use Pterodactyl\Mcp\Tools\DeleteEggVariableTool;
 use Pterodactyl\Mcp\Tools\GetServerActivityTool;
@@ -116,11 +119,14 @@ use Pterodactyl\Mcp\Tools\SendConsoleCommandTool;
 use Pterodactyl\Mcp\Tools\UpdateDatabaseHostTool;
 use Pterodactyl\Mcp\Tools\UpdateMountTargetsTool;
 use Pterodactyl\Mcp\Tools\UpdateScheduleTaskTool;
+use Pterodactyl\Mcp\Prompts\InspectDatabasePrompt;
 use Pterodactyl\Mcp\Support\HydrodactylToolSearch;
 use Pterodactyl\Mcp\Tools\GetCustomNavigationTool;
 use Pterodactyl\Mcp\Tools\ListNodeAllocationsTool;
 use Pterodactyl\Mcp\Tools\SetServerSuspensionTool;
 use Pterodactyl\Mcp\Tools\UpdateServerDetailsTool;
+use Pterodactyl\Mcp\Prompts\EditScheduleTaskPrompt;
+use Pterodactyl\Mcp\Prompts\ManageAllocationPrompt;
 use Pterodactyl\Mcp\Tools\DeleteNodeAllocationTool;
 use Pterodactyl\Mcp\Tools\SetPrimaryAllocationTool;
 use Pterodactyl\Mcp\Tools\UpdateNodeAllocationTool;
@@ -180,6 +186,7 @@ class HydrodactylServer extends Server
         ListServersTool::class,
         GetAccountTool::class,
         GetServerTool::class,
+        GetServerContextTool::class,
         GetServerResourcesTool::class,
         GetServerStartupTool::class,
         ListFilesTool::class,
@@ -301,5 +308,10 @@ class HydrodactylServer extends Server
     protected array $prompts = [
         TroubleshootServerPrompt::class,
         AuditServerPrompt::class,
+        RestoreBackupPrompt::class,
+        TuneSchedulePrompt::class,
+        EditScheduleTaskPrompt::class,
+        InspectDatabasePrompt::class,
+        ManageAllocationPrompt::class,
     ];
 }

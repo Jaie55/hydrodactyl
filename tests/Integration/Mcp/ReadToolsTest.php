@@ -4,7 +4,9 @@ namespace Pterodactyl\Tests\Integration\Mcp;
 
 use Pterodactyl\Models\User;
 use Pterodactyl\Models\ApiKey;
+use Pterodactyl\Models\Backup;
 use Pterodactyl\Models\Server;
+use Pterodactyl\Models\Schedule;
 use Pterodactyl\Models\Permission;
 use Pterodactyl\Mcp\Tools\ReadFileTool;
 use Pterodactyl\Mcp\Tools\GetServerTool;
@@ -12,6 +14,7 @@ use Pterodactyl\Mcp\Tools\ListFilesTool;
 use Pterodactyl\Mcp\Tools\ListServersTool;
 use Pterodactyl\Mcp\Tools\GetServerLogsTool;
 use Illuminate\Testing\Fluent\AssertableJson;
+use Pterodactyl\Mcp\Tools\GetServerContextTool;
 use Pterodactyl\Mcp\Tools\GetServerStartupTool;
 use Pterodactyl\Mcp\Tools\GetServerResourcesTool;
 use Pterodactyl\Repositories\Wings\DaemonFileRepository;
@@ -71,6 +74,49 @@ class ReadToolsTest extends McpTestCase
         ]);
 
         $response->assertHasErrors(['No tienes el permiso']);
+    }
+
+    public function testServerContextAggregatesDetails(): void
+    {
+        /** @var User $user */
+        $user = User::factory()->create();
+        $server = $this->createServerModel(['owner_id' => $user->id]);
+
+        /** @var Backup $backup */
+        $backup = Backup::factory()->create(['server_id' => $server->id]);
+        /** @var Schedule $schedule */
+        $schedule = Schedule::factory()->create(['server_id' => $server->id]);
+
+        $repository = \Mockery::mock(DaemonServerRepository::class);
+        $this->app->instance(DaemonServerRepository::class, $repository);
+        $repository->shouldReceive('setServer')->once()->andReturnSelf();
+        $repository->shouldReceive('getDetails')->once()->andReturn([
+            'state' => 'running',
+            'utilization' => [
+                'memory_bytes' => 1024,
+                'cpu_absolute' => 12.5,
+                'disk_bytes' => 2048,
+                'network' => ['rx_bytes' => 10, 'tx_bytes' => 20],
+                'uptime' => 300,
+            ],
+        ]);
+
+        $response = $this->callMcpTool($user, GetServerContextTool::class, [
+            'server' => $server->uuid,
+        ]);
+
+        $response->assertOk()->assertStructuredContent(function (AssertableJson $json) use ($server, $backup, $schedule) {
+            $json->where('server.uuid', $server->uuid)
+                ->where('server.is_owner', true)
+                ->where('resources_available', true)
+                ->where('resources.state', 'running')
+                ->where('resources.memory_bytes', 1024)
+                ->where('counts.backups', 1)
+                ->where('counts.schedules', 1)
+                ->where('backups.0.uuid', $backup->uuid)
+                ->where('schedules.0.id', $schedule->id)
+                ->etc();
+        });
     }
 
     public function testGetServerResourcesReturnsDaemonStats(): void

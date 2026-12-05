@@ -2,16 +2,26 @@
 
 namespace Pterodactyl\Tests\Integration\Mcp;
 
+use Pterodactyl\Models\Task;
 use Pterodactyl\Models\User;
 use Pterodactyl\Models\ApiKey;
+use Pterodactyl\Models\Backup;
+use Pterodactyl\Models\Database;
+use Pterodactyl\Models\Schedule;
 use Pterodactyl\Models\Permission;
+use Pterodactyl\Models\DatabaseHost;
 use Pterodactyl\Mcp\Tools\GetServerTpsTool;
 use Illuminate\Testing\Fluent\AssertableJson;
 use Pterodactyl\Mcp\Resources\ServerResource;
 use Pterodactyl\Mcp\Prompts\AuditServerPrompt;
 use Pterodactyl\Mcp\Resources\ServersResource;
 use Pterodactyl\Mcp\Servers\HydrodactylServer;
+use Pterodactyl\Mcp\Prompts\TuneSchedulePrompt;
 use Pterodactyl\Mcp\Tools\GetServerConsoleTool;
+use Pterodactyl\Mcp\Prompts\RestoreBackupPrompt;
+use Pterodactyl\Mcp\Prompts\InspectDatabasePrompt;
+use Pterodactyl\Mcp\Prompts\EditScheduleTaskPrompt;
+use Pterodactyl\Mcp\Prompts\ManageAllocationPrompt;
 use Pterodactyl\Mcp\Prompts\TroubleshootServerPrompt;
 use Pterodactyl\Repositories\Wings\DaemonFileRepository;
 
@@ -172,6 +182,49 @@ class ConsoleResourcePromptTest extends McpTestCase
         HydrodactylServer::actingAs($user)
             ->completion(ServerResource::class, 'server', '')
             ->assertHasCompletions([$server->uuid]);
+    }
+
+    public function testServerEntityArgumentsCanBeCompleted(): void
+    {
+        /** @var User $user */
+        $user = User::factory()->create();
+        $server = $this->createServerModel(['owner_id' => $user->id]);
+
+        /** @var Backup $backup */
+        $backup = Backup::factory()->create(['server_id' => $server->id]);
+        /** @var Schedule $schedule */
+        $schedule = Schedule::factory()->create(['server_id' => $server->id]);
+        /** @var Task $task */
+        $task = Task::factory()->create(['schedule_id' => $schedule->id]);
+        /** @var Database $database */
+        $database = Database::factory()->create([
+            'server_id' => $server->id,
+            'database_host_id' => DatabaseHost::factory()->create()->id,
+        ]);
+        $allocation = $server->allocations()->firstOrFail();
+
+        HydrodactylServer::actingAs($user)
+            ->completion(RestoreBackupPrompt::class, 'backup', '', ['server' => $server->uuid])
+            ->assertHasCompletions([$backup->uuid]);
+
+        HydrodactylServer::actingAs($user)
+            ->completion(TuneSchedulePrompt::class, 'schedule', '', ['server' => $server->uuid])
+            ->assertHasCompletions([(string) $schedule->id]);
+
+        HydrodactylServer::actingAs($user)
+            ->completion(EditScheduleTaskPrompt::class, 'task', '', [
+                'server' => $server->uuid,
+                'schedule' => (string) $schedule->id,
+            ])
+            ->assertHasCompletions([(string) $task->id]);
+
+        HydrodactylServer::actingAs($user)
+            ->completion(InspectDatabasePrompt::class, 'database', '', ['server' => $server->uuid])
+            ->assertHasCompletions([(string) $database->id]);
+
+        HydrodactylServer::actingAs($user)
+            ->completion(ManageAllocationPrompt::class, 'allocation', '', ['server' => $server->uuid])
+            ->assertHasCompletions([(string) $allocation->id]);
     }
 
     public function testPromptArgumentsAreValidated(): void
