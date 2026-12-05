@@ -28,6 +28,16 @@ class DeleteScheduleTool extends ServerTool
         $schedule = $this->access->schedule($server, (int) $request->get('schedule_id'));
 
         $name = $schedule->name;
+
+        if ($this->dryRun($request)) {
+            return $this->dryRunResponse([
+                'uuid' => $server->uuid,
+                'schedule_id' => (int) $request->get('schedule_id'),
+                'name' => $name,
+                'status' => 'would_delete',
+            ]);
+        }
+
         $this->schedules->delete($schedule->id);
 
         Activity::event('server:schedule.delete')
@@ -54,6 +64,9 @@ class DeleteScheduleTool extends ServerTool
             'idempotency_key' => $schema->string()
                 ->description('Optional unique key that makes retries safe.')
                 ->max(255),
+            'dry_run' => $schema->boolean()
+                ->description('Preview the deletion without making changes.')
+                ->default(false),
         ];
     }
 }

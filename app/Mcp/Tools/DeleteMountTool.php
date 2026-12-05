@@ -18,6 +18,13 @@ class DeleteMountTool extends AdminTool
         $this->admin($request);
         $mount = $this->findMount($request->get('mount'));
 
+        if ($this->dryRun($request)) {
+            return $this->dryRunResponse([
+                'mount_id' => $mount->id,
+                'status' => 'would_delete',
+            ]);
+        }
+
         $mount->delete();
 
         return Response::structured([
@@ -33,6 +40,9 @@ class DeleteMountTool extends AdminTool
             'idempotency_key' => $schema->string()
                 ->description('Optional unique key that makes retries safe.')
                 ->max(255),
+            'dry_run' => $schema->boolean()
+                ->description('Preview the deletion without making changes.')
+                ->default(false),
         ];
     }
 }

@@ -28,6 +28,14 @@ class DeleteNodeAllocationTool extends AdminTool
         $node = $this->findNode($request->get('node'));
         $allocation = $this->findAllocation($node, (int) $request->get('allocation_id'));
 
+        if ($this->dryRun($request)) {
+            return $this->dryRunResponse([
+                'node_id' => $node->id,
+                'allocation_id' => $allocation->id,
+                'status' => 'would_delete',
+            ]);
+        }
+
         $this->allocations->handle($allocation);
 
         return Response::structured([
@@ -45,6 +53,9 @@ class DeleteNodeAllocationTool extends AdminTool
             'idempotency_key' => $schema->string()
                 ->description('Optional unique key that makes retries safe.')
                 ->max(255),
+            'dry_run' => $schema->boolean()
+                ->description('Preview the deletion without making changes.')
+                ->default(false),
         ];
     }
 }

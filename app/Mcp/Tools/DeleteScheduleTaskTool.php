@@ -33,6 +33,15 @@ class DeleteScheduleTaskTool extends ServerTool
             throw new DisplayException(__('exceptions.client.schedules.task_queued'));
         }
 
+        if ($this->dryRun($request)) {
+            return $this->dryRunResponse([
+                'uuid' => $server->uuid,
+                'schedule_id' => $schedule->id,
+                'task_id' => (int) $request->get('task_id'),
+                'status' => 'would_delete',
+            ]);
+        }
+
         $sequenceId = $task->sequence_id;
         $task->delete();
 
@@ -67,6 +76,9 @@ class DeleteScheduleTaskTool extends ServerTool
             'idempotency_key' => $schema->string()
                 ->description('Optional unique key that makes retries safe.')
                 ->max(255),
+            'dry_run' => $schema->boolean()
+                ->description('Preview the deletion without making changes.')
+                ->default(false),
         ];
     }
 }

@@ -27,6 +27,13 @@ class DeleteNestTool extends AdminTool
         $this->admin($request);
         $nest = $this->findNest($request->get('nest'));
 
+        if ($this->dryRun($request)) {
+            return $this->dryRunResponse([
+                'nest_id' => $nest->id,
+                'status' => 'would_delete',
+            ]);
+        }
+
         $this->nests->handle($nest->id);
 
         return Response::structured([
@@ -44,6 +51,9 @@ class DeleteNestTool extends AdminTool
             'idempotency_key' => $schema->string()
                 ->description('Optional unique key that makes retries safe.')
                 ->max(255),
+            'dry_run' => $schema->boolean()
+                ->description('Preview the deletion without making changes.')
+                ->default(false),
         ];
     }
 }

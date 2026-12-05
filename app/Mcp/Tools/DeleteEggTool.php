@@ -27,6 +27,13 @@ class DeleteEggTool extends AdminTool
         $this->admin($request);
         $egg = $this->findEgg($request->get('egg'));
 
+        if ($this->dryRun($request)) {
+            return $this->dryRunResponse([
+                'egg_id' => $egg->id,
+                'status' => 'would_delete',
+            ]);
+        }
+
         $this->eggs->handle($egg->id);
 
         return Response::structured([
@@ -44,6 +51,9 @@ class DeleteEggTool extends AdminTool
             'idempotency_key' => $schema->string()
                 ->description('Optional unique key that makes retries safe.')
                 ->max(255),
+            'dry_run' => $schema->boolean()
+                ->description('Preview the deletion without making changes.')
+                ->default(false),
         ];
     }
 }

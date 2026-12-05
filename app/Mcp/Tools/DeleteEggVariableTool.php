@@ -28,6 +28,14 @@ class DeleteEggVariableTool extends AdminTool
         $egg = $this->findEgg($request->get('egg'));
         $variable = $this->findEggVariable($egg, (int) $request->get('variable_id'));
 
+        if ($this->dryRun($request)) {
+            return $this->dryRunResponse([
+                'egg_id' => $egg->id,
+                'variable_id' => $variable->id,
+                'status' => 'would_delete',
+            ]);
+        }
+
         $this->variables->delete($variable->id);
 
         return Response::structured([
@@ -45,6 +53,9 @@ class DeleteEggVariableTool extends AdminTool
             'idempotency_key' => $schema->string()
                 ->description('Optional unique key that makes retries safe.')
                 ->max(255),
+            'dry_run' => $schema->boolean()
+                ->description('Preview the deletion without making changes.')
+                ->default(false),
         ];
     }
 }

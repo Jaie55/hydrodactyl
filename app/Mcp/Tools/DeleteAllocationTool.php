@@ -33,6 +33,15 @@ class DeleteAllocationTool extends ServerTool
         $address = $allocation->toString();
         $id = $allocation->id;
 
+        if ($this->dryRun($request)) {
+            return $this->dryRunResponse([
+                'uuid' => $server->uuid,
+                'allocation_id' => $id,
+                'allocation' => $address,
+                'status' => 'would_delete',
+            ]);
+        }
+
         Allocation::query()->whereKey($id)->update([
             'notes' => null,
             'server_id' => null,
@@ -62,6 +71,9 @@ class DeleteAllocationTool extends ServerTool
             'idempotency_key' => $schema->string()
                 ->description('Optional unique key that makes retries safe.')
                 ->max(255),
+            'dry_run' => $schema->boolean()
+                ->description('Preview the deletion without making changes.')
+                ->default(false),
         ];
     }
 }

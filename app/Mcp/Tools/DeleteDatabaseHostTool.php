@@ -27,6 +27,13 @@ class DeleteDatabaseHostTool extends AdminTool
         $this->admin($request);
         $host = $this->findDatabaseHost($request->get('database_host'));
 
+        if ($this->dryRun($request)) {
+            return $this->dryRunResponse([
+                'database_host_id' => $host->id,
+                'status' => 'would_delete',
+            ]);
+        }
+
         $this->hosts->handle($host->id);
 
         return Response::structured([
@@ -42,6 +49,9 @@ class DeleteDatabaseHostTool extends AdminTool
             'idempotency_key' => $schema->string()
                 ->description('Optional unique key that makes retries safe.')
                 ->max(255),
+            'dry_run' => $schema->boolean()
+                ->description('Preview the deletion without making changes.')
+                ->default(false),
         ];
     }
 }

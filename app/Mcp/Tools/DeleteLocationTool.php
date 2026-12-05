@@ -27,6 +27,13 @@ class DeleteLocationTool extends AdminTool
         $this->admin($request);
         $location = $this->findLocation($request->get('location'));
 
+        if ($this->dryRun($request)) {
+            return $this->dryRunResponse([
+                'location_id' => $location->id,
+                'status' => 'would_delete',
+            ]);
+        }
+
         $this->locations->handle($location);
 
         return Response::structured([
@@ -42,6 +49,9 @@ class DeleteLocationTool extends AdminTool
             'idempotency_key' => $schema->string()
                 ->description('Optional unique key that makes retries safe.')
                 ->max(255),
+            'dry_run' => $schema->boolean()
+                ->description('Preview the deletion without making changes.')
+                ->default(false),
         ];
     }
 }

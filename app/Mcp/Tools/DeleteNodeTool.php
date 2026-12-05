@@ -27,6 +27,13 @@ class DeleteNodeTool extends AdminTool
         $this->admin($request);
         $node = $this->findNode($request->get('node'));
 
+        if ($this->dryRun($request)) {
+            return $this->dryRunResponse([
+                'node_id' => $node->id,
+                'status' => 'would_delete',
+            ]);
+        }
+
         $this->nodes->handle($node);
 
         return Response::structured([
@@ -44,6 +51,9 @@ class DeleteNodeTool extends AdminTool
             'idempotency_key' => $schema->string()
                 ->description('Optional unique key that makes retries safe.')
                 ->max(255),
+            'dry_run' => $schema->boolean()
+                ->description('Preview the deletion without making changes.')
+                ->default(false),
         ];
     }
 }

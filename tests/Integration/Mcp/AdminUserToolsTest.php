@@ -47,6 +47,26 @@ class AdminUserToolsTest extends McpTestCase
         });
     }
 
+    public function testUserDeletionCanBePreviewed(): void
+    {
+        $admin = $this->admin();
+        $target = User::factory()->create();
+
+        $response = $this->callMcpTool($admin, DeleteUserTool::class, [
+            'user' => $target->id,
+            'dry_run' => true,
+        ]);
+
+        $response->assertOk()->assertStructuredContent(function (AssertableJson $json) use ($target) {
+            $json->where('dry_run', true)
+                ->where('user_id', $target->id)
+                ->where('status', 'would_delete')
+                ->etc();
+        });
+
+        $this->assertDatabaseHas('users', ['id' => $target->id]);
+    }
+
     public function testCreateUserIsIdempotentWithTheSameKey(): void
     {
         Notification::fake();

@@ -32,6 +32,15 @@ class DeleteSubuserTool extends ServerTool
         $subuser->loadMissing('user');
         $email = $subuser->user->email;
 
+        if ($this->dryRun($request)) {
+            return $this->dryRunResponse([
+                'uuid' => $server->uuid,
+                'subuser_id' => $subuser->id,
+                'email' => $email,
+                'status' => 'would_delete',
+            ]);
+        }
+
         $subuser->delete();
 
         $revoked = true;
@@ -67,6 +76,9 @@ class DeleteSubuserTool extends ServerTool
             'idempotency_key' => $schema->string()
                 ->description('Optional unique key that makes retries safe.')
                 ->max(255),
+            'dry_run' => $schema->boolean()
+                ->description('Preview the deletion without making changes.')
+                ->default(false),
         ];
     }
 }
