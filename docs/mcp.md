@@ -257,7 +257,7 @@ These tools require a root administrator account and the `admin` MCP scope.
 | `set-server-suspension`    | Suspend or unsuspend a server.                                                               |
 | `transfer-server`          | Transfer a server to another node.                                                           |
 | `delete-server`            | Delete any server.                                                                           |
-| `get-settings`             | Read general, advanced, mail, captcha and passkey settings.                                  |
+| `get-settings`             | Read general, advanced, mcp, mail, captcha and passkey settings.                             |
 | `update-settings`          | Update one settings group. Secrets are write-only.                                           |
 | `get-branding`             | Read the brand color and current logo.                                                       |
 | `update-branding`          | Set the brand color or logo (URL or base64 upload), remove it, or rewind to a previous logo. |
