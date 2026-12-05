@@ -277,6 +277,8 @@ class McpEndpointTest extends McpTestCase
         $this->assertIsArray($tool);
         $this->assertArrayHasKey('inputSchema', $tool);
         $this->assertArrayHasKey('properties', $tool['inputSchema']);
+        $this->assertArrayHasKey('outputSchema', $tool);
+        $this->assertArrayHasKey('properties', $tool['outputSchema']);
 
         $execute = $this->withHeaders($headers)
             ->modernRequest('tools/call', [

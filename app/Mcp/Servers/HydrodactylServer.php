@@ -4,8 +4,11 @@ namespace Pterodactyl\Mcp\Servers;
 
 use Laravel\Mcp\Server;
 use Laravel\Mcp\Enums\CacheScope;
+use Laravel\Mcp\Server\ServerContext;
 use Pterodactyl\Mcp\Tools\GetEggTool;
 use Pterodactyl\Mcp\Tools\SetEggTool;
+use Laravel\Mcp\Enums\ProtocolVersion;
+use Laravel\Mcp\Schema\Implementation;
 use Pterodactyl\Mcp\Tools\GetNodeTool;
 use Pterodactyl\Mcp\Tools\GetUserTool;
 use Laravel\Mcp\Server\Attributes\Name;
@@ -13,7 +16,6 @@ use Pterodactyl\Mcp\Tools\CopyFileTool;
 use Pterodactyl\Mcp\Tools\GetMountTool;
 use Pterodactyl\Mcp\Tools\ListEggsTool;
 use Pterodactyl\Mcp\Tools\ReadFileTool;
-use Laravel\Mcp\Server\Tools\ToolSearch;
 use Pterodactyl\Mcp\Tools\CreateEggTool;
 use Pterodactyl\Mcp\Tools\DeleteEggTool;
 use Pterodactyl\Mcp\Tools\GetServerTool;
@@ -88,6 +90,7 @@ use Pterodactyl\Mcp\Tools\ListAllocationsTool;
 use Pterodactyl\Mcp\Tools\ReinstallServerTool;
 use Pterodactyl\Mcp\Tools\SendPowerActionTool;
 use Laravel\Mcp\Server\Attributes\Instructions;
+use Laravel\Mcp\Server\Transport\HttpTransport;
 use Pterodactyl\Mcp\Tools\CreateAllocationTool;
 use Pterodactyl\Mcp\Tools\DeleteAllocationTool;
 use Pterodactyl\Mcp\Tools\GetFileUploadUrlTool;
@@ -112,6 +115,7 @@ use Pterodactyl\Mcp\Tools\SendConsoleCommandTool;
 use Pterodactyl\Mcp\Tools\UpdateDatabaseHostTool;
 use Pterodactyl\Mcp\Tools\UpdateMountTargetsTool;
 use Pterodactyl\Mcp\Tools\UpdateScheduleTaskTool;
+use Pterodactyl\Mcp\Support\HydrodactylToolSearch;
 use Pterodactyl\Mcp\Tools\GetCustomNavigationTool;
 use Pterodactyl\Mcp\Tools\ListNodeAllocationsTool;
 use Pterodactyl\Mcp\Tools\SetServerSuspensionTool;
@@ -123,6 +127,7 @@ use Pterodactyl\Mcp\Tools\UpdateStartupCommandTool;
 use Pterodactyl\Mcp\Tools\CreateNodeAllocationsTool;
 use Pterodactyl\Mcp\Tools\UpdateStartupVariableTool;
 use Pterodactyl\Mcp\Prompts\TroubleshootServerPrompt;
+use Pterodactyl\Mcp\Support\HydrodactylServerContext;
 use Pterodactyl\Mcp\Tools\GetDatabaseCredentialsTool;
 use Pterodactyl\Mcp\Tools\RotateDatabasePasswordTool;
 use Pterodactyl\Mcp\Tools\UpdateCustomNavigationTool;
@@ -142,125 +147,148 @@ class HydrodactylServer extends Server
         $this->addCapability(self::CAPABILITY_COMPLETIONS);
     }
 
+    public function createContext(): ServerContext
+    {
+        $name = $this->resolveAttribute(Name::class);
+        $version = $this->resolveAttribute(Version::class);
+        $instructions = $this->resolveAttribute(Instructions::class);
+
+        return new HydrodactylServerContext(
+            supportedProtocolVersions: $this->supportedProtocolVersion ?: ProtocolVersion::serverSupported(),
+            serverCapabilities: $this->resolvedCapabilities(),
+            implementation: new Implementation(
+                name: $name->value ?? $this->name,
+                version: $version->value ?? $this->version,
+                icons: $this->resolvedIcons(),
+            ),
+            instructions: $instructions->value ?? $this->instructions,
+            maxPaginationLength: $this->maxPaginationLength,
+            defaultPaginationLength: $this->defaultPaginationLength,
+            tools: [HydrodactylToolSearch::class => $this->catalog],
+            resources: $this->resources,
+            prompts: $this->prompts,
+            headers: $this->transport instanceof HttpTransport ? $this->transport->headers() : null,
+            skills: $this->skills,
+        );
+    }
+
     /**
-     * @var array<int|string, class-string<Server\Tool>|array<int, class-string<Server\Tool>>>
+     * @var array<int, class-string<Server\Tool>>
      */
-    protected array $tools = [
-        ToolSearch::class => [
-            ListServersTool::class,
-            GetServerTool::class,
-            GetServerResourcesTool::class,
-            GetServerStartupTool::class,
-            ListFilesTool::class,
-            ReadFileTool::class,
-            GetServerLogsTool::class,
-            GetServerActivityTool::class,
-            ListAllocationsTool::class,
-            CreateAllocationTool::class,
-            UpdateAllocationTool::class,
-            SetPrimaryAllocationTool::class,
-            DeleteAllocationTool::class,
-            ListSubusersTool::class,
-            CreateSubuserTool::class,
-            UpdateSubuserTool::class,
-            DeleteSubuserTool::class,
-            ListDatabasesTool::class,
-            CreateDatabaseTool::class,
-            RotateDatabasePasswordTool::class,
-            DeleteDatabaseTool::class,
-            GetDatabaseCredentialsTool::class,
-            RenameServerTool::class,
-            ReinstallServerTool::class,
-            SetDockerImageTool::class,
-            SetEggTool::class,
-            UpdateStartupVariableTool::class,
-            UpdateStartupCommandTool::class,
-            ListSchedulesTool::class,
-            CreateScheduleTool::class,
-            UpdateScheduleTool::class,
-            DeleteScheduleTool::class,
-            RunScheduleTool::class,
-            CreateScheduleTaskTool::class,
-            UpdateScheduleTaskTool::class,
-            DeleteScheduleTaskTool::class,
-            ListBackupsTool::class,
-            CreateBackupTool::class,
-            DeleteBackupTool::class,
-            RestoreBackupTool::class,
-            DownloadBackupTool::class,
-            ToggleBackupLockTool::class,
-            SendPowerActionTool::class,
-            SendConsoleCommandTool::class,
-            WriteFileTool::class,
-            CreateDirectoryTool::class,
-            RenameFileTool::class,
-            DeleteFilesTool::class,
-            CopyFileTool::class,
-            CompressFilesTool::class,
-            DecompressFileTool::class,
-            ChmodFilesTool::class,
-            GetFileDownloadUrlTool::class,
-            GetFileUploadUrlTool::class,
-            ListUsersTool::class,
-            GetUserTool::class,
-            CreateUserTool::class,
-            UpdateUserTool::class,
-            DeleteUserTool::class,
-            ListNodesTool::class,
-            GetNodeTool::class,
-            CreateNodeTool::class,
-            UpdateNodeTool::class,
-            DeleteNodeTool::class,
-            ListLocationsTool::class,
-            CreateLocationTool::class,
-            UpdateLocationTool::class,
-            DeleteLocationTool::class,
-            ListNodeAllocationsTool::class,
-            CreateNodeAllocationsTool::class,
-            UpdateNodeAllocationTool::class,
-            DeleteNodeAllocationTool::class,
-            ListDatabaseHostsTool::class,
-            GetDatabaseHostTool::class,
-            CreateDatabaseHostTool::class,
-            UpdateDatabaseHostTool::class,
-            DeleteDatabaseHostTool::class,
-            ListMountsTool::class,
-            GetMountTool::class,
-            CreateMountTool::class,
-            UpdateMountTool::class,
-            DeleteMountTool::class,
-            UpdateMountTargetsTool::class,
-            ListNestsTool::class,
-            CreateNestTool::class,
-            UpdateNestTool::class,
-            DeleteNestTool::class,
-            ListEggsTool::class,
-            GetEggTool::class,
-            CreateEggTool::class,
-            UpdateEggTool::class,
-            DeleteEggTool::class,
-            CreateEggVariableTool::class,
-            UpdateEggVariableTool::class,
-            DeleteEggVariableTool::class,
-            ListAdminServersTool::class,
-            CreateServerTool::class,
-            DeleteServerTool::class,
-            UpdateServerBuildTool::class,
-            UpdateServerDetailsTool::class,
-            SetServerSuspensionTool::class,
-            TransferServerTool::class,
-            GetSettingsTool::class,
-            UpdateSettingsTool::class,
-            GetBrandingTool::class,
-            UpdateBrandingTool::class,
-            GetCustomNavigationTool::class,
-            UpdateCustomNavigationTool::class,
-            GetServerConsoleTool::class,
-            GetServerTpsTool::class,
-            ListElytraJobsTool::class,
-            GetElytraJobTool::class,
-            CancelElytraJobTool::class,
-        ],
+    protected array $catalog = [
+        ListServersTool::class,
+        GetServerTool::class,
+        GetServerResourcesTool::class,
+        GetServerStartupTool::class,
+        ListFilesTool::class,
+        ReadFileTool::class,
+        GetServerLogsTool::class,
+        GetServerActivityTool::class,
+        ListAllocationsTool::class,
+        CreateAllocationTool::class,
+        UpdateAllocationTool::class,
+        SetPrimaryAllocationTool::class,
+        DeleteAllocationTool::class,
+        ListSubusersTool::class,
+        CreateSubuserTool::class,
+        UpdateSubuserTool::class,
+        DeleteSubuserTool::class,
+        ListDatabasesTool::class,
+        CreateDatabaseTool::class,
+        RotateDatabasePasswordTool::class,
+        DeleteDatabaseTool::class,
+        GetDatabaseCredentialsTool::class,
+        RenameServerTool::class,
+        ReinstallServerTool::class,
+        SetDockerImageTool::class,
+        SetEggTool::class,
+        UpdateStartupVariableTool::class,
+        UpdateStartupCommandTool::class,
+        ListSchedulesTool::class,
+        CreateScheduleTool::class,
+        UpdateScheduleTool::class,
+        DeleteScheduleTool::class,
+        RunScheduleTool::class,
+        CreateScheduleTaskTool::class,
+        UpdateScheduleTaskTool::class,
+        DeleteScheduleTaskTool::class,
+        ListBackupsTool::class,
+        CreateBackupTool::class,
+        DeleteBackupTool::class,
+        RestoreBackupTool::class,
+        DownloadBackupTool::class,
+        ToggleBackupLockTool::class,
+        SendPowerActionTool::class,
+        SendConsoleCommandTool::class,
+        WriteFileTool::class,
+        CreateDirectoryTool::class,
+        RenameFileTool::class,
+        DeleteFilesTool::class,
+        CopyFileTool::class,
+        CompressFilesTool::class,
+        DecompressFileTool::class,
+        ChmodFilesTool::class,
+        GetFileDownloadUrlTool::class,
+        GetFileUploadUrlTool::class,
+        ListUsersTool::class,
+        GetUserTool::class,
+        CreateUserTool::class,
+        UpdateUserTool::class,
+        DeleteUserTool::class,
+        ListNodesTool::class,
+        GetNodeTool::class,
+        CreateNodeTool::class,
+        UpdateNodeTool::class,
+        DeleteNodeTool::class,
+        ListLocationsTool::class,
+        CreateLocationTool::class,
+        UpdateLocationTool::class,
+        DeleteLocationTool::class,
+        ListNodeAllocationsTool::class,
+        CreateNodeAllocationsTool::class,
+        UpdateNodeAllocationTool::class,
+        DeleteNodeAllocationTool::class,
+        ListDatabaseHostsTool::class,
+        GetDatabaseHostTool::class,
+        CreateDatabaseHostTool::class,
+        UpdateDatabaseHostTool::class,
+        DeleteDatabaseHostTool::class,
+        ListMountsTool::class,
+        GetMountTool::class,
+        CreateMountTool::class,
+        UpdateMountTool::class,
+        DeleteMountTool::class,
+        UpdateMountTargetsTool::class,
+        ListNestsTool::class,
+        CreateNestTool::class,
+        UpdateNestTool::class,
+        DeleteNestTool::class,
+        ListEggsTool::class,
+        GetEggTool::class,
+        CreateEggTool::class,
+        UpdateEggTool::class,
+        DeleteEggTool::class,
+        CreateEggVariableTool::class,
+        UpdateEggVariableTool::class,
+        DeleteEggVariableTool::class,
+        ListAdminServersTool::class,
+        CreateServerTool::class,
+        DeleteServerTool::class,
+        UpdateServerBuildTool::class,
+        UpdateServerDetailsTool::class,
+        SetServerSuspensionTool::class,
+        TransferServerTool::class,
+        GetSettingsTool::class,
+        UpdateSettingsTool::class,
+        GetBrandingTool::class,
+        UpdateBrandingTool::class,
+        GetCustomNavigationTool::class,
+        UpdateCustomNavigationTool::class,
+        GetServerConsoleTool::class,
+        GetServerTpsTool::class,
+        ListElytraJobsTool::class,
+        GetElytraJobTool::class,
+        CancelElytraJobTool::class,
     ];
 
     protected array $resources = [
