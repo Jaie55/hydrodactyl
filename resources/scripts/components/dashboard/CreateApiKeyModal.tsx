@@ -82,7 +82,11 @@ export default function CreateApiKeyModal({ open, onClose, onSubmit, isSubmittin
             confirmDisabled={isSubmitting}
         >
             <Formik
-                initialValues={{ description: '', allowedIps: '', mcpScopes: [...availableScopes] }}
+                initialValues={{
+                    description: '',
+                    allowedIps: '',
+                    mcpScopes: availableScopes.includes('read') ? ['read'] : [],
+                }}
                 validationSchema={validationSchema}
                 onSubmit={onSubmit}
             >

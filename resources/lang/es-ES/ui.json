@@ -2659,7 +2659,7 @@
                 "mcp_prompt": "Añade un servidor MCP HTTP con streaming llamado \"{name}\" en {url} a mi configuración MCP de usuario en este PC. Se autentica con una clave de API de la cuenta enviada como Bearer token; pídeme la clave antes de añadirlo. Si no puedes configurar servidores MCP directamente, muéstrame dónde añadirlo manualmente.",
                 "mcp_prompt_helper": "Pega este prompt en tu agente de IA para añadir el servidor con esta clave.",
                 "mcp_prompt_with_key": "Añade un servidor MCP HTTP con streaming llamado \"{name}\" en {url} a mi configuración MCP de usuario en este PC. Envía la cabecera \"Authorization: Bearer {key}\" en cada petición. Si no puedes configurar servidores MCP directamente, muéstrame dónde añadirlo manualmente.",
-                "mcp_scopes_helper": "Limita lo que esta clave puede hacer cuando se usa con el endpoint MCP. Lectura, escritura y destructivo se aplican a los servidores a los que ya tienes acceso. La administración del panel solo está disponible para administradores root.",
+                "mcp_scopes_helper": "Limita lo que esta clave puede hacer cuando se usa con el endpoint MCP. Por defecto solo se marca Lectura; añade más permisos solo si el agente los necesita. La administración del panel solo está disponible para administradores root.",
                 "mcp_scopes_label": "Permisos MCP",
                 "mcp_server_name_label": "Nombre del servidor",
                 "mcp_server_url_label": "URL HTTP",

@@ -2694,7 +2694,7 @@
                 "mcp_prompt": "Add a Streamable HTTP MCP server named \"{name}\" at {url} to my user-level MCP configuration on this PC. It authenticates with an account API key sent as a Bearer token; ask me for the key before adding it. If you cannot configure MCP servers directly, show me where to add it manually.",
                 "mcp_prompt_helper": "Paste this prompt into your AI agent to add the server with this key.",
                 "mcp_prompt_with_key": "Add a Streamable HTTP MCP server named \"{name}\" at {url} to my user-level MCP configuration on this PC. Send the header \"Authorization: Bearer {key}\" with every request. If you cannot configure MCP servers directly, show me where to add it manually.",
-                "mcp_scopes_helper": "Limit what this key can do when it is used with the MCP endpoint. Read, write and destructive apply to servers you already have access to. Panel administration is only available to root administrators.",
+                "mcp_scopes_helper": "Limit what this key can do when it is used with the MCP endpoint. Only Read is selected by default; add more only if the agent needs them. Panel administration is only available to root administrators.",
                 "mcp_scopes_label": "MCP scopes",
                 "mcp_server_name_label": "Server name",
                 "mcp_server_url_label": "HTTP URL",
