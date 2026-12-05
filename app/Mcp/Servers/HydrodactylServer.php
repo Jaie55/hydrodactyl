@@ -32,6 +32,7 @@ use Pterodactyl\Mcp\Tools\CreateUserTool;
 use Pterodactyl\Mcp\Tools\DeleteNestTool;
 use Pterodactyl\Mcp\Tools\DeleteNodeTool;
 use Pterodactyl\Mcp\Tools\DeleteUserTool;
+use Pterodactyl\Mcp\Tools\GetAccountTool;
 use Pterodactyl\Mcp\Tools\ListMountsTool;
 use Pterodactyl\Mcp\Tools\RenameFileTool;
 use Pterodactyl\Mcp\Tools\UpdateNestTool;
@@ -177,6 +178,7 @@ class HydrodactylServer extends Server
      */
     protected array $catalog = [
         ListServersTool::class,
+        GetAccountTool::class,
         GetServerTool::class,
         GetServerResourcesTool::class,
         GetServerStartupTool::class,

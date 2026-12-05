@@ -46,7 +46,13 @@ Every account API key can carry optional **MCP scopes**. A key without scopes ke
 
 Scopes only affect `/mcp`; the same key continues to work normally against the client API. An empty scope list denies every MCP tool. `search_tools` only returns the tools the key can actually use, and administrative tools are only returned for root administrators.
 
-The `admin` scope is only accepted for root administrator accounts. Non-root accounts can still use MCP, but they cannot create keys with the `admin` scope and never see the administrative tools.
+There are three separate access levels:
+
+- **Server owner**: full control over that server, subject to the key's MCP scopes.
+- **Server subuser**: only the permissions assigned on that server. The MCP tools enforce them exactly like the panel.
+- **Panel administrator**: a root administrator. They can use the server tools on any server, and the panel-wide tools when the key includes the `admin` scope.
+
+`admin` means **panel administration**, not server administration. It is only accepted for root administrator accounts. Non-root accounts can still use MCP, but they cannot create keys with the `admin` scope and never see the panel-wide tools.
 
 ## Connecting a client
 
@@ -93,6 +99,7 @@ The catalog contains the tools below. Their permission and scope requirements ar
 | Tool                   | Permission          | Description                                                             |
 | ---------------------- | ------------------- | ----------------------------------------------------------------------- |
 | `list-servers`         | —                   | Servers the account can access. Root admins can pass `all: true`.       |
+| `get-account`          | —                   | Authenticated account, role, MCP scopes and accessible server counts.   |
 | `get-server`           | —                   | Configuration, limits, node/egg, allocations and effective permissions. |
 | `get-server-resources` | —                   | Live state, CPU, memory, disk, network and uptime from the daemon.      |
 | `get-server-startup`   | `startup.read`      | Startup command, Docker images and editable variables.                  |

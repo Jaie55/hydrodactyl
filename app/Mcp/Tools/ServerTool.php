@@ -185,7 +185,7 @@ abstract class ServerTool extends Tool
      *
      * @return array<int, string>
      */
-    private function effectiveScopes(array $scopes): array
+    protected function effectiveScopes(array $scopes): array
     {
         $scopes = array_values(array_filter($scopes, 'is_string'));
 
