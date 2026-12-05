@@ -131,6 +131,46 @@ class ReadToolsTest extends McpTestCase
         });
     }
 
+    public function testServerContextHidesSectionsTheSubuserCannotRead(): void
+    {
+        [$user, $server] = $this->generateTestAccount([Permission::ACTION_FILE_READ]);
+
+        Backup::factory()->create(['server_id' => $server->id]);
+        Schedule::factory()->create(['server_id' => $server->id]);
+
+        $repository = \Mockery::mock(DaemonServerRepository::class);
+        $this->app->instance(DaemonServerRepository::class, $repository);
+        $repository->shouldReceive('setServer')->once()->andReturnSelf();
+        $repository->shouldReceive('getDetails')->once()->andReturn([
+            'state' => 'running',
+            'utilization' => [
+                'memory_bytes' => 1024,
+                'cpu_absolute' => 12.5,
+                'disk_bytes' => 2048,
+                'network' => ['rx_bytes' => 10, 'tx_bytes' => 20],
+                'uptime' => 300,
+            ],
+        ]);
+
+        $response = $this->callMcpTool($user, GetServerContextTool::class, [
+            'server' => $server->uuid,
+        ]);
+
+        $response->assertOk()->assertStructuredContent(function (AssertableJson $json) use ($server) {
+            $json->where('server.uuid', $server->uuid)
+                ->where('resources_available', true)
+                ->where('counts.backups', null)
+                ->where('counts.schedules', null)
+                ->where('counts.databases', null)
+                ->where('counts.allocations', null)
+                ->where('counts.subusers', null)
+                ->has('backups', 0)
+                ->has('schedules', 0)
+                ->has('activity', 0)
+                ->etc();
+        });
+    }
+
     public function testGetServerResourcesReturnsDaemonStats(): void
     {
         /** @var User $user */

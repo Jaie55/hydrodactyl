@@ -9,6 +9,7 @@ use Pterodactyl\Models\User;
 use Pterodactyl\Models\Backup;
 use Laravel\Mcp\ResponseFactory;
 use Pterodactyl\Models\Schedule;
+use Pterodactyl\Models\Permission;
 use Pterodactyl\Models\ActivityLog;
 use Pterodactyl\Mcp\Support\ServerAccess;
 use Pterodactyl\Mcp\Support\DaemonGateway;
@@ -35,6 +36,13 @@ class GetServerContextTool extends ServerTool
         $server = $this->server($request);
         $server->loadMissing(['node', 'egg', 'allocation', 'allocations']);
 
+        $canReadBackups = $user->can(Permission::ACTION_BACKUP_READ, $server);
+        $canReadSchedules = $user->can(Permission::ACTION_SCHEDULE_READ, $server);
+        $canReadActivity = $user->can(Permission::ACTION_ACTIVITY_READ, $server);
+        $canReadDatabases = $user->can(Permission::ACTION_DATABASE_READ, $server);
+        $canReadSubusers = $user->can(Permission::ACTION_USER_READ, $server);
+        $canReadAllocations = $user->can(Permission::ACTION_ALLOCATION_READ, $server);
+
         $resources = null;
 
         try {
@@ -52,50 +60,62 @@ class GetServerContextTool extends ServerTool
             // The daemon may be offline; the rest of the context is still useful.
         }
 
-        $backups = $server->backups()
-            ->orderByDesc('created_at')
-            ->limit(5)
-            ->get()
-            ->map(fn (Backup $backup) => [
-                'uuid' => $backup->uuid,
-                'name' => $backup->name,
-                'bytes' => $backup->bytes,
-                'is_successful' => $backup->is_successful,
-                'is_locked' => $backup->is_locked,
-                'created_at' => $backup->created_at->toAtomString(),
-            ])
-            ->values()
-            ->all();
+        $backups = [];
 
-        $schedules = $server->schedules()
-            ->orderBy('name')
-            ->limit(5)
-            ->get()
-            ->map(fn (Schedule $schedule) => [
-                'id' => $schedule->id,
-                'name' => $schedule->name,
-                'is_active' => $schedule->is_active,
-                'last_run_at' => $schedule->last_run_at?->toAtomString(),
-                'next_run_at' => $schedule->next_run_at?->toAtomString(),
-                'tasks' => $schedule->tasks()->count(),
-            ])
-            ->values()
-            ->all();
+        if ($canReadBackups) {
+            $backups = $server->backups()
+                ->orderByDesc('created_at')
+                ->limit(5)
+                ->get()
+                ->map(fn (Backup $backup) => [
+                    'uuid' => $backup->uuid,
+                    'name' => $backup->name,
+                    'bytes' => $backup->bytes,
+                    'is_successful' => $backup->is_successful,
+                    'is_locked' => $backup->is_locked,
+                    'created_at' => $backup->created_at->toAtomString(),
+                ])
+                ->values()
+                ->all();
+        }
 
-        $activity = $server->activity()
-            ->whereNotIn('activity_logs.event', ActivityLog::DISABLED_EVENTS)
-            ->with('actor')
-            ->orderByDesc('timestamp')
-            ->limit(5)
-            ->get()
-            ->map(fn (ActivityLog $log) => [
-                'event' => $log->event,
-                'description' => $log->description,
-                'timestamp' => $log->timestamp->toAtomString(),
-                'actor' => $log->actor instanceof User ? $log->actor->username : null,
-            ])
-            ->values()
-            ->all();
+        $schedules = [];
+
+        if ($canReadSchedules) {
+            $schedules = $server->schedules()
+                ->orderBy('name')
+                ->limit(5)
+                ->get()
+                ->map(fn (Schedule $schedule) => [
+                    'id' => $schedule->id,
+                    'name' => $schedule->name,
+                    'is_active' => $schedule->is_active,
+                    'last_run_at' => $schedule->last_run_at?->toAtomString(),
+                    'next_run_at' => $schedule->next_run_at?->toAtomString(),
+                    'tasks' => $schedule->tasks()->count(),
+                ])
+                ->values()
+                ->all();
+        }
+
+        $activity = [];
+
+        if ($canReadActivity) {
+            $activity = $server->activity()
+                ->whereNotIn('activity_logs.event', ActivityLog::DISABLED_EVENTS)
+                ->with('actor')
+                ->orderByDesc('timestamp')
+                ->limit(5)
+                ->get()
+                ->map(fn (ActivityLog $log) => [
+                    'event' => $log->event,
+                    'description' => $log->description,
+                    'timestamp' => $log->timestamp->toAtomString(),
+                    'actor' => $log->actor instanceof User ? $log->actor->username : null,
+                ])
+                ->values()
+                ->all();
+        }
 
         return Response::structured([
             'server' => [
@@ -120,11 +140,11 @@ class GetServerContextTool extends ServerTool
             'resources' => $resources,
             'resources_available' => $resources !== null,
             'counts' => [
-                'backups' => $server->backups()->count(),
-                'schedules' => $server->schedules()->count(),
-                'databases' => $server->databases()->count(),
-                'allocations' => $server->allocations->count(),
-                'subusers' => $server->subusers()->count(),
+                'backups' => $canReadBackups ? $server->backups()->count() : null,
+                'schedules' => $canReadSchedules ? $server->schedules()->count() : null,
+                'databases' => $canReadDatabases ? $server->databases()->count() : null,
+                'allocations' => $canReadAllocations ? $server->allocations->count() : null,
+                'subusers' => $canReadSubusers ? $server->subusers()->count() : null,
             ],
             'backups' => $backups,
             'schedules' => $schedules,
@@ -174,11 +194,11 @@ class GetServerContextTool extends ServerTool
             ])->nullable(),
             'resources_available' => $schema->boolean(),
             'counts' => $schema->object([
-                'backups' => $schema->integer(),
-                'schedules' => $schema->integer(),
-                'databases' => $schema->integer(),
-                'allocations' => $schema->integer(),
-                'subusers' => $schema->integer(),
+                'backups' => $schema->integer()->nullable(),
+                'schedules' => $schema->integer()->nullable(),
+                'databases' => $schema->integer()->nullable(),
+                'allocations' => $schema->integer()->nullable(),
+                'subusers' => $schema->integer()->nullable(),
             ]),
             'backups' => $schema->array()->items($schema->object([
                 'uuid' => $schema->string(),
