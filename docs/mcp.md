@@ -96,18 +96,20 @@ The catalog contains the tools below. Their permission and scope requirements ar
 
 ### Discovery and server information
 
-| Tool                   | Permission          | Description                                                             |
-| ---------------------- | ------------------- | ----------------------------------------------------------------------- |
-| `list-servers`         | —                   | Servers the account can access. Root admins can pass `all: true`.       |
-| `get-account`          | —                   | Authenticated account, role, MCP scopes and accessible server counts.   |
-| `get-server`           | -                   | Configuration, limits, node/egg, allocations and effective permissions. |
-| `get-server-context`   | -                   | Compact summary: configuration, permissions, live resources, backups, schedules and recent activity. |
-| `get-server-resources` | -                   | Live state, CPU, memory, disk, network and uptime from the daemon.      |
-| `get-server-startup`   | `startup.read`      | Startup command, Docker images and editable variables.                  |
-| `get-server-activity`  | —                   | Paginated activity log for the server.                                  |
-| `get-server-logs`      | `file.read-content` | Tail of the newest file in `/logs`, or an explicit path.                |
-| `get-server-console`   | `websocket.connect` | Short-lived WebSocket URL and token for the live console.               |
-| `get-server-tps`       | `file.read-content` | Latest TPS values parsed from the newest Minecraft log, when present.   |
+| Tool                   | Permission          | Description                                                                                                                                                   |
+| ---------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `list-servers`         | —                   | Servers the account can access. Root admins can pass `all: true`.                                                                                             |
+| `get-account`          | —                   | Authenticated account, role, MCP scopes and accessible server counts.                                                                                         |
+| `get-server`           | -                   | Configuration, limits, node/egg, allocations and effective permissions.                                                                                       |
+| `get-server-context`   | -                   | Compact summary: configuration, permissions, live resources, backups, schedules and recent activity. Sections are filtered by the account's read permissions. |
+| `get-server-resources` | -                   | Live state, CPU, memory, disk, network and uptime from the daemon.                                                                                            |
+| `get-server-startup`   | `startup.read`      | Startup command, Docker images and editable variables.                                                                                                        |
+| `get-server-activity`  | `activity.read`     | Paginated activity log for the server.                                                                                                                        |
+| `get-server-logs`      | `file.read-content` | Tail of the newest file in `/logs`, or an explicit path.                                                                                                      |
+| `get-server-console`   | `websocket.connect` | Short-lived WebSocket URL and token for the live console.                                                                                                     |
+| `get-server-tps`       | `file.read-content` | Latest TPS values parsed from the newest Minecraft log, when present.                                                                                         |
+
+`get-server-context` only includes backups, schedules, activity and their counts when the account has `backup.read`, `schedule.read`, `activity.read`, `database.read`, `user.read` and `allocation.read` respectively. Unauthorized sections are returned as empty arrays and their counts as `null`.
 
 ### Files
 
@@ -128,35 +130,35 @@ The catalog contains the tools below. Their permission and scope requirements ar
 
 ### Power, allocations and subusers
 
-| Tool                     | Permission                                           | Description                            |
-| ------------------------ | ---------------------------------------------------- | -------------------------------------- |
-| `send-power-action`      | `control.start`, `control.stop` or `control.restart` | Start, stop, restart or kill a server. |
-| `send-console-command`   | `control.console`                                    | Send a command to the server console.  |
-| `list-allocations`       | `allocation.read`                                    | Allocations assigned to the server.    |
-| `create-allocation`      | `allocation.create`                                  | Add an allocation.                     |
-| `update-allocation`      | `allocation.update`                                  | Change the notes or alias.             |
-| `set-primary-allocation` | `allocation.update`                                  | Set the primary allocation.            |
-| `delete-allocation`      | `allocation.delete`                                  | Remove an allocation.                  |
-| `list-subusers`          | `user.read`                                          | Users with access to the server.       |
-| `create-subuser`         | `user.create`                                        | Invite a user and grant permissions.   |
-| `update-subuser`         | `user.update`                                        | Change a subuser's permissions.        |
-| `delete-subuser`         | `user.delete`                                        | Revoke a subuser's access.             |
+| Tool                     | Permission                                                          | Description                            |
+| ------------------------ | ------------------------------------------------------------------- | -------------------------------------- |
+| `send-power-action`      | `control.start`, `control.stop` (stop or kill) or `control.restart` | Start, stop, restart or kill a server. |
+| `send-console-command`   | `control.console`                                                   | Send a command to the server console.  |
+| `list-allocations`       | `allocation.read`                                                   | Allocations assigned to the server.    |
+| `create-allocation`      | `allocation.create`                                                 | Add an allocation.                     |
+| `update-allocation`      | `allocation.update`                                                 | Change the allocation notes.           |
+| `set-primary-allocation` | `allocation.update`                                                 | Set the primary allocation.            |
+| `delete-allocation`      | `allocation.delete`                                                 | Remove an allocation.                  |
+| `list-subusers`          | `user.read`                                                         | Users with access to the server.       |
+| `create-subuser`         | `user.create`                                                       | Invite a user and grant permissions.   |
+| `update-subuser`         | `user.update`                                                       | Change a subuser's permissions.        |
+| `delete-subuser`         | `user.delete`                                                       | Revoke a subuser's access.             |
 
 ### Databases, startup and software
 
-| Tool                       | Permission           | Description                                   |
-| -------------------------- | -------------------- | --------------------------------------------- |
-| `list-databases`           | `database.read`      | Databases assigned to the server.             |
-| `create-database`          | `database.create`    | Create a database and return its credentials. |
-| `rotate-database-password` | `database.update`    | Generate a new password.                      |
-| `delete-database`          | `database.delete`    | Delete a database.                            |
-| `get-database-credentials` | `database.read`      | Read the connection details.                  |
-| `rename-server`            | `settings.rename`    | Change the server name and description.       |
-| `reinstall-server`         | `settings.reinstall` | Reinstall from the egg.                       |
-| `set-docker-image`         | `startup.update`     | Change the Docker image.                      |
-| `set-egg`                  | `startup.update`     | Switch the server egg.                        |
-| `update-startup-variable`  | `startup.update`     | Change an egg variable.                       |
-| `update-startup-command`   | `startup.update`     | Change the startup command.                   |
+| Tool                       | Permission               | Description                                   |
+| -------------------------- | ------------------------ | --------------------------------------------- |
+| `list-databases`           | `database.read`          | Databases assigned to the server.             |
+| `create-database`          | `database.create`        | Create a database and return its credentials. |
+| `rotate-database-password` | `database.update`        | Generate a new password.                      |
+| `delete-database`          | `database.delete`        | Delete a database.                            |
+| `get-database-credentials` | `database.view_password` | Read the connection details.                  |
+| `rename-server`            | `settings.rename`        | Change the server name and description.       |
+| `reinstall-server`         | `settings.reinstall`     | Reinstall from the egg.                       |
+| `set-docker-image`         | `startup.docker-image`   | Change the Docker image.                      |
+| `set-egg`                  | `startup.software`       | Switch the server egg.                        |
+| `update-startup-variable`  | `startup.update`         | Change an egg variable.                       |
+| `update-startup-command`   | `startup.command`        | Change the startup command.                   |
 
 ### Schedules
 
@@ -165,7 +167,7 @@ The catalog contains the tools below. Their permission and scope requirements ar
 | `list-schedules`       | `schedule.read`   | Schedules and their tasks.           |
 | `create-schedule`      | `schedule.create` | Create a cron schedule.              |
 | `update-schedule`      | `schedule.update` | Change cron data or status.          |
-| `delete-schedule`      | `schedule.update` | Delete a schedule.                   |
+| `delete-schedule`      | `schedule.delete` | Delete a schedule.                   |
 | `run-schedule`         | `schedule.update` | Trigger a schedule now.              |
 | `create-schedule-task` | `schedule.update` | Add a command, power or backup task. |
 | `update-schedule-task` | `schedule.update` | Change a task.                       |
@@ -184,70 +186,81 @@ Task creation additionally requires the permission for the action itself (for ex
 | `download-backup`    | `backup.download` | Signed backup download URL.       |
 | `toggle-backup-lock` | `backup.delete`   | Lock or unlock a backup.          |
 
+`create-backup` with `is_locked: true` only creates a locked backup when the account has `backup.delete`; otherwise the backup is created unlocked, matching the panel.
+
 Wings and Calagopus backups run through the panel services; Elytra backups are submitted as daemon jobs.
 
 Elytra jobs can be inspected and cancelled with `list-elytra-jobs`, `get-elytra-job` and `cancel-elytra-job`. They are only available on servers whose node uses the Elytra daemon.
+
+### Asynchronous operations
+
+Some tools return before the work has finished. They may return `accepted`, a job, or a server in a transient state; poll the matching read tool:
+
+- `create-backup` and `restore-backup`: check `list-backups`, `get-server`, or `get-elytra-job` on Elytra.
+- `reinstall-server`, `transfer-server` and `create-server`: check `get-server-context`, `get-server-resources` or `list-admin-servers`.
+- `run-schedule`: check `list-schedules` (`last_run_at`) or `get-server-activity`.
+- `send-power-action`: the daemon accepts the signal; check `get-server-resources`.
 
 ### Administration
 
 These tools require a root administrator account and the `admin` MCP scope.
 
-| Tool                    | Description                                        |
-| ----------------------- | -------------------------------------------------- |
-| `list-users`            | Search users.                                      |
-| `get-user`              | Read a user by ID, UUID or email.                  |
-| `create-user`           | Create an account.                                 |
-| `update-user`           | Change account details or root admin access.       |
-| `delete-user`           | Delete an account (not your own).                  |
-| `list-nodes`            | Search nodes.                                      |
-| `get-node`              | Read a node.                                       |
-| `create-node`           | Create a node.                                     |
-| `update-node`           | Change a node.                                     |
-| `delete-node`           | Delete a node without servers.                     |
-| `list-locations`        | List locations.                                    |
-| `create-location`       | Create a location.                                 |
-| `update-location`       | Change a location and its region.                  |
-| `delete-location`       | Delete a location without nodes.                   |
-| `list-node-allocations` | List a node's allocations.                         |
-| `create-node-allocations` | Create allocations on a node.                    |
-| `update-node-allocation` | Change an allocation alias.                       |
-| `delete-node-allocation` | Delete an unassigned allocation.                  |
-| `list-database-hosts`   | List database hosts.                               |
-| `get-database-host`     | Read a database host.                              |
-| `create-database-host`  | Create a database host.                            |
-| `update-database-host`  | Change a database host.                            |
-| `delete-database-host`  | Delete a database host without databases.          |
-| `list-mounts`           | List mounts.                                       |
-| `get-mount`             | Read a mount with its eggs and nodes.              |
-| `create-mount`          | Create a mount.                                    |
-| `update-mount`          | Change a mount.                                    |
-| `delete-mount`          | Delete a mount.                                    |
-| `update-mount-targets`  | Attach or detach eggs and nodes from a mount.      |
-| `list-nests`            | List nests.                                        |
-| `create-nest`           | Create a nest.                                     |
-| `update-nest`           | Rename a nest.                                     |
-| `delete-nest`           | Delete an empty nest.                              |
-| `list-eggs`             | Search eggs.                                       |
-| `get-egg`               | Read an egg and its variables.                     |
-| `create-egg`            | Create an egg.                                     |
-| `update-egg`            | Change an egg.                                     |
-| `delete-egg`            | Delete an egg without servers or children.         |
-| `create-egg-variable`   | Create an egg variable.                            |
-| `update-egg-variable`   | Change an egg variable.                            |
-| `delete-egg-variable`   | Delete an egg variable.                            |
-| `list-admin-servers`    | Search every server on the panel.                  |
-| `create-server`         | Create a server (requires a reachable daemon).     |
-| `update-server-build`   | Change resources, limits and allocations.           |
-| `update-server-details` | Change owner, name, description or external ID.    |
-| `set-server-suspension` | Suspend or unsuspend a server.                     |
-| `transfer-server`       | Transfer a server to another node.                 |
-| `delete-server`         | Delete any server.                                 |
-| `get-settings`          | Read general, advanced, mail, captcha and passkey settings. |
-| `update-settings`       | Update one settings group. Secrets are write-only. |
-| `get-branding`          | Read the brand color and current logo.             |
-| `update-branding`       | Set the brand color or logo (URL or base64 upload), remove it, or rewind to a previous logo. |
-| `get-custom-navigation` | Read the custom navigation items.                  |
-| `update-custom-navigation` | Replace the custom navigation items (up to 3).  |
+| Tool                       | Description                                                                                  |
+| -------------------------- | -------------------------------------------------------------------------------------------- |
+| `list-users`               | Search users.                                                                                |
+| `get-user`                 | Read a user by ID, UUID or email.                                                            |
+| `create-user`              | Create an account.                                                                           |
+| `update-user`              | Change account details or root admin access.                                                 |
+| `delete-user`              | Delete an account (not your own).                                                            |
+| `list-nodes`               | Search nodes.                                                                                |
+| `get-node`                 | Read a node.                                                                                 |
+| `create-node`              | Create a node.                                                                               |
+| `update-node`              | Change a node.                                                                               |
+| `delete-node`              | Delete a node without servers.                                                               |
+| `list-locations`           | List locations.                                                                              |
+| `create-location`          | Create a location.                                                                           |
+| `update-location`          | Change a location and its region.                                                            |
+| `delete-location`          | Delete a location without nodes.                                                             |
+| `list-node-allocations`    | List a node's allocations.                                                                   |
+| `create-node-allocations`  | Create allocations on a node.                                                                |
+| `update-node-allocation`   | Change an allocation alias.                                                                  |
+| `delete-node-allocation`   | Delete an unassigned allocation.                                                             |
+| `list-database-hosts`      | List database hosts.                                                                         |
+| `get-database-host`        | Read a database host.                                                                        |
+| `create-database-host`     | Create a database host.                                                                      |
+| `update-database-host`     | Change a database host.                                                                      |
+| `delete-database-host`     | Delete a database host without databases.                                                    |
+| `list-mounts`              | List mounts.                                                                                 |
+| `get-mount`                | Read a mount with its eggs and nodes.                                                        |
+| `create-mount`             | Create a mount.                                                                              |
+| `update-mount`             | Change a mount.                                                                              |
+| `delete-mount`             | Delete a mount.                                                                              |
+| `update-mount-targets`     | Attach or detach eggs and nodes from a mount.                                                |
+| `list-nests`               | List nests with their details.                                                               |
+| `create-nest`              | Create a nest.                                                                               |
+| `update-nest`              | Rename a nest.                                                                               |
+| `delete-nest`              | Delete an empty nest.                                                                        |
+| `list-eggs`                | Search eggs.                                                                                 |
+| `get-egg`                  | Read an egg and its variables.                                                               |
+| `create-egg`               | Create an egg.                                                                               |
+| `update-egg`               | Change an egg.                                                                               |
+| `delete-egg`               | Delete an egg without servers or children.                                                   |
+| `create-egg-variable`      | Create an egg variable.                                                                      |
+| `update-egg-variable`      | Change an egg variable.                                                                      |
+| `delete-egg-variable`      | Delete an egg variable.                                                                      |
+| `list-admin-servers`       | Search every server on the panel.                                                            |
+| `create-server`            | Create a server (requires a reachable daemon).                                               |
+| `update-server-build`      | Change resources, limits and allocations.                                                    |
+| `update-server-details`    | Change owner, name, description or external ID.                                              |
+| `set-server-suspension`    | Suspend or unsuspend a server.                                                               |
+| `transfer-server`          | Transfer a server to another node.                                                           |
+| `delete-server`            | Delete any server.                                                                           |
+| `get-settings`             | Read general, advanced, mail, captcha and passkey settings.                                  |
+| `update-settings`          | Update one settings group. Secrets are write-only.                                           |
+| `get-branding`             | Read the brand color and current logo.                                                       |
+| `update-branding`          | Set the brand color or logo (URL or base64 upload), remove it, or rewind to a previous logo. |
+| `get-custom-navigation`    | Read the custom navigation items.                                                            |
+| `update-custom-navigation` | Replace the custom navigation items (up to 3).                                               |
 
 ## Resources
 
@@ -260,15 +273,15 @@ Resources are read-only and respect the same ownership and subuser rules as the 
 
 ## Prompts
 
-| Prompt                | Arguments         | Description                                                    |
-| --------------------- | ----------------- | -------------------------------------------------------------- |
-| `troubleshoot-server` | `server`, `issue` | Guided investigation of a server problem using the read tools. |
-| `audit-server`        | `server`, `focus` | Review backups, schedules, permissions and resource risks.     |
-| `restore-backup`      | `server`, `backup`, `truncate` | Guide a safe backup restore with a dry-run and confirmation. |
-| `tune-schedule`       | `server`, `schedule` | Review a schedule, its cron expression and its tasks.    |
-| `edit-schedule-task`  | `server`, `schedule`, `task` | Review or change one task inside a schedule.     |
-| `inspect-database`    | `server`, `database` | Inspect a database's host, limits and connection details. |
-| `manage-allocation`   | `server`, `allocation` | Review an allocation and its network configuration.   |
+| Prompt                | Arguments                      | Description                                                    |
+| --------------------- | ------------------------------ | -------------------------------------------------------------- |
+| `troubleshoot-server` | `server`, `issue`              | Guided investigation of a server problem using the read tools. |
+| `audit-server`        | `server`, `focus`              | Review backups, schedules, permissions and resource risks.     |
+| `restore-backup`      | `server`, `backup`, `truncate` | Guide a safe backup restore with a dry-run and confirmation.   |
+| `tune-schedule`       | `server`, `schedule`           | Review a schedule, its cron expression and its tasks.          |
+| `edit-schedule-task`  | `server`, `schedule`, `task`   | Review or change one task inside a schedule.                   |
+| `inspect-database`    | `server`, `database`           | Inspect a database's host, limits and connection details.      |
+| `manage-allocation`   | `server`, `allocation`         | Review an allocation and its network configuration.            |
 
 Prompt arguments for servers, backups, schedules, tasks, allocations, databases, users and nodes are completed from the account's accessible resources. Tool argument completion is not part of MCP `2026-07-28`; the protocol only supports prompt and resource argument completion.
 
@@ -309,11 +322,11 @@ The endpoint is checked against the official [`@modelcontextprotocol/conformance
 
 ## Troubleshooting
 
-| Symptom         | Likely cause                                                                              |
-| --------------- | ----------------------------------------------------------------------------------------- |
-| `404` on `/mcp` | The endpoint is disabled in the admin settings.                                           |
-| `401`           | Missing or invalid Bearer token.                                                          |
-| `403`           | The token is an application API key, or the account lacks the required server permission. |
+| Symptom         | Likely cause                                                                                            |
+| --------------- | ------------------------------------------------------------------------------------------------------- |
+| `404` on `/mcp` | The endpoint is disabled in the admin settings.                                                         |
+| `401`           | Missing or invalid Bearer token.                                                                        |
+| `403`           | The token is an application API key, or the account lacks the required server permission.               |
 | `400` header    | A modern client sent a missing or mismatched `MCP-Protocol-Version`, `Mcp-Method` or `Mcp-Name` header. |
-| `scope` error   | The API key has MCP scopes that do not cover the requested tool.                          |
-| Daemon errors   | The node is offline or the server is in a state that does not allow the action.           |
+| `scope` error   | The API key has MCP scopes that do not cover the requested tool.                                        |
+| Daemon errors   | The node is offline or the server is in a state that does not allow the action.                         |
