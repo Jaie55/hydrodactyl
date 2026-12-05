@@ -35,7 +35,7 @@ The endpoint is built on [`laravel/mcp`](https://github.com/laravel/mcp) and imp
 
 ## API key scopes
 
-Every account API key can carry optional **MCP scopes**. A key without scopes keeps full access, exactly as before scopes existed. A key with scopes can only use the tools those scopes cover:
+Every account API key can carry optional **MCP scopes**. A key with `mcp_scopes = null` keeps full access for backward compatibility, exactly as before scopes existed. New keys default to `read`. A key with scopes can only use the tools those scopes cover:
 
 | Scope         | Allows                                                             |
 | ------------- | ------------------------------------------------------------------ |
@@ -100,7 +100,7 @@ The catalog contains the tools below. Their permission and scope requirements ar
 | ---------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `list-servers`         | —                   | Servers the account can access. Root admins can pass `all: true`.                                                                                             |
 | `get-account`          | —                   | Authenticated account, role, MCP scopes and accessible server counts.                                                                                         |
-| `get-server`           | -                   | Configuration, limits, node/egg, allocations and effective permissions.                                                                                       |
+| `get-server`           | -                   | Configuration, limits, node/egg, effective permissions and readable allocations.                                                                              |
 | `get-server-context`   | -                   | Compact summary: configuration, permissions, live resources, backups, schedules and recent activity. Sections are filtered by the account's read permissions. |
 | `get-server-resources` | -                   | Live state, CPU, memory, disk, network and uptime from the daemon.                                                                                            |
 | `get-server-startup`   | `startup.read`      | Startup command, Docker images and editable variables.                                                                                                        |
@@ -110,6 +110,8 @@ The catalog contains the tools below. Their permission and scope requirements ar
 | `get-server-tps`       | `file.read-content` | Latest TPS values parsed from the newest Minecraft log, when present.                                                                                         |
 
 `get-server-context` only includes backups, schedules, activity and their counts when the account has `backup.read`, `schedule.read`, `activity.read`, `database.read`, `user.read` and `allocation.read` respectively. Unauthorized sections are returned as empty arrays and their counts as `null`.
+
+`get-server` always returns the primary allocation; the full allocation list is included only when the account has `allocation.read`.
 
 ### Files
 
@@ -190,7 +192,7 @@ Task creation additionally requires the permission for the action itself (for ex
 
 Wings and Calagopus backups run through the panel services; Elytra backups are submitted as daemon jobs.
 
-Elytra jobs can be inspected and cancelled with `list-elytra-jobs`, `get-elytra-job` and `cancel-elytra-job`. They are only available on servers whose node uses the Elytra daemon.
+Elytra jobs can be inspected and cancelled with `list-elytra-jobs`, `get-elytra-job` and `cancel-elytra-job`. They are only available on servers whose node uses the Elytra daemon. Listing jobs requires `backup.read` for the backup job types.
 
 ### Asynchronous operations
 

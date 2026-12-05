@@ -4,6 +4,7 @@ namespace Pterodactyl\Tests\Integration\Mcp;
 
 use Pterodactyl\Models\User;
 use Pterodactyl\Models\ApiKey;
+use Pterodactyl\Models\Permission;
 use Pterodactyl\Contracts\Elytra\Job;
 use Pterodactyl\Mcp\Tools\GetElytraJobTool;
 use Illuminate\Testing\Fluent\AssertableJson;
@@ -50,6 +51,7 @@ class ElytraJobToolsTest extends McpTestCase
             ->andReturn([
                 ['job_id' => 'job-1', 'type' => 'backup_create', 'status' => 'running'],
             ]);
+        $service->shouldReceive('getJobHandler')->once()->with('backup_create')->andReturn($this->handler());
 
         $response = $this->callMcpTool($user, ListElytraJobsTool::class, [
             'server' => $server->uuid,
@@ -61,6 +63,34 @@ class ElytraJobToolsTest extends McpTestCase
                 ->etc())
                 ->etc();
         });
+    }
+
+    public function testSubuserWithoutBackupPermissionCannotListElytraJobs(): void
+    {
+        [$user, $server] = $this->generateTestAccount([Permission::ACTION_FILE_READ]);
+        $server->node->update(['daemonType' => 'elytra']);
+
+        $service = \Mockery::mock(ElytraJobService::class);
+        $this->app->instance(ElytraJobService::class, $service);
+        $service->shouldReceive('listJobs')
+            ->once()
+            ->with(\Mockery::on(fn ($value) => $value->is($server)), null, null)
+            ->andReturn([
+                ['job_id' => 'job-1', 'type' => 'backup_create', 'status' => 'running'],
+            ]);
+
+        $handler = \Mockery::mock(Job::class);
+        $handler->shouldReceive('getRequiredPermissions')
+            ->once()
+            ->with('index', 'backup_create')
+            ->andReturn([Permission::ACTION_BACKUP_READ]);
+        $service->shouldReceive('getJobHandler')->once()->with('backup_create')->andReturn($handler);
+
+        $response = $this->callMcpTool($user, ListElytraJobsTool::class, [
+            'server' => $server->uuid,
+        ]);
+
+        $response->assertHasErrors(['backup.read']);
     }
 
     public function testElytraJobCanBeRead(): void

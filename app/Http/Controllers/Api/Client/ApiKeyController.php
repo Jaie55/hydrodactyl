@@ -13,7 +13,7 @@ use Pterodactyl\Http\Requests\Api\Client\Account\StoreApiKeyRequest;
 class ApiKeyController extends ClientApiController
 {
     /**
-     * List all API keys
+     * List all API keys.
      */
     public function index(ClientApiRequest $request): array
     {
@@ -23,7 +23,7 @@ class ApiKeyController extends ClientApiController
     }
 
     /**
-     * Create an API key
+     * Create an API key.
      *
      * @throws DisplayException
      */
@@ -36,7 +36,7 @@ class ApiKeyController extends ClientApiController
         $token = $request->user()->createToken(
             $request->input('description'),
             $request->input('allowed_ips'),
-            $request->input('mcp_scopes')
+            $request->has('mcp_scopes') ? $request->input('mcp_scopes') : ['read']
         );
 
         Activity::event('user:api-key.create')
@@ -51,7 +51,7 @@ class ApiKeyController extends ClientApiController
     }
 
     /**
-     * Delete an API key
+     * Delete an API key.
      */
     public function delete(ClientApiRequest $request, string $identifier): JsonResponse
     {

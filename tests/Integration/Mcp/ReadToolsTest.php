@@ -329,7 +329,9 @@ class ReadToolsTest extends McpTestCase
             'server' => $server->uuid,
         ]);
 
-        $response->assertOk()->assertSee('[hidden]');
+        $response->assertOk()->assertSee('[hidden]')->assertStructuredContent(function (AssertableJson $json) {
+            $json->has('allocations', 0)->etc();
+        });
     }
 
     public function testGetServerStartupReturnsVariables(): void

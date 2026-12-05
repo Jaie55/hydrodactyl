@@ -38,9 +38,20 @@ class ListElytraJobsTool extends ServerTool
             ElytraJobAccess::authorize($user, $server, ['type' => $type], $handler, 'index');
         }
 
+        $jobs = $this->jobs->listJobs($server, $type, $status);
+
+        if (is_null($type)) {
+            $types = array_unique(array_map(fn (array $job): string => (string) $job['type'], $jobs));
+
+            foreach ($types as $jobType) {
+                $handler = ElytraJobAccess::handler($this->jobs, $jobType);
+                ElytraJobAccess::authorize($user, $server, ['type' => $jobType], $handler, 'index');
+            }
+        }
+
         return Response::structured([
             'uuid' => $server->uuid,
-            'jobs' => $this->jobs->listJobs($server, $type, $status),
+            'jobs' => $jobs,
         ]);
     }
 

@@ -31,6 +31,8 @@ class GetServerTool extends ServerTool
         $server = $this->server($request);
         $server->loadMissing(['variables', 'allocations']);
 
+        $canReadAllocations = $user->can(Permission::ACTION_ALLOCATION_READ, $server);
+
         return Response::structured([
             'uuid' => $server->uuid,
             'uuid_short' => $server->uuidShort,
@@ -53,12 +55,14 @@ class GetServerTool extends ServerTool
                 'ip' => $server->allocation?->ip,
                 'port' => $server->allocation?->port,
             ],
-            'allocations' => $server->allocations->map(fn ($allocation) => [
-                'id' => $allocation->id,
-                'ip' => $allocation->ip,
-                'port' => $allocation->port,
-                'is_primary' => $allocation->id === $server->allocation_id,
-            ])->values()->all(),
+            'allocations' => $canReadAllocations
+                ? $server->allocations->map(fn ($allocation) => [
+                    'id' => $allocation->id,
+                    'ip' => $allocation->ip,
+                    'port' => $allocation->port,
+                    'is_primary' => $allocation->id === $server->allocation_id,
+                ])->values()->all()
+                : [],
             'limits' => [
                 'memory' => $server->memory,
                 'swap' => $server->swap,
