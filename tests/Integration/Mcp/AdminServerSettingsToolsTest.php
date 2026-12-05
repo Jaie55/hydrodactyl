@@ -156,10 +156,24 @@ class AdminServerSettingsToolsTest extends McpTestCase
                 ->has('mcp')
                 ->has('mail')
                 ->has('captcha')
+                ->has('passkeys')
                 ->where('mcp.pterodactyl:mcp:enabled', false)
                 ->missing('mail.mail:mailers:smtp:password')
                 ->etc();
         });
+    }
+
+    public function testSettingsOutputSchemaIncludesPasskeys(): void
+    {
+        /** @var GetSettingsTool $tool */
+        $tool = $this->app->make(GetSettingsTool::class);
+
+        /** @var array<string, mixed> $outputSchema */
+        $outputSchema = $tool->toArray()['outputSchema'] ?? [];
+        /** @var array<string, mixed> $properties */
+        $properties = $outputSchema['properties'] ?? [];
+
+        $this->assertArrayHasKey('passkeys', $properties);
     }
 
     public function testGeneralSettingsCanBeUpdated(): void

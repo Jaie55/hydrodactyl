@@ -91,6 +91,7 @@ class GetSettingsTool extends AdminTool
             'mcp' => $schema->object(),
             'mail' => $schema->object(),
             'captcha' => $schema->object(),
+            'passkeys' => $schema->object(),
         ];
     }
 }
