@@ -46,6 +46,8 @@ Every account API key can carry optional **MCP scopes**. A key without scopes ke
 
 Scopes only affect `/mcp`; the same key continues to work normally against the client API. An empty scope list denies every MCP tool. `search_tools` only returns the tools the key can actually use, and administrative tools are only returned for root administrators.
 
+The `admin` scope is only accepted for root administrator accounts. Non-root accounts can still use MCP, but they cannot create keys with the `admin` scope and never see the administrative tools.
+
 ## Connecting a client
 
 MCP clients authenticate with the account API key as a Bearer token:
@@ -70,6 +72,8 @@ Configuration formats vary between clients. A generic remote-server entry looks 
 ```
 
 Some clients expect an explicit HTTP transport (`"type": "http"`); check your client's documentation. The endpoint speaks JSON-RPC over HTTP POST. `GET` and `DELETE` requests return `405`.
+
+Root administrators can use the same endpoint with an account API key that includes the `admin` scope. That exposes the administrative tools alongside the normal server tools; every other account only sees the tools its own permissions and scopes allow.
 
 The panel also provides a **Connect your AI agent** card in **Settings → Connect your AI agent**. **Copy prompt** copies a ready-to-paste instruction for an AI agent, and **Advanced details** shows the server name, URL and JSON configuration. After creating an API key, the confirmation modal points back to that section.
 

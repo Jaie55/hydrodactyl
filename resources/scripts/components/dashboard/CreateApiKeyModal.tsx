@@ -1,4 +1,5 @@
 import { ChevronDown } from '@gravity-ui/icons';
+import { useStoreState } from 'easy-peasy';
 import { Field, Form, Formik, type FormikHelpers, useField } from 'formik';
 import { useMemo, useState } from 'react';
 import { object, string } from 'yup';
@@ -48,6 +49,8 @@ interface CreateApiKeyModalProps {
 
 export default function CreateApiKeyModal({ open, onClose, onSubmit, isSubmitting = false }: CreateApiKeyModalProps) {
     const { t } = useTranslation();
+    const rootAdmin = useStoreState((state) => state.user.data?.rootAdmin ?? false);
+    const availableScopes = rootAdmin ? MCP_SCOPES : MCP_SCOPES.filter((scope) => scope !== 'admin');
     const [showMcpScopes, setShowMcpScopes] = useState(false);
 
     const validationSchema = useMemo(
@@ -79,7 +82,7 @@ export default function CreateApiKeyModal({ open, onClose, onSubmit, isSubmittin
             confirmDisabled={isSubmitting}
         >
             <Formik
-                initialValues={{ description: '', allowedIps: '', mcpScopes: [...MCP_SCOPES] }}
+                initialValues={{ description: '', allowedIps: '', mcpScopes: [...availableScopes] }}
                 validationSchema={validationSchema}
                 onSubmit={onSubmit}
             >
@@ -140,7 +143,7 @@ export default function CreateApiKeyModal({ open, onClose, onSubmit, isSubmittin
                                         {t('ui.account.api_keys.mcp_scopes_helper')}
                                     </p>
                                     <div className='grid grid-cols-1 gap-2 sm:grid-cols-2'>
-                                        {MCP_SCOPES.map((scope) => (
+                                        {availableScopes.map((scope) => (
                                             <ScopeCheckbox key={scope} scope={scope} />
                                         ))}
                                     </div>

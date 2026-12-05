@@ -2158,6 +2158,7 @@
         "mcp": {
             "account_required": "This tool requires an authenticated account.",
             "admin_required": "This tool requires a root administrator account.",
+            "admin_scope_root_only": "Only root administrators can create API keys with the admin MCP scope.",
             "allocation_not_found": "Allocation not found for this server.",
             "backup_not_found": "Backup not found for this server.",
             "cannot_delete_self": "You cannot delete your own account.",
@@ -3755,7 +3756,7 @@
                 "logo_restored": "Logo restored.",
                 "logo_update_failed": "Failed to update logo.",
                 "logo_updated": "Logo updated.",
-                "mcp_hint": "Enable the Model Context Protocol endpoint at /mcp. Create an account API key in Account > API Keys and send it as a Bearer token.",
+                "mcp_hint": "Enable the Model Context Protocol endpoint at /mcp. Create an account API key in Account > API Keys. Root administrators can add the Administration scope to expose the admin tools.",
                 "mcp_title": "MCP Server",
                 "nav_icons": {
                     "book": "Book",

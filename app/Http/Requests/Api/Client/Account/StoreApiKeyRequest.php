@@ -28,6 +28,10 @@ class StoreApiKeyRequest extends ClientApiRequest
     public function withValidator(Validator $validator): void
     {
         $validator->after(function (Validator $validator) {
+            if (in_array('admin', (array) $this->input('mcp_scopes', []), true) && !$this->user()?->root_admin) {
+                $validator->errors()->add('mcp_scopes', __('exceptions.mcp.admin_scope_root_only'));
+            }
+
             if (!is_array($ips = $this->input('allowed_ips'))) {
                 return;
             }

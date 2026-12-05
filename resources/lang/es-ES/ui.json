@@ -2120,6 +2120,7 @@
         "mcp": {
             "account_required": "Esta herramienta requiere una cuenta autenticada.",
             "admin_required": "Esta herramienta requiere una cuenta de administrador root.",
+            "admin_scope_root_only": "Solo los administradores root pueden crear claves de API con el permiso de administración MCP.",
             "allocation_not_found": "No se encontró la asignación para este servidor.",
             "backup_not_found": "No se encontró la copia de seguridad para este servidor.",
             "cannot_delete_self": "No puedes eliminar tu propia cuenta.",
@@ -3705,7 +3706,7 @@
                 "logo_restore_failed": "No se pudo restaurar el logotipo.",
                 "logo_updated": "Logotipo actualizado.",
                 "logo_update_failed": "No se pudo actualizar el logotipo.",
-                "mcp_hint": "Activa el endpoint del Model Context Protocol en /mcp. Crea una clave de API de cuenta en Cuenta > Claves de API y envíala como Bearer token.",
+                "mcp_hint": "Activa el endpoint del Model Context Protocol en /mcp. Crea una clave de API de cuenta en Cuenta > Claves de API. Los administradores root pueden añadir el permiso Administración para usar las tools de administración.",
                 "mcp_title": "Servidor MCP",
                 "nav_icons": {
                     "book": "Libro",

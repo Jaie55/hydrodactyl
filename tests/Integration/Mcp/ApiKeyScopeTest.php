@@ -145,6 +145,24 @@ class ApiKeyScopeTest extends McpTestCase
         $response->assertOk();
     }
 
+    public function testNonRootUsersCannotCreateAdminScopedKeys(): void
+    {
+        /** @var User $user */
+        $user = User::factory()->create(['root_admin' => false]);
+
+        $this->actingAs($user)
+            ->postJson('/api/client/account/api-keys', [
+                'description' => 'MCP admin key',
+                'allowed_ips' => [],
+                'mcp_scopes' => ['admin'],
+            ])
+            ->assertStatus(422)
+            ->assertJsonPath('errors.0.meta.source_field', 'mcp_scopes')
+            ->assertJsonPath('errors.0.detail', __('exceptions.mcp.admin_scope_root_only'));
+
+        $this->assertSame(0, ApiKey::query()->where('user_id', $user->id)->count());
+    }
+
     public function testAccountApiKeyStoresMcpScopes(): void
     {
         /** @var User $user */
