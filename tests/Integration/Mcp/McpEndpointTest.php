@@ -275,6 +275,7 @@ class McpEndpointTest extends McpTestCase
         $tool = collect($payload['tools'])->firstWhere('name', 'get-server-resources');
 
         $this->assertIsArray($tool);
+        $this->assertArrayHasKey('title', $tool);
         $this->assertArrayHasKey('inputSchema', $tool);
         $this->assertArrayHasKey('properties', $tool['inputSchema']);
         $this->assertArrayHasKey('outputSchema', $tool);

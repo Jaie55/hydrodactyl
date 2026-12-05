@@ -24,8 +24,14 @@ class HydrodactylToolSearch extends ToolSearch
         $result['tools'] = array_map(function (array $entry) use ($definitions): array {
             $definition = $definitions->get($entry['name'] ?? '');
 
-            if (is_array($definition) && isset($definition['outputSchema'])) {
-                $entry['outputSchema'] = $definition['outputSchema'];
+            if (is_array($definition)) {
+                if (isset($definition['title'])) {
+                    $entry['title'] = $definition['title'];
+                }
+
+                if (isset($definition['outputSchema'])) {
+                    $entry['outputSchema'] = $definition['outputSchema'];
+                }
             }
 
             return $entry;
