@@ -16,6 +16,10 @@ class RequireClientApiKey
     {
         $token = $request->user()->currentAccessToken();
 
+        if ($token instanceof ApiKey && $token->mcp_only) {
+            throw new AccessDeniedHttpException(__('exceptions.middleware.mcp_only_key_restricted'));
+        }
+
         if ($token instanceof ApiKey && $token->key_type === ApiKey::TYPE_APPLICATION) {
             throw new AccessDeniedHttpException(__('exceptions.middleware.client_api_key_required'));
         }

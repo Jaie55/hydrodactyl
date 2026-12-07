@@ -5,6 +5,7 @@ export interface ApiKey {
     description: string;
     allowedIps: string[];
     mcpScopes: string[] | null;
+    mcpOnly: boolean;
     createdAt: Date | null;
     lastUsedAt: Date | null;
 }
@@ -14,6 +15,7 @@ export const rawDataToApiKey = (data: Record<string, unknown>): ApiKey => ({
     description: data.description,
     allowedIps: data.allowed_ips,
     mcpScopes: (data.mcp_scopes as string[] | null | undefined) ?? null,
+    mcpOnly: Boolean(data.mcp_only),
     createdAt: data.created_at ? new Date(data.created_at) : null,
     lastUsedAt: data.last_used_at ? new Date(data.last_used_at) : null,
 });

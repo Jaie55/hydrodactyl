@@ -12,7 +12,7 @@ use Laravel\Mcp\Server\Attributes\Description;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 
-#[Description('Show the authenticated account, its MCP scopes and the servers it can access.')]
+#[Description('Show the authenticated account, its MCP scopes, whether the key is MCP-only, and the servers it can access.')]
 #[IsReadOnly]
 class GetAccountTool extends ServerTool
 {
@@ -49,6 +49,7 @@ class GetAccountTool extends ServerTool
             },
             'root_admin' => (bool) $user->root_admin,
             'mcp_scopes' => $scopes,
+            'mcp_only' => (bool) data_get($user->currentAccessToken(), 'mcp_only', false),
             'effective_scopes' => $effective,
             'can_use_panel_admin_tools' => $user->root_admin && in_array('admin', $effective, true),
             'servers' => [

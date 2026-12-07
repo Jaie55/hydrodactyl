@@ -201,4 +201,61 @@ class ApiKeyScopeTest extends McpTestCase
 
         $this->assertSame(['read'], $key->mcp_scopes);
     }
+
+    public function testAccountApiKeyCanBeRestrictedToMcp(): void
+    {
+        /** @var User $user */
+        $user = User::factory()->create();
+
+        $response = $this->actingAs($user)->postJson('/api/client/account/api-keys', [
+            'description' => 'MCP only key',
+            'allowed_ips' => [],
+            'mcp_scopes' => ['read'],
+            'mcp_only' => true,
+        ]);
+
+        $response->assertOk()
+            ->assertJsonPath('attributes.mcp_only', true);
+
+        /** @var ApiKey $key */
+        $key = ApiKey::query()->where('user_id', $user->id)->firstOrFail();
+
+        $this->assertTrue($key->mcp_only);
+    }
+
+    public function testMcpOnlyKeyIsRejectedByTheClientApi(): void
+    {
+        /** @var User $user */
+        $user = User::factory()->create();
+        $token = $user->createToken('mcp-only', [], ['read'], true);
+
+        $this->withHeader('Authorization', 'Bearer ' . $token->accessToken->identifier . $token->plainTextToken)
+            ->getJson('/api/client/account')
+            ->assertForbidden()
+            ->assertJsonPath('errors.0.detail', __('exceptions.middleware.mcp_only_key_restricted'));
+    }
+
+    public function testMcpOnlyKeyCanUseMcpTools(): void
+    {
+        /** @var User $user */
+        $user = User::factory()->create();
+        $token = $user->createToken('mcp-only', [], ['read'], true);
+
+        $user->withAccessToken($token->accessToken);
+
+        $response = $this->callMcpTool($user, ListServersTool::class);
+
+        $response->assertOk();
+    }
+
+    public function testNormalAccountKeyCanUseTheClientApi(): void
+    {
+        /** @var User $user */
+        $user = User::factory()->create();
+        $token = $user->createToken('normal', [], ['read'], false);
+
+        $this->withHeader('Authorization', 'Bearer ' . $token->accessToken->identifier . $token->plainTextToken)
+            ->getJson('/api/client/account')
+            ->assertOk();
+    }
 }

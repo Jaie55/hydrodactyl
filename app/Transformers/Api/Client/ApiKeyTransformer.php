@@ -21,6 +21,7 @@ class ApiKeyTransformer extends BaseClientTransformer
             'description' => $model->memo,
             'allowed_ips' => $model->allowed_ips,
             'mcp_scopes' => $model->mcp_scopes,
+            'mcp_only' => (bool) $model->mcp_only,
             'last_used_at' => $model->last_used_at ? $model->last_used_at->toAtomString() : null,
             'created_at' => $model->created_at->toAtomString(),
         ];

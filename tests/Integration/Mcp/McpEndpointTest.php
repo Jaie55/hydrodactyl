@@ -240,6 +240,28 @@ class McpEndpointTest extends McpTestCase
         $this->assertContains('list-users', $this->searchToolNames($headers, 'list-users'));
     }
 
+    public function testMcpOnlyKeyCanUseTheEndpoint(): void
+    {
+        config()->set('pterodactyl.mcp.enabled', true);
+
+        /** @var User $user */
+        $user = User::factory()->create(['root_admin' => true]);
+        $token = $user->createToken('mcp-only', [], ['read'], true);
+        $headers = ['Authorization' => 'Bearer ' . $token->accessToken->identifier . $token->plainTextToken];
+
+        $response = $this->withHeaders($headers)
+            ->modernRequest('tools/call', [
+                'name' => 'search_tools',
+                'arguments' => ['query' => 'get-account', 'limit' => 5],
+            ], ['Mcp-Name' => 'search_tools'])
+            ->assertOk();
+
+        /** @var array<string, mixed> $payload */
+        $payload = json_decode((string) $response->json('result.content.0.text'), true);
+
+        $this->assertContains('get-account', array_column($payload['tools'], 'name'));
+    }
+
     public function testInitializeSucceedsWithAnAccountApiKey(): void
     {
         config()->set('pterodactyl.mcp.enabled', true);

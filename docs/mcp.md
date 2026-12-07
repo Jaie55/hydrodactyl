@@ -12,7 +12,7 @@ The feature is **disabled by default** and must be enabled from the admin settin
 
 1. Open **Admin → Settings → MCP**.
 2. Under **MCP Server**, set the status to **Enabled** and save.
-3. Create an account API key in **Account → API Keys**. The key is shown once; copy the full value.
+3. Create an account API key in **Account → API Keys**, enable **MCP only**, and copy the full value; it is shown once.
 
 The endpoint is available at:
 
@@ -44,7 +44,7 @@ Every account API key can carry optional **MCP scopes**. A key with `mcp_scopes 
 | `destructive` | `write` plus power actions, deletes, restores and reinstalls.      |
 | `admin`       | Everything, including root administrator tools.                    |
 
-Scopes only affect `/mcp`; the same key continues to work normally against the client API. An empty scope list denies every MCP tool. `search_tools` only returns the tools the key can actually use, and administrative tools are only returned for root administrators.
+Scopes only affect `/mcp`; the same key continues to work normally against the client API unless it is marked **MCP only**. An MCP-only key is rejected by the client API and can only be used at `/mcp`. An empty scope list denies every MCP tool. `search_tools` only returns the tools the key can actually use, and administrative tools are only returned for root administrators.
 
 There are three separate access levels:
 
@@ -56,7 +56,7 @@ There are three separate access levels:
 
 ## Connecting a client
 
-MCP clients authenticate with the account API key as a Bearer token:
+MCP clients authenticate with an MCP-only account API key as a Bearer token:
 
 ```
 Authorization: Bearer <identifier><secret>
@@ -99,7 +99,7 @@ The catalog contains the tools below. Their permission and scope requirements ar
 | Tool                   | Permission          | Description                                                                                                                                                   |
 | ---------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `list-servers`         | —                   | Servers the account can access. Root admins can pass `all: true`.                                                                                             |
-| `get-account`          | —                   | Authenticated account, role, MCP scopes and accessible server counts.                                                                                         |
+| `get-account`          | —                   | Authenticated account, role, MCP scopes, MCP-only flag and accessible server counts.                                                                          |
 | `get-server`           | -                   | Configuration, limits, node/egg, effective permissions and readable allocations.                                                                              |
 | `get-server-context`   | -                   | Compact summary: configuration, permissions, live resources, backups, schedules and recent activity. Sections are filtered by the account's read permissions. |
 | `get-server-resources` | -                   | Live state, CPU, memory, disk, network and uptime from the daemon.                                                                                            |
@@ -310,7 +310,7 @@ The endpoint is checked against the official [`@modelcontextprotocol/conformance
 - MCP authorization is optional. The 2026-07-28 architecture explicitly supports bearer tokens, API keys and custom headers; OAuth is recommended but not required. Hydrodactyl uses the panel's account API keys so MCP access inherits the panel's permissions, 2FA, IP allowlist and revocation.
 - Account API keys only. Application API keys and session-authenticated requests are rejected.
 - The panel's 2FA requirement, API key IP allowlist and client API rate limit apply to `/mcp`.
-- **MCP scopes only apply to `/mcp`.** The same account API key remains valid for the client API with the account's normal permissions. Treat every MCP key as a full account credential: use a dedicated key, keep it out of source control, restrict it with an IP allowlist when possible, and revoke it when no longer needed.
+- **MCP scopes only apply to `/mcp`.** Enable **MCP only** on the key to make it unusable on the client API; otherwise the same account API key remains valid there with the account's normal permissions. Keep the key out of source control, restrict it with an IP allowlist when possible, and revoke it when no longer needed.
 - **`admin` is powerful.** Tools such as `update-settings` can change panel security settings (2FA, captcha, passkeys and mail). Grant `admin` only to agents you trust, and confirm settings changes explicitly.
 - **Tool output is untrusted.** File contents, logs, server metadata and activity entries can contain prompt-injection text. Use least-privilege keys, avoid destructive scopes on inspection agents, and confirm destructive actions.
 - Server actions are recorded in the activity log.

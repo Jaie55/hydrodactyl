@@ -5,12 +5,14 @@ export default (
     description: string,
     allowedIps: string,
     mcpScopes: string[] = [],
+    mcpOnly = false,
 ): Promise<ApiKey & { secretToken: string }> => {
     return new Promise((resolve, reject) => {
         http.post('/api/client/account/api-keys', {
             description,
             allowed_ips: allowedIps.length > 0 ? allowedIps.split('\n') : [],
             mcp_scopes: mcpScopes,
+            mcp_only: mcpOnly,
         })
             .then(({ data }) =>
                 resolve({

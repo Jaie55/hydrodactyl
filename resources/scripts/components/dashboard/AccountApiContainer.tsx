@@ -28,6 +28,7 @@ interface CreateValues {
     description: string;
     allowedIps: string;
     mcpScopes: string[];
+    mcpOnly: boolean;
 }
 
 const AccountApiContainer = () => {
@@ -63,7 +64,7 @@ const AccountApiContainer = () => {
 
     const submitCreate = (values: CreateValues, { setSubmitting, resetForm }: FormikHelpers<CreateValues>) => {
         clearFlashes('account:api-keys');
-        createApiKey(values.description, values.allowedIps, values.mcpScopes)
+        createApiKey(values.description, values.allowedIps, values.mcpScopes, values.mcpOnly)
             .then(({ secretToken, ...key }) => {
                 resetForm();
                 setSubmitting(false);
@@ -142,6 +143,11 @@ const AccountApiContainer = () => {
                                                 <h4 className='text-sm font-medium text-text truncate'>
                                                     {key.description}
                                                 </h4>
+                                                {key.mcpOnly && (
+                                                    <span className='shrink-0 rounded bg-blue-500/10 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-blue-300'>
+                                                        {t('ui.account.api_keys.mcp_only_badge')}
+                                                    </span>
+                                                )}
                                             </div>
                                             <div className='flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-large text-text/20'>
                                                 {scopes.length > 0 && (

@@ -15,9 +15,35 @@ interface CreateValues {
     description: string;
     allowedIps: string;
     mcpScopes: string[];
+    mcpOnly: boolean;
 }
 
 const MCP_SCOPES = ['read', 'write', 'destructive', 'admin'];
+
+const McpOnlyCheckbox = () => {
+    const { t } = useTranslation();
+    const [field, , helpers] = useField<boolean>('mcpOnly');
+
+    return (
+        <div className='mt-3 rounded-lg border border-mocha-400/60 bg-mocha-500/30 p-3'>
+            <label htmlFor='mcp-only' className='flex cursor-pointer items-start gap-2'>
+                <Checkbox
+                    id='mcp-only'
+                    checked={field.value}
+                    onCheckedChange={(value) => helpers.setValue(value === true)}
+                />
+                <span className='min-w-0'>
+                    <span className='block text-sm font-medium text-zinc-200'>
+                        {t('ui.account.api_keys.mcp_only_label')}
+                    </span>
+                    <span className='mt-0.5 block text-xs text-zinc-400'>
+                        {t('ui.account.api_keys.mcp_only_helper')}
+                    </span>
+                </span>
+            </label>
+        </div>
+    );
+};
 
 const ScopeCheckbox = ({ scope }: { scope: string }) => {
     const { t } = useTranslation();
@@ -86,6 +112,7 @@ export default function CreateApiKeyModal({ open, onClose, onSubmit, isSubmittin
                     description: '',
                     allowedIps: '',
                     mcpScopes: availableScopes.includes('read') ? ['read'] : [],
+                    mcpOnly: false,
                 }}
                 validationSchema={validationSchema}
                 onSubmit={onSubmit}
@@ -154,6 +181,8 @@ export default function CreateApiKeyModal({ open, onClose, onSubmit, isSubmittin
                                 </div>
                             )}
                         </div>
+
+                        <McpOnlyCheckbox />
 
                         {/* Hidden submit button — triggered by Dialog confirm */}
                         <button type='submit' className='hidden' />

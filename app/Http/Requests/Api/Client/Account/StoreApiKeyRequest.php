@@ -19,6 +19,7 @@ class StoreApiKeyRequest extends ClientApiRequest
             'allowed_ips.*' => 'string',
             'mcp_scopes' => $rules['mcp_scopes'],
             'mcp_scopes.*' => $rules['mcp_scopes.*'],
+            'mcp_only' => $rules['mcp_only'],
         ];
     }
 
