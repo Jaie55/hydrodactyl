@@ -5586,6 +5586,7 @@
             "pterodactyl:client_features:schedules:stuck_timeout": "tiempo de espera de tareas bloqueadas",
             "pterodactyl:guzzle:connect_timeout": "tiempo de espera de conexión HTTP",
             "pterodactyl:guzzle:timeout": "tiempo de espera de solicitud HTTP",
+            "pterodactyl:mcp:enabled": "Servidor MCP habilitado",
             "public": "visibilidad del nodo",
             "public_key": "clave pública",
             "read_only": "solo lectura",
