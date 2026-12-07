@@ -44,7 +44,7 @@ Every account API key can carry optional **MCP scopes**. A key with `mcp_scopes 
 | `destructive` | `write` plus power actions, deletes, restores and reinstalls.      |
 | `admin`       | Everything, including root administrator tools.                    |
 
-Scopes only affect `/mcp`; the same key continues to work normally against the client API unless it is marked **MCP only**. An MCP-only key is rejected by the client API and can only be used at `/mcp`. An empty scope list denies every MCP tool. `search_tools` only returns the tools the key can actually use, and administrative tools are only returned for root administrators.
+Scopes only affect `/mcp`; the same key continues to work normally against the client API unless it is marked **MCP only**. The panel marks the key as MCP only automatically when you select any MCP scope; uncheck it only if the key must also serve the client API. An MCP-only key is rejected by the client API and can only be used at `/mcp`. An empty scope list denies every MCP tool. `search_tools` only returns the tools the key can actually use, and administrative tools are only returned for root administrators.
 
 There are three separate access levels:
 

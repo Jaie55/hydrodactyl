@@ -48,6 +48,7 @@ const McpOnlyCheckbox = () => {
 const ScopeCheckbox = ({ scope }: { scope: string }) => {
     const { t } = useTranslation();
     const [field, , helpers] = useField<string[]>('mcpScopes');
+    const [, , mcpOnlyHelpers] = useField<boolean>('mcpOnly');
     const checked = field.value.includes(scope);
 
     return (
@@ -56,9 +57,15 @@ const ScopeCheckbox = ({ scope }: { scope: string }) => {
                 id={`mcp-scope-${scope}`}
                 checked={checked}
                 onCheckedChange={(value) => {
-                    helpers.setValue(
-                        value === true ? [...field.value, scope] : field.value.filter((item) => item !== scope),
-                    );
+                    const next =
+                        value === true ? [...field.value, scope] : field.value.filter((item) => item !== scope);
+                    helpers.setValue(next);
+
+                    if (value === true) {
+                        mcpOnlyHelpers.setValue(true);
+                    } else if (next.length === 0) {
+                        mcpOnlyHelpers.setValue(false);
+                    }
                 }}
             />
             {t(mcpScopeKey(scope))}
@@ -117,7 +124,7 @@ export default function CreateApiKeyModal({ open, onClose, onSubmit, isSubmittin
                 validationSchema={validationSchema}
                 onSubmit={onSubmit}
             >
-                {({ isSubmitting: formikIsSubmitting }) => (
+                {({ isSubmitting: formikIsSubmitting, setFieldValue }) => (
                     <Form id='create-api-form' className='space-y-4'>
                         <SpinnerOverlay visible={formikIsSubmitting || isSubmitting} />
 
@@ -146,7 +153,14 @@ export default function CreateApiKeyModal({ open, onClose, onSubmit, isSubmittin
                             <button
                                 type='button'
                                 aria-expanded={showMcpScopes}
-                                onClick={() => setShowMcpScopes((value) => !value)}
+                                onClick={() => {
+                                    const next = !showMcpScopes;
+                                    setShowMcpScopes(next);
+
+                                    if (next) {
+                                        setFieldValue('mcpOnly', true);
+                                    }
+                                }}
                                 className='flex w-full items-start justify-between gap-3 p-3 text-left'
                             >
                                 <span className='min-w-0'>

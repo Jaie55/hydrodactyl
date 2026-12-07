@@ -2682,7 +2682,7 @@
                 "mcp_advanced_label": "AI agent permissions (MCP)",
                 "mcp_config_label": "MCP client configuration:",
                 "mcp_only_badge": "MCP only",
-                "mcp_only_helper": "Reject this key on the client API. It will only work with the MCP endpoint.",
+                "mcp_only_helper": "Automatically enabled when you select an MCP scope. Reject this key on the client API; it will only work with the MCP endpoint.",
                 "mcp_only_label": "MCP only",
                 "mcp_connect_helper": "MCP-compatible AI agents such as Claude, Cursor or VS Code can inspect and manage your servers from chat. Copy the prompt, paste it into the agent, and give it an API key when it asks.",
                 "mcp_connect_note": "The API key decides what the agent can do. Create it under API Keys, mark it MCP only, and grant only the permissions you need.",
