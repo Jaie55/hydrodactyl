@@ -37,6 +37,7 @@ const AccountApiContainer = () => {
     const [keys, setKeys] = useState<ApiKey[]>([]);
     const [loading, setLoading] = useState(true);
     const [showCreateModal, setShowCreateModal] = useState(false);
+    const [createError, setCreateError] = useState('');
     const [apiKey, setApiKey] = useState('');
     const [showKeys, setShowKeys] = useState<Record<string, boolean>>({});
 
@@ -64,17 +65,21 @@ const AccountApiContainer = () => {
 
     const submitCreate = (values: CreateValues, { setSubmitting, resetForm }: FormikHelpers<CreateValues>) => {
         clearFlashes('account:api-keys');
+        setCreateError('');
         createApiKey(values.description, values.allowedIps, values.mcpScopes, values.mcpOnly)
             .then(({ secretToken, ...key }) => {
                 resetForm();
                 setSubmitting(false);
+                setCreateError('');
                 setApiKey(`${key.identifier}${secretToken}`);
                 setKeys((s) => [...(s ?? []), key]);
                 setShowCreateModal(false);
             })
             .catch((error) => {
                 console.error(error);
-                addError({ key: 'account:api-keys', message: httpErrorToHuman(error) });
+                const message = httpErrorToHuman(error);
+                setCreateError(message);
+                addError({ key: 'account:api-keys', message });
                 setSubmitting(false);
             });
     };
@@ -94,8 +99,12 @@ const AccountApiContainer = () => {
 
             <CreateApiKeyModal
                 open={showCreateModal}
-                onClose={() => setShowCreateModal(false)}
+                onClose={() => {
+                    setShowCreateModal(false);
+                    setCreateError('');
+                }}
                 onSubmit={submitCreate}
+                error={createError}
             />
 
             <div className='w-full h-full min-h-full flex-1 flex flex-col px-2 sm:px-0'>
@@ -122,7 +131,10 @@ const AccountApiContainer = () => {
                         <div className='mb-4'>
                             <Button
                                 variant='secondary'
-                                onClick={() => setShowCreateModal(true)}
+                                onClick={() => {
+                                    setCreateError('');
+                                    setShowCreateModal(true);
+                                }}
                                 className='flex items-center gap-2'
                             >
                                 <Plus width={22} height={22} fill='currentColor' />

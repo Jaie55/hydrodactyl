@@ -53,9 +53,16 @@ interface CreateApiKeyModalProps {
     onClose: () => void;
     onSubmit: (values: CreateValues, helpers: FormikHelpers<CreateValues>) => void;
     isSubmitting?: boolean;
+    error?: string;
 }
 
-export default function CreateApiKeyModal({ open, onClose, onSubmit, isSubmitting = false }: CreateApiKeyModalProps) {
+export default function CreateApiKeyModal({
+    open,
+    onClose,
+    onSubmit,
+    isSubmitting = false,
+    error,
+}: CreateApiKeyModalProps) {
     const { t } = useTranslation();
     const rootAdmin = useStoreState((state) => state.user.data?.rootAdmin ?? false);
     const availableScopes = rootAdmin ? MCP_SCOPES : MCP_SCOPES.filter((scope) => scope !== 'admin');
@@ -102,6 +109,12 @@ export default function CreateApiKeyModal({ open, onClose, onSubmit, isSubmittin
                 {({ isSubmitting: formikIsSubmitting, setFieldValue }) => (
                     <Form id='create-api-form' className='space-y-4'>
                         <SpinnerOverlay visible={formikIsSubmitting || isSubmitting} />
+
+                        {error && (
+                            <div className='rounded-lg border border-red-500/40 bg-red-500/10 px-3 py-2 text-xs text-red-300'>
+                                {error}
+                            </div>
+                        )}
 
                         <FormikFieldWrapper
                             label={t('ui.account.api_keys.description_label')}
