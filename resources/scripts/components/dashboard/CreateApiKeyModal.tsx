@@ -1,4 +1,4 @@
-import { ChevronDown } from '@gravity-ui/icons';
+import { Sparkles } from '@gravity-ui/icons';
 import { useStoreState } from 'easy-peasy';
 import { Field, Form, Formik, type FormikHelpers, useField } from 'formik';
 import { useMemo, useState } from 'react';
@@ -20,7 +20,7 @@ interface CreateValues {
 
 const MCP_SCOPES = ['read', 'write', 'destructive', 'admin'];
 
-const ScopeCheckbox = ({ scope }: { scope: string }) => {
+const ScopeCheckbox = ({ scope, onEmpty }: { scope: string; onEmpty?: () => void }) => {
     const { t } = useTranslation();
     const [field, , helpers] = useField<string[]>('mcpScopes');
     const [, , mcpOnlyHelpers] = useField<boolean>('mcpOnly');
@@ -40,6 +40,7 @@ const ScopeCheckbox = ({ scope }: { scope: string }) => {
                         mcpOnlyHelpers.setValue(true);
                     } else if (next.length === 0) {
                         mcpOnlyHelpers.setValue(false);
+                        onEmpty?.();
                     }
                 }}
             />
@@ -66,7 +67,7 @@ export default function CreateApiKeyModal({
     const { t } = useTranslation();
     const rootAdmin = useStoreState((state) => state.user.data?.rootAdmin ?? false);
     const availableScopes = rootAdmin ? MCP_SCOPES : MCP_SCOPES.filter((scope) => scope !== 'admin');
-    const [showMcpScopes, setShowMcpScopes] = useState(false);
+    const [mcpEnabled, setMcpEnabled] = useState(false);
 
     const validationSchema = useMemo(
         () =>
@@ -100,7 +101,7 @@ export default function CreateApiKeyModal({
                 initialValues={{
                     description: '',
                     allowedIps: '',
-                    mcpScopes: availableScopes.includes('read') ? ['read'] : [],
+                    mcpScopes: [],
                     mcpOnly: false,
                 }}
                 validationSchema={validationSchema}
@@ -137,42 +138,49 @@ export default function CreateApiKeyModal({
                             />
                         </FormikFieldWrapper>
 
-                        <div className='rounded-lg border border-mocha-400/60 bg-mocha-500/30'>
-                            <button
-                                type='button'
-                                aria-expanded={showMcpScopes}
-                                onClick={() => {
-                                    const next = !showMcpScopes;
-                                    setShowMcpScopes(next);
-
-                                    if (next) {
-                                        setFieldValue('mcpOnly', true);
-                                    }
-                                }}
-                                className='flex w-full items-start justify-between gap-3 p-3 text-left'
+                        <div className='rounded-lg border border-mocha-400/60 bg-mocha-500/30 p-3'>
+                            <label
+                                htmlFor='mcp-enabled'
+                                className='flex cursor-pointer items-center justify-between gap-3'
                             >
-                                <span className='text-sm font-medium text-zinc-200'>
-                                    {t('ui.account.api_keys.mcp_advanced_label')}
+                                <span className='flex min-w-0 items-center gap-2'>
+                                    <Sparkles width={18} height={18} className='shrink-0 text-blue-300' />
+                                    <span className='min-w-0'>
+                                        <span className='block text-sm font-medium text-zinc-200'>
+                                            {t('ui.account.api_keys.mcp_advanced_label')}
+                                        </span>
+                                        <span className='block text-xs text-zinc-400'>
+                                            {t('ui.account.api_keys.mcp_toggle_helper')}
+                                        </span>
+                                    </span>
                                 </span>
-                                <ChevronDown
-                                    width={18}
-                                    height={18}
-                                    className={
-                                        showMcpScopes
-                                            ? 'mt-0.5 shrink-0 rotate-180 transition-transform'
-                                            : 'mt-0.5 shrink-0 transition-transform'
-                                    }
+                                <Checkbox
+                                    id='mcp-enabled'
+                                    checked={mcpEnabled}
+                                    onCheckedChange={(value) => {
+                                        const enabled = value === true;
+                                        setMcpEnabled(enabled);
+                                        setFieldValue(
+                                            'mcpScopes',
+                                            enabled && availableScopes.includes('read') ? ['read'] : [],
+                                        );
+                                        setFieldValue('mcpOnly', enabled);
+                                    }}
                                 />
-                            </button>
+                            </label>
 
-                            {showMcpScopes && (
-                                <div className='border-t border-mocha-400/60 p-3'>
+                            {mcpEnabled && (
+                                <div className='mt-3 border-t border-mocha-400/60 pt-3'>
                                     <p className='mb-3 text-xs text-zinc-400'>
                                         {t('ui.account.api_keys.mcp_scopes_helper')}
                                     </p>
                                     <div className='grid grid-cols-1 gap-2 sm:grid-cols-2'>
                                         {availableScopes.map((scope) => (
-                                            <ScopeCheckbox key={scope} scope={scope} />
+                                            <ScopeCheckbox
+                                                key={scope}
+                                                scope={scope}
+                                                onEmpty={() => setMcpEnabled(false)}
+                                            />
                                         ))}
                                     </div>
                                     <p className='mt-3 text-xs text-zinc-400'>

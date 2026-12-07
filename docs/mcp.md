@@ -12,7 +12,7 @@ The feature is **disabled by default** and must be enabled from the admin settin
 
 1. Open **Admin → Settings → MCP**.
 2. Under **MCP Server**, set the status to **Enabled** and save.
-3. Create an account API key in **Account → API Keys**, open **MCP permissions**, choose the scopes, and copy the full value; it is shown once. The key becomes MCP-only automatically.
+3. Create an account API key in **Account → API Keys**, enable **MCP**, choose the scopes, and copy the full value; it is shown once. The key becomes MCP-only automatically.
 
 The endpoint is available at:
 
@@ -44,7 +44,7 @@ Every account API key can carry optional **MCP scopes**. A key with `mcp_scopes 
 | `destructive` | `write` plus power actions, deletes, restores and reinstalls.      |
 | `admin`       | Everything, including root administrator tools.                    |
 
-Scopes only affect `/mcp`; the same key continues to work normally against the client API unless it is marked **MCP only**. Opening MCP permissions or selecting any MCP scope marks the key as MCP only automatically. An MCP-only key is rejected by the client API and can only be used at `/mcp`. An empty scope list denies every MCP tool. `search_tools` only returns the tools the key can actually use, and administrative tools are only returned for root administrators.
+Scopes only affect `/mcp`; the same key continues to work normally against the client API unless it is marked **MCP only**. Enabling MCP marks the key as MCP only automatically. An MCP-only key is rejected by the client API and can only be used at `/mcp`. An empty scope list denies every MCP tool. `search_tools` only returns the tools the key can actually use, and administrative tools are only returned for root administrators.
 
 There are three separate access levels:
 
@@ -310,7 +310,7 @@ The endpoint is checked against the official [`@modelcontextprotocol/conformance
 - MCP authorization is optional. The 2026-07-28 architecture explicitly supports bearer tokens, API keys and custom headers; OAuth is recommended but not required. Hydrodactyl uses the panel's account API keys so MCP access inherits the panel's permissions, 2FA, IP allowlist and revocation.
 - Account API keys only. Application API keys and session-authenticated requests are rejected.
 - The panel's 2FA requirement, API key IP allowlist and client API rate limit apply to `/mcp`.
-- **MCP scopes only apply to `/mcp`.** Opening MCP permissions marks the key as **MCP only** automatically, making it unusable on the client API; otherwise the same account API key remains valid there with the account's normal permissions. Keep the key out of source control, restrict it with an IP allowlist when possible, and revoke it when no longer needed.
+- **MCP scopes only apply to `/mcp`.** Enabling MCP marks the key as **MCP only** automatically, making it unusable on the client API; otherwise the same account API key remains valid there with the account's normal permissions. Keep the key out of source control, restrict it with an IP allowlist when possible, and revoke it when no longer needed.
 - **`admin` is powerful.** Tools such as `update-settings` can change panel security settings (2FA, captcha, passkeys and mail). Grant `admin` only to agents you trust, and confirm settings changes explicitly.
 - **Tool output is untrusted.** File contents, logs, server metadata and activity entries can contain prompt-injection text. Use least-privilege keys, avoid destructive scopes on inspection agents, and confirm destructive actions.
 - Server actions are recorded in the activity log.

@@ -1,4 +1,4 @@
-import { Eye, EyeSlash, Key, Plus, TrashBin } from '@gravity-ui/icons';
+import { Eye, EyeSlash, Key, Plus, Sparkles, TrashBin } from '@gravity-ui/icons';
 import { type Actions, useStoreActions } from 'easy-peasy';
 import type { FormikHelpers } from 'formik';
 import { lazy, useEffect, useState } from 'react';
@@ -156,7 +156,8 @@ const AccountApiContainer = () => {
                                                     {key.description}
                                                 </h4>
                                                 {key.mcpOnly && (
-                                                    <span className='shrink-0 rounded bg-blue-500/10 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-blue-300'>
+                                                    <span className='inline-flex shrink-0 items-center gap-1 rounded bg-blue-500/10 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-blue-300'>
+                                                        <Sparkles width={12} height={12} />
                                                         {t('ui.account.api_keys.mcp_only_badge')}
                                                     </span>
                                                 )}
