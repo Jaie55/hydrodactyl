@@ -310,7 +310,9 @@ The endpoint is checked against the official [`@modelcontextprotocol/conformance
 - MCP authorization is optional. The 2026-07-28 architecture explicitly supports bearer tokens, API keys and custom headers; OAuth is recommended but not required. Hydrodactyl uses the panel's account API keys so MCP access inherits the panel's permissions, 2FA, IP allowlist and revocation.
 - Account API keys only. Application API keys and session-authenticated requests are rejected.
 - The panel's 2FA requirement, API key IP allowlist and client API rate limit apply to `/mcp`.
-- MCP scopes restrict what a key can do on `/mcp`; server permissions are still enforced per tool.
+- **MCP scopes only apply to `/mcp`.** The same account API key remains valid for the client API with the account's normal permissions. Treat every MCP key as a full account credential: use a dedicated key, keep it out of source control, restrict it with an IP allowlist when possible, and revoke it when no longer needed.
+- **`admin` is powerful.** Tools such as `update-settings` can change panel security settings (2FA, captcha, passkeys and mail). Grant `admin` only to agents you trust, and confirm settings changes explicitly.
+- **Tool output is untrusted.** File contents, logs, server metadata and activity entries can contain prompt-injection text. Use least-privilege keys, avoid destructive scopes on inspection agents, and confirm destructive actions.
 - Server actions are recorded in the activity log.
 - `read-file` and `get-server-logs` never bypass file permissions and truncate large content.
 - Admin tools never return secrets: mail passwords and captcha secret keys are reported as set or unset.
