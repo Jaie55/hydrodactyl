@@ -16,7 +16,7 @@ const ApiKeyModalContent = ({ apiKey }: Props) => {
     const { dismiss } = useContext(ModalContext);
 
     return (
-        <div className='p-6 space-y-6 max-w-lg mx-auto rounded-lg shadow-lg'>
+        <div className='w-full min-w-0 max-w-lg mx-auto space-y-6 rounded-lg p-6 shadow-lg'>
             {/* Flash message section */}
             <FlashMessageRender byKey='account' />
 
@@ -24,10 +24,10 @@ const ApiKeyModalContent = ({ apiKey }: Props) => {
             <p className='text-sm text-white-600 mt-2'>{t('ui.account.api_keys.modal_description')}</p>
 
             {/* API Key Display Section */}
-            <div className='relative mt-6'>
-                <pre className='bg-gray-900 text-primary p-4 rounded-lg font-mono overflow-x-auto'>
+            <div className='relative mt-6 min-w-0'>
+                <pre className='max-w-full overflow-x-auto whitespace-pre-wrap break-all rounded-lg bg-gray-900 p-4 font-mono text-primary'>
                     <CopyOnClick text={apiKey}>
-                        <code className='text-sm break-words'>{apiKey}</code>
+                        <code className='whitespace-pre-wrap break-all text-sm'>{apiKey}</code>
                     </CopyOnClick>
 
                     {/* Copy button with icon */}
