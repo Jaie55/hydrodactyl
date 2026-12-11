@@ -36,7 +36,7 @@ class ApiKeyController extends ClientApiController
         $token = $request->user()->createToken(
             $request->input('description'),
             $request->input('allowed_ips'),
-            $request->has('mcp_scopes') ? $request->input('mcp_scopes') : ['read'],
+            $request->input('mcp_scopes', ['read']),
             $request->boolean('mcp_only'),
         );
 

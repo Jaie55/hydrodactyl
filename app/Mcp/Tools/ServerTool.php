@@ -11,6 +11,7 @@ use Pterodactyl\Models\User;
 use Pterodactyl\Models\Server;
 use Laravel\Mcp\ResponseFactory;
 use Illuminate\Support\Facades\Cache;
+use Pterodactyl\Mcp\Support\McpScopes;
 use Pterodactyl\Mcp\Support\ServerAccess;
 use Pterodactyl\Exceptions\DisplayException;
 use Illuminate\Validation\ValidationException;
@@ -21,6 +22,14 @@ use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
 abstract class ServerTool extends Tool
 {
+    /**
+     * Authorization and state checks used by the tool, replayed before a
+     * cached idempotent response is returned.
+     *
+     * @var array<int, array{server: string, permission: ?string, require_available: bool}>
+     */
+    private array $cacheChecks = [];
+
     public function __construct(protected ServerAccess $access)
     {
         $base = Str::replaceLast('Tool', '', class_basename(static::class));
@@ -43,8 +52,9 @@ abstract class ServerTool extends Tool
             if ($idempotency !== null) {
                 $cached = Cache::get($idempotency['cache']);
 
-                if (is_array($cached)) {
-                    return Response::structured($cached);
+                if (is_array($cached) && array_key_exists('content', $cached) && is_array($cached['content'])) {
+                    $this->revalidateCache($request, $cached['checks'] ?? []);
+                    return Response::structured($cached['content']);
                 }
 
                 if (!Cache::add($idempotency['lock'], true, 60)) {
@@ -54,13 +64,17 @@ abstract class ServerTool extends Tool
                 $locked = true;
             }
 
+            $this->cacheChecks = [];
             $response = $this->execute($request);
 
             if ($idempotency !== null && $this->isSuccessful($response)) {
                 $content = $response instanceof ResponseFactory ? $response->getStructuredContent() : null;
 
                 if (is_array($content)) {
-                    Cache::put($idempotency['cache'], $content, now()->addDay());
+                    Cache::put($idempotency['cache'], [
+                        'content' => $content,
+                        'checks' => $this->cacheChecks,
+                    ], now()->addDay());
                 }
             }
 
@@ -85,7 +99,7 @@ abstract class ServerTool extends Tool
      */
     private function idempotency(Request $request): ?array
     {
-        if ($this->hasAttribute(IsReadOnly::class)) {
+        if ($this->hasAttribute(IsReadOnly::class) || !$this->cacheable()) {
             return null;
         }
 
@@ -130,6 +144,45 @@ abstract class ServerTool extends Tool
     }
 
     /**
+     * Tools that return signed URLs or other short-lived credentials must not
+     * serve a cached copy for a day.
+     */
+    protected function cacheable(): bool
+    {
+        return true;
+    }
+
+    private function revalidateCache(Request $request, mixed $checks): void
+    {
+        $user = $this->user($request);
+
+        if ($this instanceof AdminTool && !$user->root_admin) {
+            throw new DisplayException(__('exceptions.mcp.admin_required'));
+        }
+
+        if (!is_array($checks)) {
+            return;
+        }
+
+        foreach ($checks as $check) {
+            if (!is_array($check) || !is_string($check['server'] ?? null)) {
+                continue;
+            }
+
+            $server = $this->access->resolve($user, $check['server']);
+            $permission = $check['permission'] ?? null;
+
+            if (is_string($permission) && $permission !== '') {
+                $this->access->authorize($user, $server, $permission);
+            }
+
+            if (($check['require_available'] ?? false) === true) {
+                $this->access->ensureAvailable($server);
+            }
+        }
+    }
+
+    /**
      * @return array<string, mixed>
      */
     public function toArray(): array
@@ -157,20 +210,12 @@ abstract class ServerTool extends Tool
             return false;
         }
 
-        $stored = data_get($user->currentAccessToken(), 'mcp_scopes');
-
-        if (is_null($stored)) {
-            return true;
-        }
-
-        return in_array($this->requiredScope(), $this->effectiveScopes((array) $stored), true);
+        return McpScopes::allows($user, $this->requiredScope());
     }
 
     /**
-     * Enforce the MCP scopes attached to the account API key, when it has any.
-     *
-     * A key without scopes keeps full access, matching the behaviour before
-     * scopes existed. A key with scopes only reaches the tools they cover.
+     * Enforce the MCP scopes attached to the account API key. Keys without
+     * explicit scopes have no MCP access.
      */
     private function ensureScope(Request $request): void
     {
@@ -180,17 +225,7 @@ abstract class ServerTool extends Tool
             return;
         }
 
-        $stored = data_get($user->currentAccessToken(), 'mcp_scopes');
-
-        if (is_null($stored)) {
-            return;
-        }
-
-        $required = $this->requiredScope();
-
-        if (!in_array($required, $this->effectiveScopes((array) $stored), true)) {
-            throw new DisplayException(__('exceptions.mcp.scope_denied', ['scope' => $required]));
-        }
+        McpScopes::ensure($user, $this->requiredScope());
     }
 
     /**
@@ -200,14 +235,7 @@ abstract class ServerTool extends Tool
      */
     protected function effectiveScopes(array $scopes): array
     {
-        $scopes = array_values(array_filter($scopes, 'is_string'));
-
-        return match (true) {
-            in_array('admin', $scopes, true) => ['read', 'write', 'destructive', 'admin'],
-            in_array('destructive', $scopes, true) => ['read', 'write', 'destructive'],
-            in_array('write', $scopes, true) => ['read', 'write'],
-            default => in_array('read', $scopes, true) ? ['read'] : [],
-        };
+        return McpScopes::effective($scopes);
     }
 
     private function requiredScope(): string
@@ -274,6 +302,12 @@ abstract class ServerTool extends Tool
         if ($requireAvailable) {
             $this->access->ensureAvailable($server);
         }
+
+        $this->cacheChecks[] = [
+            'server' => $server->uuid,
+            'permission' => $permission,
+            'require_available' => $requireAvailable,
+        ];
 
         return $server;
     }

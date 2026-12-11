@@ -7,8 +7,10 @@ use Laravel\Mcp\Response;
 use Pterodactyl\Models\User;
 use Laravel\Mcp\Server\Prompt;
 use Laravel\Mcp\Server\Prompts\Argument;
+use Pterodactyl\Models\Permission;
 use Pterodactyl\Mcp\Support\ServerAccess;
 use Pterodactyl\Exceptions\DisplayException;
+use Pterodactyl\Mcp\Support\RequiresReadScope;
 use Laravel\Mcp\Server\Contracts\Completable;
 use Illuminate\Validation\ValidationException;
 use Laravel\Mcp\Server\Attributes\Description;
@@ -18,6 +20,7 @@ use Pterodactyl\Mcp\Support\CompletesServerArguments;
 class ManageAllocationPrompt extends Prompt implements Completable
 {
     use CompletesServerArguments;
+    use RequiresReadScope;
 
     protected string $name = 'manage-allocation';
 
@@ -35,6 +38,8 @@ class ManageAllocationPrompt extends Prompt implements Completable
             throw ValidationException::withMessages(['auth' => __('exceptions.mcp.account_required')]);
         }
 
+        $this->ensureReadScope($user);
+
         $validated = $request->validate([
             'server' => ['required', 'string'],
             'allocation' => ['required', 'integer'],
@@ -42,6 +47,7 @@ class ManageAllocationPrompt extends Prompt implements Completable
 
         try {
             $server = $this->access->resolve($user, $validated['server']);
+            $this->access->authorize($user, $server, Permission::ACTION_ALLOCATION_READ);
             $allocation = $this->access->allocation($server, (int) $validated['allocation']);
         } catch (DisplayException $exception) {
             throw ValidationException::withMessages(['allocation' => $exception->getMessage()]);

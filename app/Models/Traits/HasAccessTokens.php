@@ -24,7 +24,7 @@ trait HasAccessTokens
         return $this->hasMany(Sanctum::$personalAccessTokenModel);
     }
 
-    public function createToken(?string $memo, ?array $ips, ?array $mcpScopes = null, bool $mcpOnly = false): NewAccessToken
+    public function createToken(?string $memo, ?array $ips, ?array $mcpScopes = ['read'], bool $mcpOnly = false): NewAccessToken
     {
         /** @var ApiKey $token */
         $token = $this->tokens()->forceCreate([

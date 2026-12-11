@@ -10,6 +10,7 @@ use Pterodactyl\Models\Server;
 use Laravel\Mcp\Server\Prompts\Argument;
 use Laravel\Mcp\Server\Contracts\Completable;
 use Pterodactyl\Mcp\Support\CompletesServers;
+use Pterodactyl\Mcp\Support\RequiresReadScope;
 use Illuminate\Validation\ValidationException;
 use Laravel\Mcp\Server\Attributes\Description;
 
@@ -17,6 +18,7 @@ use Laravel\Mcp\Server\Attributes\Description;
 class TroubleshootServerPrompt extends Prompt implements Completable
 {
     use CompletesServers;
+    use RequiresReadScope;
 
     protected string $name = 'troubleshoot-server';
 
@@ -29,6 +31,8 @@ class TroubleshootServerPrompt extends Prompt implements Completable
         if (!$user instanceof User) {
             throw ValidationException::withMessages(['auth' => __('exceptions.mcp.account_required')]);
         }
+
+        $this->ensureReadScope($user);
 
         $validated = $request->validate([
             'server' => ['required', 'string'],

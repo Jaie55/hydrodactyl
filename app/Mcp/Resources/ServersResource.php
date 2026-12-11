@@ -7,6 +7,7 @@ use Laravel\Mcp\Response;
 use Pterodactyl\Models\User;
 use Pterodactyl\Models\Server;
 use Laravel\Mcp\Server\Resource;
+use Pterodactyl\Mcp\Support\RequiresReadScope;
 use Laravel\Mcp\Server\Attributes\Uri;
 use Laravel\Mcp\Server\Attributes\MimeType;
 use Illuminate\Validation\ValidationException;
@@ -17,6 +18,8 @@ use Laravel\Mcp\Server\Attributes\Description;
 #[MimeType('application/json')]
 class ServersResource extends Resource
 {
+    use RequiresReadScope;
+
     protected string $name = 'servers';
 
     protected string $title = 'Servers';
@@ -28,6 +31,8 @@ class ServersResource extends Resource
         if (!$user instanceof User) {
             throw ValidationException::withMessages(['auth' => __('exceptions.mcp.account_required')]);
         }
+
+        $this->ensureReadScope($user);
 
         $servers = Server::query()
             ->with(['node', 'egg', 'allocation'])

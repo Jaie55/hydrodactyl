@@ -19,7 +19,7 @@ trait CompletesServers
 
         $user = request()->user() ?? auth()->user();
 
-        if (!$user instanceof User) {
+        if (!$user instanceof User || !McpScopes::allows($user, 'read')) {
             return CompletionResponse::empty();
         }
 

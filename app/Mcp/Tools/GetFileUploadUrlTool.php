@@ -21,6 +21,11 @@ class GetFileUploadUrlTool extends ServerTool
         parent::__construct($access);
     }
 
+    protected function cacheable(): bool
+    {
+        return false;
+    }
+
     protected function execute(Request $request): Response|ResponseFactory
     {
         $user = $this->user($request);

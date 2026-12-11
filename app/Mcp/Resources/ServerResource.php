@@ -11,6 +11,7 @@ use Laravel\Mcp\Support\UriTemplate;
 use Laravel\Mcp\Server\Attributes\MimeType;
 use Laravel\Mcp\Server\Contracts\Completable;
 use Pterodactyl\Mcp\Support\CompletesServers;
+use Pterodactyl\Mcp\Support\RequiresReadScope;
 use Illuminate\Validation\ValidationException;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Contracts\HasUriTemplate;
@@ -20,6 +21,7 @@ use Laravel\Mcp\Server\Contracts\HasUriTemplate;
 class ServerResource extends Resource implements HasUriTemplate, Completable
 {
     use CompletesServers;
+    use RequiresReadScope;
 
     protected string $name = 'server';
 
@@ -37,6 +39,8 @@ class ServerResource extends Resource implements HasUriTemplate, Completable
         if (!$user instanceof User) {
             throw ValidationException::withMessages(['auth' => __('exceptions.mcp.account_required')]);
         }
+
+        $this->ensureReadScope($user);
 
         $server = Server::query()
             ->with(['node', 'egg', 'allocation'])

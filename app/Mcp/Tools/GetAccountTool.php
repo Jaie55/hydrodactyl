@@ -26,7 +26,11 @@ class GetAccountTool extends ServerTool
         $user = $this->user($request);
         $stored = data_get($user->currentAccessToken(), 'mcp_scopes');
         $scopes = is_array($stored) ? array_values(array_filter($stored, 'is_string')) : null;
-        $effective = is_null($scopes) ? ['read', 'write', 'destructive', 'admin'] : $this->effectiveScopes($scopes);
+        $effective = $this->effectiveScopes($scopes ?? []);
+
+        if (!$user->root_admin) {
+            $effective = array_values(array_diff($effective, ['admin']));
+        }
 
         $owned = $user->servers()->count();
         $subuser = Subuser::query()->where('user_id', $user->id)->count();

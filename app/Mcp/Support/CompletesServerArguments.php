@@ -5,6 +5,7 @@ namespace Pterodactyl\Mcp\Support;
 use Pterodactyl\Models\Node;
 use Pterodactyl\Models\User;
 use Pterodactyl\Models\Server;
+use Pterodactyl\Models\Permission;
 use Pterodactyl\Exceptions\DisplayException;
 use Laravel\Mcp\Server\Completions\CompletionResponse;
 
@@ -17,7 +18,7 @@ trait CompletesServerArguments
     {
         $user = request()->user() ?? auth()->user();
 
-        if (!$user instanceof User) {
+        if (!$user instanceof User || !McpScopes::allows($user, 'read')) {
             return CompletionResponse::empty();
         }
 
@@ -28,8 +29,8 @@ trait CompletesServerArguments
             'task' => $this->completeTasks($user, $context['server'] ?? null, $context['schedule'] ?? null),
             'allocation' => $this->completeAllocations($user, $context['server'] ?? null),
             'database' => $this->completeDatabases($user, $context['server'] ?? null),
-            'user' => $user->root_admin ? $this->completeUsers() : CompletionResponse::empty(),
-            'node' => $user->root_admin ? $this->completeNodes() : CompletionResponse::empty(),
+            'user' => $user->root_admin && McpScopes::allows($user, 'admin') ? $this->completeUsers() : CompletionResponse::empty(),
+            'node' => $user->root_admin && McpScopes::allows($user, 'admin') ? $this->completeNodes() : CompletionResponse::empty(),
             default => CompletionResponse::empty(),
         };
     }
@@ -47,7 +48,7 @@ trait CompletesServerArguments
 
     private function completeBackups(User $user, mixed $serverUuid): CompletionResponse
     {
-        $server = $this->resolveServer($user, $serverUuid);
+        $server = $this->serverForPermission($user, $serverUuid, Permission::ACTION_BACKUP_READ);
 
         if (is_null($server)) {
             return CompletionResponse::empty();
@@ -60,7 +61,7 @@ trait CompletesServerArguments
 
     private function completeSchedules(User $user, mixed $serverUuid): CompletionResponse
     {
-        $server = $this->resolveServer($user, $serverUuid);
+        $server = $this->serverForPermission($user, $serverUuid, Permission::ACTION_SCHEDULE_READ);
 
         if (is_null($server)) {
             return CompletionResponse::empty();
@@ -73,7 +74,7 @@ trait CompletesServerArguments
 
     private function completeTasks(User $user, mixed $serverUuid, mixed $scheduleId): CompletionResponse
     {
-        $server = $this->resolveServer($user, $serverUuid);
+        $server = $this->serverForPermission($user, $serverUuid, Permission::ACTION_SCHEDULE_READ);
 
         if (is_null($server) || !is_numeric($scheduleId)) {
             return CompletionResponse::empty();
@@ -93,7 +94,7 @@ trait CompletesServerArguments
 
     private function completeAllocations(User $user, mixed $serverUuid): CompletionResponse
     {
-        $server = $this->resolveServer($user, $serverUuid);
+        $server = $this->serverForPermission($user, $serverUuid, Permission::ACTION_ALLOCATION_READ);
 
         if (is_null($server)) {
             return CompletionResponse::empty();
@@ -106,7 +107,7 @@ trait CompletesServerArguments
 
     private function completeDatabases(User $user, mixed $serverUuid): CompletionResponse
     {
-        $server = $this->resolveServer($user, $serverUuid);
+        $server = $this->serverForPermission($user, $serverUuid, Permission::ACTION_DATABASE_READ);
 
         if (is_null($server)) {
             return CompletionResponse::empty();
@@ -115,6 +116,17 @@ trait CompletesServerArguments
         return CompletionResponse::match(
             $server->databases()->orderBy('database')->limit(100)->pluck('id')->map(fn ($id) => (string) $id)->all(),
         );
+    }
+
+    private function serverForPermission(User $user, mixed $serverUuid, string $permission): ?Server
+    {
+        $server = $this->resolveServer($user, $serverUuid);
+
+        if (is_null($server) || $user->cannot($permission, $server)) {
+            return null;
+        }
+
+        return $server;
     }
 
     private function completeUsers(): CompletionResponse
