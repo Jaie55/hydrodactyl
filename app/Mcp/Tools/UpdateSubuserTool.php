@@ -8,6 +8,7 @@ use Laravel\Mcp\ResponseFactory;
 use Pterodactyl\Facades\Activity;
 use Pterodactyl\Models\Permission;
 use Illuminate\Support\Facades\Log;
+use Pterodactyl\Exceptions\DisplayException;
 use Pterodactyl\Mcp\Support\ServerAccess;
 use Pterodactyl\Mcp\Support\DaemonGateway;
 use Pterodactyl\Mcp\Support\SubuserPresenter;
@@ -32,12 +33,23 @@ class UpdateSubuserTool extends ServerTool
 
     protected function execute(Request $request): Response|ResponseFactory
     {
+        $user = $this->user($request);
         $server = $this->server($request, Permission::ACTION_USER_UPDATE, true);
         $subuser = $this->access->subuser($server, (int) $request->get('subuser_id'));
 
         $subuser->loadMissing('user');
 
-        $permissions = SubuserPermissions::clean((array) $request->get('permissions', []));
+        if ($subuser->user_id === $user->id) {
+            throw new DisplayException(__('exceptions.subusers.editing_self'));
+        }
+
+        $validated = $request->validate([
+            'permissions' => ['required', 'array'],
+            'permissions.*' => ['string'],
+        ]);
+        $requested = $validated['permissions'];
+        SubuserPermissions::ensureAssignable($user, $server, $requested);
+        $permissions = SubuserPermissions::clean($requested);
         $current = $subuser->permissions;
 
         sort($permissions);
@@ -56,7 +68,7 @@ class UpdateSubuserTool extends ServerTool
             }
 
             Activity::event('server:subuser.update')
-                ->subject($subuser->user)
+                ->subject($server, $subuser->user)
                 ->property([
                     'email' => $subuser->user->email,
                     'old' => $current,
@@ -86,7 +98,7 @@ class UpdateSubuserTool extends ServerTool
             'permissions' => $schema->array()
                 ->description('The full permission set to apply.')
                 ->items($schema->string())
-                ->default([]),
+                ->required(),
             'idempotency_key' => $schema->string()
                 ->description('Optional unique key that makes retries safe.')
                 ->max(255),

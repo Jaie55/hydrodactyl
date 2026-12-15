@@ -30,6 +30,7 @@ class SetDockerImageTool extends ServerTool
 
         if ($original !== $image) {
             Activity::event('server:startup.image')
+                ->subject($server)
                 ->property(['old' => $original, 'new' => $image])
                 ->log();
         }

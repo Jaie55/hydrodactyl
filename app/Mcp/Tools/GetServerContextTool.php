@@ -12,6 +12,7 @@ use Pterodactyl\Models\Schedule;
 use Pterodactyl\Models\Permission;
 use Pterodactyl\Models\ActivityLog;
 use Pterodactyl\Mcp\Support\ServerAccess;
+use Pterodactyl\Mcp\Support\ServerActivity;
 use Pterodactyl\Mcp\Support\DaemonGateway;
 use Laravel\Mcp\Server\Attributes\Description;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -33,7 +34,7 @@ class GetServerContextTool extends ServerTool
     protected function execute(Request $request): Response|ResponseFactory
     {
         $user = $this->user($request);
-        $server = $this->server($request);
+        $server = $this->server($request, null, true);
         $server->loadMissing(['node', 'egg', 'allocation', 'allocations']);
 
         $canReadBackups = $user->can(Permission::ACTION_BACKUP_READ, $server);
@@ -101,10 +102,9 @@ class GetServerContextTool extends ServerTool
         $activity = [];
 
         if ($canReadActivity) {
-            $activity = $server->activity()
-                ->whereNotIn('activity_logs.event', ActivityLog::DISABLED_EVENTS)
+            $activity = ServerActivity::query($server)
                 ->with('actor')
-                ->orderByDesc('timestamp')
+                ->orderByDesc('activity_logs.timestamp')
                 ->limit(5)
                 ->get()
                 ->map(fn (ActivityLog $log) => [

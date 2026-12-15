@@ -41,7 +41,7 @@ class DeleteScheduleTool extends ServerTool
         $this->schedules->delete($schedule->id);
 
         Activity::event('server:schedule.delete')
-            ->subject($schedule)
+            ->subject($server, $schedule)
             ->property('name', $name)
             ->log();
 

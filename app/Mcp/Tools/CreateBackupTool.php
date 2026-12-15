@@ -71,7 +71,7 @@ class CreateBackupTool extends ServerTool
             ->handle($server, $name);
 
         Activity::event('server:backup.start')
-            ->subject($backup)
+            ->subject($server, $backup)
             ->property(['name' => $backup->name, 'locked' => $locked])
             ->log();
 

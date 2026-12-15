@@ -30,7 +30,7 @@ class SetPrimaryAllocationTool extends ServerTool
         $this->servers->update($server->id, ['allocation_id' => $allocation->id]);
 
         Activity::event('server:allocation.primary')
-            ->subject($allocation)
+            ->subject($server, $allocation)
             ->property('allocation', $allocation->toString())
             ->log();
 

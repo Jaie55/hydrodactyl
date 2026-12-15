@@ -30,7 +30,7 @@ class RunScheduleTool extends ServerTool
         $this->process->handle($schedule, true);
 
         Activity::event('server:schedule.execute')
-            ->subject($schedule)
+            ->subject($server, $schedule)
             ->property('name', $schedule->name)
             ->log();
 

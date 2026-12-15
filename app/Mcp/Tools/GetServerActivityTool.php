@@ -8,6 +8,7 @@ use Pterodactyl\Models\User;
 use Laravel\Mcp\ResponseFactory;
 use Pterodactyl\Models\Permission;
 use Pterodactyl\Models\ActivityLog;
+use Pterodactyl\Mcp\Support\ServerActivity;
 use Laravel\Mcp\Server\Attributes\Description;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
@@ -18,16 +19,16 @@ class GetServerActivityTool extends ServerTool
 {
     protected function execute(Request $request): Response|ResponseFactory
     {
+        $user = $this->user($request);
         $server = $this->server($request, Permission::ACTION_ACTIVITY_READ, true);
 
         $perPage = min(max((int) $request->get('per_page', 25), 1), 100);
         $page = max((int) $request->get('page', 1), 1);
         $event = $request->get('event');
 
-        $query = $server->activity()
-            ->whereNotIn('activity_logs.event', ActivityLog::DISABLED_EVENTS)
+        $query = ServerActivity::query($server)
             ->with('actor')
-            ->orderByDesc('timestamp');
+            ->orderByDesc('activity_logs.timestamp');
 
         if (is_string($event) && $event !== '') {
             $query->where('activity_logs.event', 'like', '%' . $event . '%');
@@ -45,7 +46,7 @@ class GetServerActivityTool extends ServerTool
                 'id' => $log->id,
                 'event' => $log->event,
                 'description' => $log->description,
-                'properties' => (object) ($log->properties?->toArray() ?? []),
+                'properties' => (object) ServerActivity::properties($log, $user),
                 'timestamp' => $log->timestamp->toAtomString(),
                 'is_api' => !is_null($log->api_key_id),
                 'actor' => $log->actor instanceof User ? [

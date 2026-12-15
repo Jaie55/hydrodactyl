@@ -7,6 +7,7 @@ use Laravel\Mcp\Response;
 use Laravel\Mcp\ResponseFactory;
 use Pterodactyl\Mcp\Support\ServerAccess;
 use Pterodactyl\Exceptions\DisplayException;
+use Illuminate\Support\Facades\Log;
 use Pterodactyl\Mcp\Support\ElytraJobAccess;
 use Laravel\Mcp\Server\Attributes\Description;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -25,7 +26,7 @@ class GetElytraJobTool extends ServerTool
     protected function execute(Request $request): Response|ResponseFactory
     {
         $user = $this->user($request);
-        $server = $this->server($request);
+        $server = $this->server($request, null, true);
 
         ElytraJobAccess::ensureElytra($server);
 
@@ -33,8 +34,11 @@ class GetElytraJobTool extends ServerTool
 
         try {
             $job = $this->jobs->getJobStatus($server, $jobId);
+        } catch (DisplayException $exception) {
+            throw $exception;
         } catch (\Throwable $exception) {
-            throw new DisplayException($exception->getMessage(), $exception);
+            Log::error('Failed to read an Elytra job from MCP.', ['server_id' => $server->id, 'job_id' => $jobId, 'error' => $exception->getMessage()]);
+            throw new DisplayException(__('exceptions.mcp.internal_error'), $exception);
         }
 
         if (is_null($job)) {

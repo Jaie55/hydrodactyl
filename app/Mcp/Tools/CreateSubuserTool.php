@@ -5,11 +5,13 @@ namespace Pterodactyl\Mcp\Tools;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\ResponseFactory;
+use Pterodactyl\Rules\Username;
 use Pterodactyl\Facades\Activity;
 use Pterodactyl\Models\Permission;
 use Pterodactyl\Mcp\Support\ServerAccess;
 use Pterodactyl\Mcp\Support\SubuserPresenter;
 use Laravel\Mcp\Server\Attributes\Description;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Pterodactyl\Mcp\Support\SubuserPermissions;
 use Pterodactyl\Services\Subusers\SubuserCreationService;
@@ -24,15 +26,28 @@ class CreateSubuserTool extends ServerTool
 
     protected function execute(Request $request): Response|ResponseFactory
     {
+        $user = $this->user($request);
         $server = $this->server($request, Permission::ACTION_USER_CREATE, true);
 
         $email = (string) $request->get('email');
-        $permissions = SubuserPermissions::clean((array) $request->get('permissions', []));
+        $emailRules = ['required', 'string', 'between:1,191'];
+
+        if (!preg_match('/^.+@.+\..+$/', $email)) {
+            $emailRules[] = new Username();
+        }
+
+        Validator::make(['email' => $email], ['email' => $emailRules], [
+            'email.p_username' => __('exceptions.subusers.invalid_username_hint'),
+        ])->validate();
+
+        $requested = (array) $request->get('permissions', []);
+        SubuserPermissions::ensureAssignable($user, $server, $requested);
+        $permissions = SubuserPermissions::clean($requested);
 
         $subuser = $this->subusers->handle($server, $email, $permissions);
 
         Activity::event('server:subuser.create')
-            ->subject($subuser->user)
+            ->subject($server, $subuser->user)
             ->property(['email' => $email, 'permissions' => $permissions])
             ->log();
 

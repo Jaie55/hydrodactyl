@@ -45,6 +45,14 @@ class RestoreBackupTool extends ServerTool
             ]);
         }
 
+        if (!is_null($server->status)) {
+            throw new DisplayException(__('exceptions.client.backups.restore_state_invalid'));
+        }
+
+        if (!$backup->is_successful && is_null($backup->completed_at)) {
+            throw new DisplayException(__('exceptions.client.backups.restore_failed'));
+        }
+
         if ($this->backups->isElytra($server)) {
             $result = $this->backups->submitElytra($server, 'backup_restore', [
                 'operation' => 'restore',
@@ -64,29 +72,21 @@ class RestoreBackupTool extends ServerTool
             ]);
         }
 
-        if (!is_null($server->status)) {
-            throw new DisplayException(__('exceptions.client.backups.restore_state_invalid'));
-        }
-
-        if (!$backup->is_successful && is_null($backup->completed_at)) {
-            throw new DisplayException(__('exceptions.client.backups.restore_failed'));
-        }
-
         $url = null;
         if ($backup->disk === BackupAdapter::S3) {
             $url = $this->downloads->handle($backup, $user);
         }
 
-        $server->update(['status' => Server::STATUS_RESTORING_BACKUP]);
-
-        $this->backups->daemon($server)
-            ->setServer($server)
-            ->restore($backup, $url, $truncate);
-
         Activity::event('server:backup.restore')
-            ->subject($backup)
+            ->subject($server, $backup)
             ->property(['name' => $backup->name, 'truncate' => $truncate])
-            ->log();
+            ->transaction(function () use ($server, $backup, $url, $truncate) {
+                $server->update(['status' => Server::STATUS_RESTORING_BACKUP]);
+
+                $this->backups->daemon($server)
+                    ->setServer($server)
+                    ->restore($backup, $url, $truncate);
+            });
 
         return Response::structured([
             'uuid' => $server->uuid,

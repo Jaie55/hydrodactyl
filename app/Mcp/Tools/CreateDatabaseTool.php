@@ -6,10 +6,12 @@ use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\ResponseFactory;
 use Pterodactyl\Facades\Activity;
+use Pterodactyl\Models\Database;
 use Pterodactyl\Models\Permission;
 use Pterodactyl\Mcp\Support\ServerAccess;
 use Laravel\Mcp\Server\Attributes\Description;
 use Pterodactyl\Mcp\Support\DatabasePresenter;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Pterodactyl\Services\Databases\DeployServerDatabaseService;
 
@@ -29,17 +31,18 @@ class CreateDatabaseTool extends ServerTool
         $user = $this->user($request);
         $server = $this->server($request, Permission::ACTION_DATABASE_CREATE, true);
 
-        $validated = $request->validate([
+        $validated = Validator::make([
+            'database' => $request->get('database'),
+            'remote' => $request->get('remote', '%'),
+        ], [
             'database' => ['required', 'alpha_dash', 'min:3', 'max:48'],
-            'remote' => ['sometimes', 'string'],
-        ]);
-
-        $validated['remote'] = $validated['remote'] ?? '%';
+            'remote' => Database::getRulesForField('remote'),
+        ])->validate();
 
         $database = $this->databases->handle($server, $validated);
 
         Activity::event('server:database.create')
-            ->subject($database)
+            ->subject($server, $database)
             ->property('name', $database->database)
             ->log();
 
@@ -60,7 +63,8 @@ class CreateDatabaseTool extends ServerTool
                 ->required(),
             'remote' => $schema->string()
                 ->description('Host the database accepts connections from. Defaults to %.')
-                ->default('%'),
+                ->default('%')
+                ->max(191),
             'idempotency_key' => $schema->string()
                 ->description('Optional unique key that makes retries safe.')
                 ->max(255),

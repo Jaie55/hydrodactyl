@@ -57,7 +57,7 @@ class DeleteBackupTool extends ServerTool
         $this->backups->deleter($server)->handle($backup);
 
         Activity::event('server:backup.delete')
-            ->subject($backup)
+            ->subject($server, $backup)
             ->property(['name' => $backup->name, 'failed' => !$backup->is_successful])
             ->log();
 

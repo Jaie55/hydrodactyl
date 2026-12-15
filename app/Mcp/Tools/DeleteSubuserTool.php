@@ -10,6 +10,7 @@ use Pterodactyl\Models\Permission;
 use Illuminate\Support\Facades\Log;
 use Pterodactyl\Mcp\Support\ServerAccess;
 use Pterodactyl\Mcp\Support\DaemonGateway;
+use Pterodactyl\Exceptions\DisplayException;
 use Laravel\Mcp\Server\Attributes\Description;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
@@ -26,19 +27,33 @@ class DeleteSubuserTool extends ServerTool
 
     protected function execute(Request $request): Response|ResponseFactory
     {
+        $user = $this->user($request);
         $server = $this->server($request, Permission::ACTION_USER_DELETE, true);
         $subuser = $this->access->subuser($server, (int) $request->get('subuser_id'));
+
+        if (
+            $subuser->user_id === $user->id
+            && !$user->root_admin
+            && $user->id !== $server->owner_id
+        ) {
+            throw new DisplayException(__('exceptions.subusers.editing_self'));
+        }
 
         $subuser->loadMissing('user');
         $email = $subuser->user->email;
 
         if ($this->dryRun($request)) {
-            return $this->dryRunResponse([
+            $preview = [
                 'uuid' => $server->uuid,
                 'subuser_id' => $subuser->id,
-                'email' => $email,
                 'status' => 'would_delete',
-            ]);
+            ];
+
+            if ($user->can(Permission::ACTION_USER_READ, $server)) {
+                $preview['email'] = $email;
+            }
+
+            return $this->dryRunResponse($preview);
         }
 
         $subuser->delete();
@@ -53,7 +68,7 @@ class DeleteSubuserTool extends ServerTool
         }
 
         Activity::event('server:subuser.delete')
-            ->subject($subuser->user)
+            ->subject($server, $subuser->user)
             ->property(['email' => $email, 'revoked' => $revoked])
             ->log();
 

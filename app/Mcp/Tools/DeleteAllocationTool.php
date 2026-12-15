@@ -48,7 +48,7 @@ class DeleteAllocationTool extends ServerTool
         ]);
 
         Activity::event('server:allocation.delete')
-            ->subject($allocation)
+            ->subject($server, $allocation)
             ->property('allocation', $address)
             ->log();
 

@@ -34,7 +34,7 @@ class RotateDatabasePasswordTool extends ServerTool
         $database->refresh();
 
         Activity::event('server:database.rotate-password')
-            ->subject($database)
+            ->subject($server, $database)
             ->property('name', $database->database)
             ->log();
 

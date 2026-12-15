@@ -26,7 +26,7 @@ class ToggleBackupLockTool extends ServerTool
         $backup->update(['is_locked' => !$backup->is_locked]);
 
         Activity::event($action)
-            ->subject($backup)
+            ->subject($server, $backup)
             ->property('name', $backup->name)
             ->log();
 

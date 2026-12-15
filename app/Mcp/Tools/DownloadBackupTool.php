@@ -31,7 +31,7 @@ class DownloadBackupTool extends ServerTool
         $url = $this->downloads->handle($backup, $user);
 
         Activity::event('server:backup.download')
-            ->subject($backup)
+            ->subject($server, $backup)
             ->property('name', $backup->name)
             ->log();
 

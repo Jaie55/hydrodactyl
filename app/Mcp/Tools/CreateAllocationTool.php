@@ -32,7 +32,7 @@ class CreateAllocationTool extends ServerTool
         $allocation = $this->allocations->handle($server);
 
         Activity::event('server:allocation.create')
-            ->subject($allocation)
+            ->subject($server, $allocation)
             ->property('allocation', $allocation->toString())
             ->log();
 

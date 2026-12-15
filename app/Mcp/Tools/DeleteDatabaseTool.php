@@ -41,7 +41,7 @@ class DeleteDatabaseTool extends ServerTool
         $this->databases->delete($database);
 
         Activity::event('server:database.delete')
-            ->subject($database)
+            ->subject($server, $database)
             ->property('name', $name)
             ->log();
 

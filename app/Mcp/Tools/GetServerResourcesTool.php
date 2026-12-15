@@ -23,7 +23,7 @@ class GetServerResourcesTool extends ServerTool
 
     protected function execute(Request $request): Response|ResponseFactory
     {
-        $server = $this->server($request);
+        $server = $this->server($request, null, true);
         $details = $this->daemon->server($server)->setServer($server)->getDetails();
 
         return Response::structured([

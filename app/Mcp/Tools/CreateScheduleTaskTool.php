@@ -78,7 +78,7 @@ class CreateScheduleTaskTool extends ServerTool
         });
 
         Activity::event('server:task.create')
-            ->subject($schedule, $task)
+            ->subject($server, $schedule, $task)
             ->property(['name' => $schedule->name, 'action' => $task->action, 'payload' => $task->payload])
             ->log();
 

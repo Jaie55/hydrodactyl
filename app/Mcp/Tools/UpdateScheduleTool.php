@@ -38,7 +38,7 @@ class UpdateScheduleTool extends ServerTool
         $this->schedules->update($schedule->id, $attributes);
 
         Activity::event('server:schedule.update')
-            ->subject($schedule)
+            ->subject($server, $schedule)
             ->property(['name' => $attributes['name'], 'active' => $attributes['is_active']])
             ->log();
 

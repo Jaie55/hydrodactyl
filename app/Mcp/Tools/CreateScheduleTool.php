@@ -36,7 +36,7 @@ class CreateScheduleTool extends ServerTool
         ]);
 
         Activity::event('server:schedule.create')
-            ->subject($schedule)
+            ->subject($server, $schedule)
             ->property('name', $schedule->name)
             ->log();
 

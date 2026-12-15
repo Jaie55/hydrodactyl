@@ -10,9 +10,11 @@ use Pterodactyl\Models\Permission;
 use Pterodactyl\Mcp\Support\ServerAccess;
 use Laravel\Mcp\Server\Attributes\Description;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
+use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
 use Pterodactyl\Services\Servers\EggAssignmentService;
 
 #[Description('Change the egg and nest used by a server.')]
+#[IsDestructive]
 class SetEggTool extends ServerTool
 {
     public function __construct(ServerAccess $access, private EggAssignmentService $eggs)
@@ -30,22 +32,34 @@ class SetEggTool extends ServerTool
 
         $originalEggId = $server->egg_id;
         $originalNestId = $server->nest_id;
+        $eggId = (int) $validated['egg_id'];
+        $nestId = (int) $validated['nest_id'];
 
-        $this->eggs->handle($server, (int) $validated['egg_id'], (int) $validated['nest_id']);
+        if ((int) $originalEggId === $eggId && (int) $originalNestId === $nestId) {
+            return Response::structured([
+                'uuid' => $server->uuid,
+                'egg_id' => $originalEggId,
+                'nest_id' => $originalNestId,
+                'status' => 'unchanged',
+            ]);
+        }
+
+        $this->eggs->handle($server, $eggId, $nestId);
 
         Activity::event('server:settings.egg')
+            ->subject($server)
             ->property([
                 'original_egg_id' => $originalEggId,
-                'new_egg_id' => (int) $validated['egg_id'],
+                'new_egg_id' => $eggId,
                 'original_nest_id' => $originalNestId,
-                'new_nest_id' => (int) $validated['nest_id'],
+                'new_nest_id' => $nestId,
             ])
             ->log();
 
         return Response::structured([
             'uuid' => $server->uuid,
-            'egg_id' => (int) $validated['egg_id'],
-            'nest_id' => (int) $validated['nest_id'],
+            'egg_id' => $eggId,
+            'nest_id' => $nestId,
             'status' => 'changed',
         ]);
     }

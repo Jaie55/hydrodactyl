@@ -63,7 +63,7 @@ class UpdateStartupVariableTool extends ServerTool
 
         if ($original !== $value) {
             Activity::event('server:startup.edit')
-                ->subject($variable)
+                ->subject($server, $variable)
                 ->property([
                     'variable' => $variable->env_variable,
                     'old' => $original,

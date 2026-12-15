@@ -13,16 +13,14 @@ use Laravel\Mcp\Server\Attributes\Description;
 use Pterodactyl\Services\Nodes\NodeJWTService;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
-use Pterodactyl\Services\Servers\GetUserPermissionsService;
 
-#[Description('Return a short-lived WebSocket URL and token for the live server console.')]
+#[Description('Return a short-lived, view-only WebSocket URL and token for the live server console.')]
 #[IsReadOnly]
 class GetServerConsoleTool extends ServerTool
 {
     public function __construct(
         ServerAccess $access,
         private NodeJWTService $jwt,
-        private GetUserPermissionsService $permissions,
     ) {
         parent::__construct($access);
     }
@@ -39,7 +37,7 @@ class GetServerConsoleTool extends ServerTool
             ->setUser($user)
             ->setClaims([
                 'server_uuid' => $server->uuid,
-                'permissions' => $this->permissions->handle($server, $user),
+                'permissions' => [Permission::ACTION_WEBSOCKET_CONNECT],
             ])
             ->setScopes(JwtScope::Websocket)
             ->handle($server->node, $user->id . $server->uuid);

@@ -22,7 +22,10 @@ class UpdateStartupCommandTool extends ServerTool
     protected function execute(Request $request): Response|ResponseFactory
     {
         $server = $this->server($request, Permission::ACTION_STARTUP_COMMAND, true);
-        $startup = (string) $request->get('startup');
+        $validated = $request->validate([
+            'startup' => ['required', 'string', 'min:1', 'max:10000'],
+        ]);
+        $startup = $validated['startup'];
 
         $server = $this->commands->handle($server, $startup);
 
@@ -41,6 +44,8 @@ class UpdateStartupCommandTool extends ServerTool
                 ->required(),
             'startup' => $schema->string()
                 ->description('The raw startup command, including variable placeholders.')
+                ->min(1)
+                ->max(10000)
                 ->required(),
             'idempotency_key' => $schema->string()
                 ->description('Optional unique key that makes retries safe.')

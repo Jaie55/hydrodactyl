@@ -42,12 +42,14 @@ class RenameServerTool extends ServerTool
 
         if ($server->name !== $name) {
             Activity::event('server:settings.rename')
+                ->subject($server)
                 ->property(['old' => $server->name, 'new' => $name])
                 ->log();
         }
 
         if ($server->description !== $description) {
             Activity::event('server:settings.description')
+                ->subject($server)
                 ->property(['old' => $server->description, 'new' => $description])
                 ->log();
         }

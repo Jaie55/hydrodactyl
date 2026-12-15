@@ -24,7 +24,7 @@ class ListElytraJobsTool extends ServerTool
     protected function execute(Request $request): Response|ResponseFactory
     {
         $user = $this->user($request);
-        $server = $this->server($request);
+        $server = $this->server($request, null, true);
 
         ElytraJobAccess::ensureElytra($server);
 

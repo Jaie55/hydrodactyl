@@ -27,7 +27,7 @@ class GetFileDownloadUrlTool extends ServerTool
     protected function execute(Request $request): Response|ResponseFactory
     {
         $user = $this->user($request);
-        $server = $this->server($request, Permission::ACTION_FILE_READ, true);
+        $server = $this->server($request, Permission::ACTION_FILE_READ_CONTENT, true);
         $request->validate([
             'file' => ['required', 'string', 'max:4096'],
         ]);

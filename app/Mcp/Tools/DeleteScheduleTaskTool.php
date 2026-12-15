@@ -49,7 +49,7 @@ class DeleteScheduleTaskTool extends ServerTool
         $this->sequence->shift($schedule, $sequenceId + 1, $maxSequenceId, -1);
 
         Activity::event('server:task.delete')
-            ->subject($schedule, $task)
+            ->subject($server, $schedule, $task)
             ->property('name', $schedule->name)
             ->log();
 

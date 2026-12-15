@@ -18,12 +18,16 @@ class UpdateAllocationTool extends ServerTool
         $server = $this->server($request, Permission::ACTION_ALLOCATION_UPDATE, true);
         $allocation = $this->access->allocation($server, (int) $request->get('allocation_id'));
 
+        $validated = $request->validate([
+            'notes' => ['nullable', 'string', 'max:255'],
+        ]);
+
         $original = $allocation->notes;
-        $allocation->forceFill(['notes' => $request->get('notes')])->save();
+        $allocation->forceFill(['notes' => $validated['notes'] ?? null])->save();
 
         if ($original !== $allocation->notes) {
             Activity::event('server:allocation.notes')
-                ->subject($allocation)
+                ->subject($server, $allocation)
                 ->property(['allocation' => $allocation->toString(), 'old' => $original, 'new' => $allocation->notes])
                 ->log();
         }
@@ -51,7 +55,8 @@ class UpdateAllocationTool extends ServerTool
                 ->description('The allocation ID, as returned by list-allocations.')
                 ->required(),
             'notes' => $schema->string()
-                ->description('The new notes for the allocation. Omit or pass null to clear them.'),
+                ->description('The new notes for the allocation. Omit or pass null to clear them.')
+                ->nullable(),
             'idempotency_key' => $schema->string()
                 ->description('Optional unique key that makes retries safe.')
                 ->max(255),
