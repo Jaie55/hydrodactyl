@@ -36,6 +36,11 @@ class EggDeletionService
             throw new HasChildrenException(__('exceptions.nest.egg.has_children'));
         }
 
+        $scriptChildren = $this->repository->findCountWhere([['copy_script_from', '=', $egg]]);
+        if ($scriptChildren > 0) {
+            throw new HasChildrenException(__('exceptions.nest.egg.has_script_children'));
+        }
+
         return $this->repository->delete($egg);
     }
 }

@@ -61,23 +61,38 @@ class UpdateNodeTool extends AdminTool
         }
 
         $rules = collect(Node::getRules())->only(array_keys($data))->all();
+        $validationData = $data;
+        $effectiveScheme = $data['scheme'] ?? $node->scheme;
 
-        if (array_key_exists('fqdn', $data)) {
-            $rules['fqdn'][] = Fqdn::make('scheme');
+        if (array_key_exists('fqdn', $data) || array_key_exists('scheme', $data)) {
+            $validationData['fqdn'] = $data['fqdn'] ?? $node->fqdn;
+            $validationData['scheme'] = $effectiveScheme;
+            $rules['fqdn'] = array_merge(Node::getRules()['fqdn'], [Fqdn::make('scheme')]);
         }
 
-        if (array_key_exists('internal_fqdn', $data)) {
-            $rules['internal_fqdn'] = ['nullable', 'string', Fqdn::make('scheme')];
+        if (array_key_exists('internal_fqdn', $data) || array_key_exists('scheme', $data)) {
+            $internalFqdn = $data['internal_fqdn'] ?? $node->internal_fqdn;
+
+            if (array_key_exists('internal_fqdn', $data) || !empty($internalFqdn)) {
+                $validationData['internal_fqdn'] = $internalFqdn;
+                $validationData['scheme'] = $effectiveScheme;
+                $rules['internal_fqdn'] = ['nullable', 'string', Fqdn::make('scheme')];
+            }
         }
 
         if (array_key_exists('daemonType', $data)) {
             $rules['daemonType'] = ['required', 'string', Rule::in(DaemonType::values())];
         }
 
-        $validated = Validator::make($data, $rules)->validate();
+        if (array_key_exists('daemonBase', $data)) {
+            $rules['daemonBase'][] = 'not_regex:/\.\./';
+        }
+
+        $validatedAll = Validator::make($validationData, $rules)->validate();
+        $validated = array_intersect_key($validatedAll, $data);
 
         /** @var Node $node */
-        $node = $this->nodes->handle($node, $validated, (bool) $request->get('reset_token', false));
+        $node = $this->nodes->handle($node, $validated, false);
 
         return Response::structured([
             'node' => AdminPresenter::node($node),
@@ -89,10 +104,10 @@ class UpdateNodeTool extends AdminTool
         return [
             'node' => $schema->union(['string', 'integer'])->description('Node ID or UUID.')->required(),
             'name' => $schema->string()->description('Node name.'),
-            'description' => $schema->string()->description('Optional description.'),
+            'description' => $schema->string()->description('Optional description.')->nullable(),
             'location_id' => $schema->integer()->description('Location ID.'),
             'fqdn' => $schema->string()->description('Public hostname or IP address.'),
-            'internal_fqdn' => $schema->string()->description('Internal hostname used by the panel.'),
+            'internal_fqdn' => $schema->string()->description('Internal hostname used by the panel.')->nullable(),
             'scheme' => $schema->string()->description('http or https.')->enum(['http', 'https']),
             'behind_proxy' => $schema->boolean()->description('Whether the node is behind a proxy.'),
             'public' => $schema->boolean()->description('Whether the node is public.'),
@@ -106,7 +121,6 @@ class UpdateNodeTool extends AdminTool
             'daemon_listen' => $schema->integer()->description('Daemon port.'),
             'daemon_base' => $schema->string()->description('Daemon data directory.'),
             'upload_size' => $schema->integer()->description('Maximum upload size in MiB.'),
-            'reset_token' => $schema->boolean()->description('Regenerate the daemon token.')->default(false),
             'idempotency_key' => $schema->string()
                 ->description('Optional unique key that makes retries safe.')
                 ->max(255),

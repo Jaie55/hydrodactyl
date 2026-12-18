@@ -6,6 +6,7 @@ use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Pterodactyl\Models\User;
 use Laravel\Mcp\ResponseFactory;
+use Pterodactyl\Exceptions\DisplayException;
 use Illuminate\Support\Facades\Validator;
 use Pterodactyl\Mcp\Support\ServerAccess;
 use Pterodactyl\Mcp\Support\AdminPresenter;
@@ -44,6 +45,15 @@ class UpdateUserTool extends AdminTool
             ->all();
 
         $validated = Validator::make($data, $rules)->validate();
+
+        if (
+            array_key_exists('root_admin', $validated)
+            && !$validated['root_admin']
+            && $user->root_admin
+            && User::query()->where('root_admin', true)->count() <= 1
+        ) {
+            throw new DisplayException(__('exceptions.mcp.last_root_admin'));
+        }
 
         /** @var User $user */
         $user = $this->users

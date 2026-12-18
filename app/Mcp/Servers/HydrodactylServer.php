@@ -123,6 +123,7 @@ use Pterodactyl\Mcp\Prompts\InspectDatabasePrompt;
 use Pterodactyl\Mcp\Support\HydrodactylToolSearch;
 use Pterodactyl\Mcp\Tools\GetCustomNavigationTool;
 use Pterodactyl\Mcp\Tools\ListNodeAllocationsTool;
+use Pterodactyl\Mcp\Tools\ResetNodeTokenTool;
 use Pterodactyl\Mcp\Tools\SetServerSuspensionTool;
 use Pterodactyl\Mcp\Tools\UpdateServerDetailsTool;
 use Pterodactyl\Mcp\Prompts\EditScheduleTaskPrompt;
@@ -248,6 +249,7 @@ class HydrodactylServer extends Server
         GetNodeTool::class,
         CreateNodeTool::class,
         UpdateNodeTool::class,
+        ResetNodeTokenTool::class,
         DeleteNodeTool::class,
         ListLocationsTool::class,
         CreateLocationTool::class,

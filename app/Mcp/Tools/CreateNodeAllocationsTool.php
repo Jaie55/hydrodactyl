@@ -34,7 +34,7 @@ class CreateNodeAllocationsTool extends AdminTool
 
         $ports = array_values(array_map('strval', $validated['allocation_ports']));
 
-        $this->allocations->handle($node, [
+        $result = $this->allocations->handle($node, [
             'allocation_ip' => $validated['allocation_ip'],
             'allocation_alias' => $validated['allocation_alias'] ?? null,
             'allocation_ports' => $ports,
@@ -45,6 +45,8 @@ class CreateNodeAllocationsTool extends AdminTool
             'ip' => $validated['allocation_ip'],
             'alias' => $validated['allocation_alias'] ?? null,
             'ports' => $ports,
+            'created' => $result['created'],
+            'skipped' => $result['skipped'],
             'status' => 'created',
         ]);
     }

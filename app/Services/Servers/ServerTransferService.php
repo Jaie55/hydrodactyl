@@ -4,6 +4,7 @@ namespace Pterodactyl\Services\Servers;
 
 use Carbon\CarbonImmutable;
 use Pterodactyl\Models\Server;
+use Pterodactyl\Models\Allocation;
 use Pterodactyl\Enums\Daemon\JwtScope;
 use Pterodactyl\Models\ServerTransfer;
 use Illuminate\Database\ConnectionInterface;
@@ -34,10 +35,25 @@ class ServerTransferService
      */
     public function handle(Server $server, int $nodeId, int $allocationId, array $additional = []): ServerTransfer
     {
+        if ((int) $server->node_id === $nodeId) {
+            throw new DisplayException(__('admin.server.exceptions.transfer_same_node'));
+        }
+
         $node = $this->nodeRepository->getNodeWithResourceUsage($nodeId);
 
         if (!$node->isViable($server->memory, $server->disk)) {
             throw new DisplayException(trans('admin.server.alerts.transfer_not_viable'));
+        }
+
+        $requestedAllocations = array_values(array_unique(array_map('intval', array_merge([$allocationId], $additional))));
+        $available = Allocation::query()
+            ->where('node_id', $nodeId)
+            ->whereNull('server_id')
+            ->whereIn('id', $requestedAllocations)
+            ->count();
+
+        if ($available !== count($requestedAllocations)) {
+            throw new DisplayException(__('admin.server.exceptions.transfer_allocation_unavailable'));
         }
 
         try {

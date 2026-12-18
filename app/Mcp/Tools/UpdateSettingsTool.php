@@ -60,13 +60,13 @@ class UpdateSettingsTool extends AdminTool
         $requestClass->merge($merged);
         $rules = $requestClass->rules();
 
-        $validated = Validator::make($merged, $rules)->validate();
+        $validator = Validator::make($merged, $rules);
+        $validated = $validator->validate();
+        $requestClass->setValidator($validator);
 
-        $store = array_intersect_key($validated, $values);
-
-        if ($group === 'passkeys') {
-            $store = $this->normalizePasskeySettings($store);
-        }
+        $store = in_array($group, ['captcha', 'passkeys'], true)
+            ? $requestClass->normalize()
+            : array_intersect_key($validated, $values);
 
         if ($group === 'mail' && empty($store['mail:mailers:smtp:password'] ?? null)) {
             unset($store['mail:mailers:smtp:password']);
@@ -203,37 +203,6 @@ class UpdateSettingsTool extends AdminTool
             'passkeys:relying_party_id' => (string) $this->config->get('passkeys.relying_party_id', ''),
             'passkeys:allowed_origins' => implode(', ', (array) $this->config->get('passkeys.allowed_origins', [])),
         ];
-    }
-
-    /**
-     * @param array<string, mixed> $values
-     *
-     * @return array<string, mixed>
-     */
-    private function normalizePasskeySettings(array $values): array
-    {
-        if (array_key_exists('passkeys:enabled', $values)) {
-            $values['passkeys:enabled'] = filter_var($values['passkeys:enabled'], FILTER_VALIDATE_BOOLEAN) ? 'true' : 'false';
-        }
-
-        if (array_key_exists('passkeys:max_per_user', $values)) {
-            $values['passkeys:max_per_user'] = (string) max(0, (int) $values['passkeys:max_per_user']);
-        }
-
-        if (array_key_exists('passkeys:relying_party_id', $values)) {
-            $values['passkeys:relying_party_id'] = strtolower(trim((string) $values['passkeys:relying_party_id']));
-        }
-
-        if (array_key_exists('passkeys:allowed_origins', $values)) {
-            $origins = array_values(array_filter(array_map(
-                fn (string $origin): string => rtrim(trim($origin), '/'),
-                explode(',', (string) $values['passkeys:allowed_origins']),
-            )));
-
-            $values['passkeys:allowed_origins'] = implode(', ', $origins);
-        }
-
-        return $values;
     }
 
     private function boolString(mixed $value): string

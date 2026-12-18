@@ -54,9 +54,9 @@ class UpdateLocationTool extends AdminTool
         return [
             'location' => $schema->union(['string', 'integer'])->description('Location ID or short code.')->required(),
             'short' => $schema->string()->description('Short location identifier.'),
-            'long' => $schema->string()->description('Long location name.'),
-            'region_flag' => $schema->string()->description('Two-letter ISO 3166-1 region code.'),
-            'region_name' => $schema->string()->description('Region display name.'),
+            'long' => $schema->string()->description('Long location name.')->nullable(),
+            'region_flag' => $schema->string()->description('Two-letter ISO 3166-1 region code.')->nullable(),
+            'region_name' => $schema->string()->description('Region display name.')->nullable(),
             'idempotency_key' => $schema->string()
                 ->description('Optional unique key that makes retries safe.')
                 ->max(255),

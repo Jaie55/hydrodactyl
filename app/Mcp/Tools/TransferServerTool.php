@@ -8,11 +8,14 @@ use Illuminate\Validation\Rule;
 use Laravel\Mcp\ResponseFactory;
 use Pterodactyl\Mcp\Support\ServerAccess;
 use Pterodactyl\Mcp\Support\AdminPresenter;
+use Pterodactyl\Exceptions\DisplayException;
 use Laravel\Mcp\Server\Attributes\Description;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
+use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
 use Pterodactyl\Services\Servers\ServerTransferService;
 
 #[Description('Transfer a server to another node. Requires a root administrator and a reachable daemon.')]
+#[IsDestructive]
 class TransferServerTool extends AdminTool
 {
     public function __construct(
@@ -43,6 +46,10 @@ class TransferServerTool extends AdminTool
                 Rule::exists('allocations', 'id')->where('node_id', $nodeId)->whereNull('server_id'),
             ],
         ]);
+
+        if ((int) $validated['node_id'] === (int) $server->node_id) {
+            throw new DisplayException(__('admin.server.exceptions.transfer_same_node'));
+        }
 
         if ($this->dryRun($request)) {
             return $this->dryRunResponse([

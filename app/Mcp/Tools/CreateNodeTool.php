@@ -55,6 +55,7 @@ class CreateNodeTool extends AdminTool
         $rules['fqdn'][] = Fqdn::make('scheme');
         $rules['internal_fqdn'] = ['nullable', 'string', Fqdn::make('scheme')];
         $rules['daemonType'] = ['required', 'string', Rule::in(DaemonType::values())];
+        $rules['daemonBase'][] = 'not_regex:/\.\./';
         $rules['location_id'] = ['required', 'numeric', 'exists:locations,id'];
 
         $validated = Validator::make($data, $rules)->validate();
@@ -71,10 +72,10 @@ class CreateNodeTool extends AdminTool
     {
         return [
             'name' => $schema->string()->description('Node name.')->required(),
-            'description' => $schema->string()->description('Optional description.'),
+            'description' => $schema->string()->description('Optional description.')->nullable(),
             'location_id' => $schema->integer()->description('Location ID.')->required(),
             'fqdn' => $schema->string()->description('Public hostname or IP address.')->required(),
-            'internal_fqdn' => $schema->string()->description('Internal hostname used by the panel.'),
+            'internal_fqdn' => $schema->string()->description('Internal hostname used by the panel.')->nullable(),
             'scheme' => $schema->string()->description('http or https.')->enum(['http', 'https'])->default('https'),
             'behind_proxy' => $schema->boolean()->description('Whether the node is behind a proxy.')->default(false),
             'public' => $schema->boolean()->description('Whether the node is public.')->default(true),

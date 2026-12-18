@@ -6,6 +6,7 @@ use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\ResponseFactory;
 use Pterodactyl\Models\DatabaseHost;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
 use Pterodactyl\Mcp\Support\ServerAccess;
 use Pterodactyl\Mcp\Support\AdminPresenter;
@@ -42,8 +43,18 @@ class CreateDatabaseHostTool extends AdminTool
         try {
             /** @var DatabaseHost $host */
             $host = $this->hosts->handle($validated);
+        } catch (DisplayException $exception) {
+            throw $exception;
         } catch (\Throwable $exception) {
-            throw new DisplayException($exception->getMessage(), $exception);
+            if ($exception instanceof \PDOException || $exception->getPrevious() instanceof \PDOException) {
+                throw new DisplayException(
+                    __('exceptions.databases.connection_error', ['error' => $exception->getMessage()]),
+                    $exception,
+                );
+            }
+
+            Log::error('Failed to create a database host from MCP.', ['error' => $exception->getMessage()]);
+            throw new DisplayException(__('exceptions.mcp.internal_error'), $exception);
         }
 
         return Response::structured([

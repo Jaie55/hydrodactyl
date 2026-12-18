@@ -47,7 +47,22 @@ class UpdateBrandingTool extends AdminTool
             'rewind' => $rewind === $missing ? null : $rewind,
         ], [
             'brand_color' => ['nullable', 'string', 'max:7', 'regex:/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/'],
-            'logo_url' => ['nullable', 'url', 'max:2048'],
+            'logo_url' => [
+                'nullable',
+                'string',
+                'max:2048',
+                function (string $attribute, mixed $value, \Closure $fail): void {
+                    if (!is_string($value) || $value === '') {
+                        return;
+                    }
+
+                    $scheme = strtolower((string) parse_url($value, PHP_URL_SCHEME));
+
+                    if (filter_var($value, FILTER_VALIDATE_URL) === false || !in_array($scheme, ['http', 'https'], true)) {
+                        $fail(__('validation.json_api.logo_url_invalid'));
+                    }
+                },
+            ],
             'logo_base64' => ['nullable', 'string'],
             'logo_filename' => ['nullable', 'string', 'max:255'],
             'remove_logo' => ['boolean'],
@@ -105,6 +120,12 @@ class UpdateBrandingTool extends AdminTool
     private function uploadedLogo(string $base64, string $filename): UploadedFile
     {
         $base64 = preg_replace('/^data:image\/[a-zA-Z0-9.+-]+;base64,/', '', $base64) ?? $base64;
+        $maxEncodedLength = intdiv(2048 * 1024 + 2, 3) * 4;
+
+        if (strlen($base64) > $maxEncodedLength) {
+            throw new DisplayException(__('validation.json_api.logo_max'));
+        }
+
         $content = base64_decode($base64, true);
 
         if ($content === false) {
@@ -117,7 +138,7 @@ class UpdateBrandingTool extends AdminTool
 
         $mime = (new \finfo(FILEINFO_MIME_TYPE))->buffer($content) ?: 'application/octet-stream';
 
-        if (str_contains(strtolower($content), '<svg')) {
+        if ($mime !== 'image/svg+xml' && $this->isSvgDocument($content)) {
             $mime = 'image/svg+xml';
         }
 
@@ -144,6 +165,17 @@ class UpdateBrandingTool extends AdminTool
         }
 
         return new UploadedFile($path, $name, $mime, null, true);
+    }
+
+    private function isSvgDocument(string $content): bool
+    {
+        if (!in_array((new \finfo(FILEINFO_MIME_TYPE))->buffer($content), ['image/svg+xml', 'text/xml', 'application/xml', 'text/plain', 'text/html'], true)) {
+            return false;
+        }
+
+        $content = ltrim(preg_replace('/^\xEF\xBB\xBF/', '', $content) ?? $content);
+
+        return preg_match('/^(?:<\?xml[^>]*>\s*)?(?:<!--.*?-->\s*)*<svg(?:\s|>)/is', $content) === 1;
     }
 
     public function schema(JsonSchema $schema): array

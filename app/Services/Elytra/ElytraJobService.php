@@ -7,6 +7,7 @@ use Pterodactyl\Models\User;
 use Pterodactyl\Models\Server;
 use Pterodactyl\Models\ElytraJob;
 use Illuminate\Support\Facades\Log;
+use Pterodactyl\Exceptions\DisplayException;
 use Pterodactyl\Contracts\Elytra\Job;
 use Pterodactyl\Repositories\Elytra\ElytraRepository;
 
@@ -126,11 +127,11 @@ class ElytraJobService
             ->first();
 
         if (!$job) {
-            throw new \Exception(__('exceptions.client.jobs.not_found'));
+            throw new DisplayException(__('exceptions.client.jobs.not_found'));
         }
 
         if (!in_array($job->status, [ElytraJob::STATUS_PENDING, ElytraJob::STATUS_SUBMITTED, ElytraJob::STATUS_RUNNING])) {
-            throw new \Exception(__('exceptions.elytra.cannot_cancel'));
+            throw new DisplayException(__('exceptions.elytra.cannot_cancel'));
         }
 
         $handler = $this->getJobHandler($job->job_type);
@@ -313,7 +314,7 @@ class ElytraJobService
     public function getJobHandler(string $jobType): Job
     {
         if (!isset($this->jobHandlers[$jobType])) {
-            throw new \Exception(__('exceptions.elytra.no_handler', ['type' => $jobType]));
+            throw new DisplayException(__('exceptions.elytra.no_handler', ['type' => $jobType]));
         }
 
         return $this->jobHandlers[$jobType];

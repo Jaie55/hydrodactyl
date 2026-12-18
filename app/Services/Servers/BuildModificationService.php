@@ -48,12 +48,13 @@ class BuildModificationService
             // them correctly on the server model.
             $merge = Arr::only($data, ['oom_disabled', 'exclude_from_resource_calculation', 'software_enabled', 'memory', 'overhead_memory', 'swap', 'io', 'cpu', 'threads', 'disk', 'allocation_id']);
 
-            $server->forceFill(array_merge($merge, [
-                'database_limit' => Arr::get($data, 'database_limit') === '' ? null : Arr::get($data, 'database_limit'),
-                'allocation_limit' => Arr::get($data, 'allocation_limit') === '' ? null : Arr::get($data, 'allocation_limit'),
-                'backup_limit' => Arr::get($data, 'backup_limit') === '' ? null : Arr::get($data, 'backup_limit'),
-                'backup_storage_limit' => Arr::get($data, 'backup_storage_limit') === '' ? null : Arr::get($data, 'backup_storage_limit'),
-            ]))->saveOrFail();
+            foreach (['database_limit', 'allocation_limit', 'backup_limit', 'backup_storage_limit'] as $limit) {
+                if (array_key_exists($limit, $data)) {
+                    $merge[$limit] = $data[$limit] === '' ? null : $data[$limit];
+                }
+            }
+
+            $server->forceFill($merge)->saveOrFail();
 
             return $server->refresh();
         });

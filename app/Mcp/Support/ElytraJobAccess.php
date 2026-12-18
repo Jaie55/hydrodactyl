@@ -15,11 +15,7 @@ class ElytraJobAccess
      */
     public static function handler(ElytraJobService $jobs, string $type): Job
     {
-        try {
-            return $jobs->getJobHandler($type);
-        } catch (\Throwable $exception) {
-            throw new DisplayException($exception->getMessage(), $exception);
-        }
+        return $jobs->getJobHandler($type);
     }
 
     /**

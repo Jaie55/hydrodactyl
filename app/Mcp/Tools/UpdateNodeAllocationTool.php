@@ -32,7 +32,7 @@ class UpdateNodeAllocationTool extends AdminTool
         ]);
 
         $this->allocations->update($allocation->id, [
-            'ip_alias' => empty($validated['alias']) ? null : $validated['alias'],
+            'ip_alias' => is_null($validated['alias']) ? null : $validated['alias'],
         ], false);
 
         return Response::structured([

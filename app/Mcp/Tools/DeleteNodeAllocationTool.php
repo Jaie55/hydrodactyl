@@ -6,6 +6,7 @@ use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\ResponseFactory;
 use Pterodactyl\Mcp\Support\ServerAccess;
+use Pterodactyl\Exceptions\DisplayException;
 use Laravel\Mcp\Server\Attributes\Description;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
@@ -27,6 +28,10 @@ class DeleteNodeAllocationTool extends AdminTool
         $this->admin($request);
         $node = $this->findNode($request->get('node'));
         $allocation = $this->findAllocation($node, (int) $request->get('allocation_id'));
+
+        if (!is_null($allocation->server_id)) {
+            throw new DisplayException(__('exceptions.allocations.server_using'));
+        }
 
         if ($this->dryRun($request)) {
             return $this->dryRunResponse([

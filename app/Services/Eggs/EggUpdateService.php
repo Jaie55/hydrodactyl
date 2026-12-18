@@ -25,9 +25,22 @@ class EggUpdateService
     public function handle(Egg $egg, array $data): void
     {
         if (!is_null(array_get($data, 'config_from'))) {
+            $configFrom = (int) array_get($data, 'config_from');
+            $visited = [$egg->id => true];
+            $current = $configFrom;
+
+            while ($current !== 0) {
+                if (isset($visited[$current])) {
+                    throw new NoParentConfigurationFoundException(__('exceptions.nest.egg.config_cycle'));
+                }
+
+                $visited[$current] = true;
+                $current = (int) (Egg::query()->whereKey($current)->value('config_from') ?? 0);
+            }
+
             $results = $this->repository->findCountWhere([
                 ['nest_id', '=', $egg->nest_id],
-                ['id', '=', array_get($data, 'config_from')],
+                ['id', '=', $configFrom],
             ]);
 
             if ($results !== 1) {

@@ -55,7 +55,11 @@ class UpdateServerBuildTool extends AdminTool
         $rules['description'] = ['nullable', 'string'];
 
         if (array_key_exists('allocation_id', $data)) {
-            $rules['allocation_id'] = ['required', 'integer', Rule::exists('allocations', 'id')];
+            $rules['allocation_id'] = [
+                'required',
+                'integer',
+                Rule::exists('allocations', 'id')->where('node_id', $server->node_id),
+            ];
         }
 
         $rules['add_allocations'] = ['sometimes', 'array'];

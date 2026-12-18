@@ -74,7 +74,8 @@ class UpdateCustomNavigationTool extends AdminTool
                     'url' => $schema->string()->description('Internal path or HTTP(S) URL.'),
                     'icon' => $schema->string()->description('Icon name.')->enum(self::ICONS),
                 ])->withoutAdditionalProperties())
-                ->max(3),
+                ->max(3)
+                ->required(),
             'idempotency_key' => $schema->string()
                 ->description('Optional unique key that makes retries safe.')
                 ->max(255),

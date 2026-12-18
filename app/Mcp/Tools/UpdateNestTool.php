@@ -59,7 +59,7 @@ class UpdateNestTool extends AdminTool
         return [
             'nest' => $schema->union(['string', 'integer'])->description('Nest ID or UUID.')->required(),
             'name' => $schema->string()->description('Nest name.'),
-            'description' => $schema->string()->description('Optional description.'),
+            'description' => $schema->string()->description('Optional description.')->nullable(),
             'idempotency_key' => $schema->string()
                 ->description('Optional unique key that makes retries safe.')
                 ->max(255),
