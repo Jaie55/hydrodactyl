@@ -145,8 +145,8 @@ const AccountApiContainer = () => {
                         <VirtualizedList
                             items={keys}
                             renderItem={(key) => {
-                                const scopes = key.mcpScopes ?? [];
-                                const fullAccess = scopes.length === 4;
+                                const scopes = key.mcpScopes;
+                                const fullAccess = scopes?.length === 4;
 
                                 return (
                                     <div className='flex items-center justify-between'>
@@ -163,14 +163,16 @@ const AccountApiContainer = () => {
                                                 )}
                                             </div>
                                             <div className='flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-large text-text/20'>
-                                                {scopes.length > 0 && (
-                                                    <span>
-                                                        {t('ui.account.api_keys.scopes_label')}{' '}
-                                                        {fullAccess
+                                                <span>
+                                                    {t('ui.account.api_keys.scopes_label')}{' '}
+                                                    {scopes === null
+                                                        ? t('ui.account.api_keys.scope_legacy_full')
+                                                        : scopes.length === 0
+                                                          ? t('ui.account.api_keys.scope_none')
+                                                          : fullAccess
                                                             ? t('ui.account.api_keys.scope_full')
                                                             : scopes.map((scope) => t(mcpScopeKey(scope))).join(', ')}
-                                                    </span>
-                                                )}
+                                                </span>
                                                 <span>
                                                     {t('ui.account.api_keys.last_used')}{' '}
                                                     {key.lastUsedAt

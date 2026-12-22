@@ -1039,7 +1039,9 @@
                 "default_allocation_not_found": "Die angeforderte Standardbelegung wurde unter den Belegungen dieses Servers nicht gefunden.",
                 "failed_install_state": "Dieser Server befindet sich in einem fehlgeschlagenen Installationszustand und kann nicht wiederhergestellt werden. Bitte löschen Sie den Server und erstellen Sie ihn neu.",
                 "marked_as_failed": "Dieser Server ist als fehlgeschlagene vorherige Installation gekennzeichnet. Der aktuelle Status kann in diesem Zustand nicht umgeschaltet werden.",
-                "no_new_default_allocation": "Sie versuchen, die Standardbelegung dieses Servers zu löschen, aber es ist keine Ersatzbelegung vorhanden."
+                "no_new_default_allocation": "Sie versuchen, die Standardbelegung dieses Servers zu löschen, aber es ist keine Ersatzbelegung vorhanden.",
+                "transfer_same_node": "Der Server befindet sich bereits auf dem ausgewählten Node.",
+                "transfer_allocation_unavailable": "Die ausgewählte Zuweisung ist auf dem Ziel-Node nicht verfügbar."
             },
             "index": {
                 "active": "Aktiv",
@@ -2131,7 +2133,9 @@
             "operation_in_progress": "Für diesen Server läuft derzeit ein anderer Vorgang. Bitte warten Sie, bis er abgeschlossen ist.",
             "server_missing": "In den Anfrageparametern wurde keine Server-Ressource gefunden.",
             "server_not_installed": "Der Zugriff auf diese Ressource ist aufgrund des aktuellen Installationszustands nicht gestattet.",
-            "server_resource_not_found": "Für diesen Server wurde die angeforderte Ressource nicht gefunden."
+            "server_resource_not_found": "Für diesen Server wurde die angeforderte Ressource nicht gefunden.",
+            "mcp_account_api_key_required": "Der MCP-Endpunkt erfordert einen persönlichen Konto-API-Schlüssel, der als Bearer-Token gesendet wird.",
+            "mcp_only_key_restricted": "Dieser API-Schlüssel ist auf MCP beschränkt und kann nicht mit der Client-API verwendet werden. Erstellen Sie einen separaten Konto-API-Schlüssel für die Client-API."
         },
         "nest": {
             "delete_has_servers": "Ein Nest mit aktiven Servern, die ihm zugeordnet sind, kann nicht aus dem Panel gelöscht werden.",
@@ -2139,7 +2143,9 @@
                 "delete_has_servers": "Ein Egg mit aktiven Servern, die ihm zugeordnet sind, kann nicht aus dem Panel gelöscht werden.",
                 "has_children": "Dieses Egg ist dem einen oder anderen Egg übergeordnet. Bitte löschen Sie diese Eggs, bevor Sie dieses Egg löschen.",
                 "invalid_copy_id": "Das zum Kopieren eines Skripts ausgewählte Egg existiert nicht oder kopiert ein Skript selbst.",
-                "must_be_child": "Die Anweisung „Copy Settings From“ für dieses Egg muss eine Unteroption des ausgewählten Nests sein."
+                "must_be_child": "Die Anweisung „Copy Settings From“ für dieses Egg muss eine Unteroption des ausgewählten Nests sein.",
+                "config_cycle": "Die Anweisung „Einstellungen kopieren von“ darf nicht auf das Egg selbst verweisen oder einen Zyklus bilden.",
+                "has_script_children": "Andere Eggs verwenden dieses Egg als Skriptquelle. Entfernen Sie diese Verweise, bevor Sie es löschen."
             },
             "importer": {
                 "file_error": "Die angegebene JSON-Datei war nicht gültig.",
@@ -2152,7 +2158,8 @@
                 "env_not_unique": "Die Umgebungsvariable :name muss für dieses Egg eindeutig sein.",
                 "protected_name": "Der geschützte Name :name kann nicht für diese Umgebungsvariable verwendet werden.",
                 "reserved_name": "Die Umgebungsvariable :name ist geschützt und kann keiner Variable zugewiesen werden."
-            }
+            },
+            "delete_has_eggs": "Ein Nest mit Eggs kann nicht gelöscht werden. Löschen Sie zuerst seine Eggs."
         },
         "node": {
             "daemon_off_config_updated": "Die Daemon-Konfiguration <strong>wurde aktualisiert</strong>, es trat jedoch ein Fehler beim Versuch auf, die Konfigurationsdatei auf dem Daemon automatisch zu aktualisieren. Sie müssen die Konfigurationsdatei (config.yml) manuell aktualisieren, damit der Daemon diese Änderungen übernimmt.",
@@ -2291,6 +2298,48 @@
         },
         "users": {
             "node_revocation_failed": "Schlüssel auf <a href=\":link\">Knoten #:node</a> konnten nicht widerrufen werden. :error"
+        },
+        "mcp": {
+            "account_required": "Dieses Werkzeug erfordert ein authentifiziertes Konto.",
+            "admin_required": "Dieses Werkzeug erfordert ein Root-Administratorkonto.",
+            "admin_scope_root_only": "Nur Root-Administratoren können API-Schlüssel mit dem MCP-Bereich „admin“ erstellen.",
+            "allocation_not_found": "Zuweisung für diesen Server nicht gefunden.",
+            "backup_not_found": "Backup für diesen Server nicht gefunden.",
+            "cannot_delete_self": "Sie können Ihr eigenes Konto nicht löschen.",
+            "content_too_large": "Der Inhalt überschreitet die maximale Bearbeitungsgröße von :bytes Bytes.",
+            "database_not_found": "Datenbank für diesen Server nicht gefunden.",
+            "database_host_not_found": "Datenbank-Host nicht gefunden.",
+            "egg_nest_mismatch": "Das Egg gehört nicht zum angeforderten Nest.",
+            "egg_not_found": "Egg nicht gefunden.",
+            "egg_variable_not_found": "Variable für dieses Egg nicht gefunden.",
+            "elytra_only": "Dieses Werkzeug ist nur für Server verfügbar, die auf dem Elytra-Daemon laufen.",
+            "empty_command": "Der Befehl darf nicht leer sein.",
+            "files_required": "Es muss mindestens eine Datei oder ein Verzeichnis angegeben werden.",
+            "dry_run": "Dies ist eine Vorschau. Es wurden keine Änderungen vorgenommen.",
+            "idempotency_in_progress": "Eine Anfrage mit diesem Idempotenzschlüssel läuft bereits. Bitte versuchen Sie es bald erneut.",
+            "idempotency_key_invalid": "Der Idempotenzschlüssel ist ungültig.",
+            "invalid_power_signal": "Ungültiges Energie-Signal. Verwenden Sie start, stop, restart oder kill.",
+            "job_not_found": "Job für diesen Server nicht gefunden.",
+            "job_operation_unavailable": "Dieser Job unterstützt diesen Vorgang über MCP nicht.",
+            "location_not_found": "Standort nicht gefunden.",
+            "logs_missing": "In /logs wurden keine Protokolldateien gefunden. Geben Sie einen expliziten Pfad an, um eine andere Datei zu lesen.",
+            "mount_not_found": "Mount nicht gefunden.",
+            "nest_not_found": "Nest nicht gefunden.",
+            "node_allocation_not_found": "Zuweisung für diesen Node nicht gefunden.",
+            "node_not_found": "Node nicht gefunden.",
+            "permission_denied": "Sie haben nicht die Berechtigung [:permission] für diesen Server.",
+            "root_admin_only": "Nur Root-Administratoren können alle Server im Panel auflisten.",
+            "schedule_not_found": "Zeitplan für diesen Server nicht gefunden.",
+            "scope_denied": "Dieser API-Schlüssel darf keine :scope-Werkzeuge verwenden.",
+            "server_not_found": "Server nicht gefunden oder Sie haben keinen Zugriff darauf.",
+            "server_offline": "Der Server ist offline und kann keine Konsolenbefehle annehmen.",
+            "settings_group_invalid": "Die Einstellungsgruppe muss eine der folgenden sein: general, advanced, mcp, mail, captcha, passkeys.",
+            "subuser_not_found": "Unterbenutzer für diesen Server nicht gefunden.",
+            "task_not_found": "Aufgabe für diesen Zeitplan nicht gefunden.",
+            "user_not_found": "Benutzer nicht gefunden.",
+            "last_root_admin": "Dem letzten Root-Administrator kann der Root-Administratorzugriff nicht entzogen werden.",
+            "mount_in_use": "Der Mount ist noch einem oder mehreren Servern zugewiesen. Trennen Sie ihn vor dem Löschen von ihnen.",
+            "internal_error": "Der Vorgang konnte nicht abgeschlossen werden. Prüfen Sie die Panel-Protokolle für Details."
         }
     },
     "Hello!": "Hallo!",
@@ -2603,7 +2652,38 @@
                 "last_used": "Zuletzt verwendet:",
                 "modal_description": "Der von Ihnen angeforderte API-Schlüssel wird unten angezeigt. Bitte bewahren Sie ihn an einem sicheren Ort auf, da er nicht erneut angezeigt wird.",
                 "modal_title": "Ihr API-Schlüssel",
-                "title": "API-Schlüssel"
+                "title": "API-Schlüssel",
+                "mcp_advanced_details": "Erweiterte Details",
+                "mcp_advanced_label": "MCP",
+                "mcp_config_label": "MCP-Client-Konfiguration:",
+                "mcp_toggle_helper": "Nur wenn dieser Schlüssel mit einem KI-Agenten verwendet wird.",
+                "mcp_only_badge": "MCP",
+                "mcp_only_note": "Dieser Schlüssel wird von der Client-API abgelehnt und funktioniert nur mit MCP.",
+                "mcp_connect_helper": "MCP-kompatible KI-Agenten wie Claude, Cursor oder VS Code können Ihre Server im Chat prüfen und verwalten. Kopieren Sie die Anweisung, fügen Sie sie in den Agenten ein und geben Sie ihm einen API-Schlüssel, wenn er danach fragt.",
+                "mcp_connect_note": "Der API-Schlüssel bestimmt, was der Agent tun kann. Erstellen Sie ihn unter API-Schlüssel und aktivieren Sie MCP; der Schlüssel wird automatisch auf MCP beschränkt. Gewähren Sie nur die benötigten Berechtigungen.",
+                "mcp_connect_title": "KI-Agenten verbinden",
+                "mcp_copy_prompt": "Anweisung kopieren",
+                "mcp_copy_value": "Kopieren",
+                "mcp_details_helper": "Verwenden Sie diese Werte, um Ihren MCP-Client manuell zu konfigurieren.",
+                "mcp_details_title": "MCP-Serverdetails",
+                "mcp_disabled": "MCP wurde vom Panel-Administrator deaktiviert.",
+                "mcp_endpoint_title": "MCP-Endpunkt",
+                "mcp_prompt": "Fügen Sie einen Streamable-HTTP-MCP-Server namens \"{name}\" unter {url} zu meiner Benutzer-MCP-Konfiguration auf diesem PC hinzu. Er authentifiziert sich mit einem reinen MCP-Konto-API-Schlüssel, der als Bearer-Token gesendet wird; fragen Sie mich vor dem Hinzufügen nach dem Schlüssel. Wenn Sie MCP-Server nicht direkt konfigurieren können, zeigen Sie mir, wo ich ihn manuell hinzufügen kann.",
+                "mcp_prompt_with_key": "Fügen Sie einen Streamable-HTTP-MCP-Server namens \"{name}\" unter {url} zu meiner Benutzer-MCP-Konfiguration auf diesem PC hinzu. Verwenden Sie einen reinen MCP-Konto-API-Schlüssel und senden Sie den Header \"Authorization: Bearer {key}\" bei jeder Anfrage. Wenn Sie MCP-Server nicht direkt konfigurieren können, zeigen Sie mir, wo ich ihn manuell hinzufügen kann.",
+                "mcp_scopes_helper": "Wählen Sie nur die Berechtigungen aus, die der Agent benötigt. Der Schlüssel wird auf MCP beschränkt.",
+                "mcp_server_name_label": "Servername",
+                "mcp_server_url_label": "HTTP-URL",
+                "mcp_settings_hint": "Um Ihren KI-Agenten zu verbinden, gehen Sie zu Einstellungen → KI-Agenten verbinden.",
+                "mcp_transport_label": "Transport",
+                "mcp_transport_value": "Streamable HTTP",
+                "scope_admin": "Panel-Verwaltung",
+                "scope_destructive": "Destruktiv",
+                "scope_full": "Vollzugriff",
+                "scope_read": "Lesen",
+                "scope_write": "Schreiben",
+                "scope_none": "Kein MCP-Zugriff",
+                "scope_legacy_full": "Vollständiger Alt-Zugriff",
+                "scopes_label": "KI-Agent-Zugriff:"
             },
             "email": {
                 "invalid": "Geben Sie eine gültige E-Mail-Adresse ein.",
@@ -3675,7 +3755,11 @@
                 "upload_logo": "Logo hochladen",
                 "upload_logo_title": "Neues Logo hochladen",
                 "url_hint": "Geben Sie einen direkten Link zu einem Bild ein, das woanders gehostet wird.",
-                "use_logo": "Klicken Sie, um dieses Logo zu verwenden"
+                "use_logo": "Klicken Sie, um dieses Logo zu verwenden",
+                "tab_mcp": "MCP",
+                "mcp_hint": "Aktivieren Sie den Model-Context-Protocol-Endpunkt unter /mcp. Erstellen Sie einen Konto-API-Schlüssel unter Konto > API-Schlüssel. Root-Administratoren können den Bereich Verwaltung hinzufügen, um die Admin-Werkzeuge bereitzustellen.",
+                "mcp_endpoint_label": "Endpunkt",
+                "mcp_title": "MCP-Server"
             },
             "system_info": {
                 "cpu_cores": "CPU-Kerne",
@@ -5511,7 +5595,8 @@
             "variable_id": "Variablen-ID",
             "variable_value": "Variablenwert",
             "version_id": "Versions-ID",
-            "version_name": "Versionsname"
+            "version_name": "Versionsname",
+            "pterodactyl:mcp:enabled": "MCP-Server aktiviert"
         },
         "before": "Das Feld :attribute muss ein Datum vor :date sein.",
         "before_or_equal": "Das Feld :attribute muss ein Datum vor oder gleich :date sein.",
@@ -5613,7 +5698,8 @@
         "webhook": {
             "invalid_protocol": "Ungültiges Protokoll",
             "type_not_allowed": "Webhook-Typ nicht erlaubt"
-        }
+        },
+        "not_regex": "Das Format des Feldes :attribute ist ungültig."
     },
     "Whoops!": "Hoppla!"
 }

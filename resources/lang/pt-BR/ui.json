@@ -1039,7 +1039,9 @@
                 "default_allocation_not_found": "A alocação padrão solicitada não foi encontrada nas alocações deste servidor.",
                 "failed_install_state": "Este servidor está com falha de instalação e não pode ser recuperado. Exclua e crie o servidor novamente.",
                 "marked_as_failed": "Este servidor foi marcado com falha em uma instalação anterior. O status atual não pode ser alterado nesta situação.",
-                "no_new_default_allocation": "Você está tentando excluir a alocação padrão deste servidor, mas não há outra alocação para substituí-la."
+                "no_new_default_allocation": "Você está tentando excluir a alocação padrão deste servidor, mas não há outra alocação para substituí-la.",
+                "transfer_same_node": "O servidor já está no node selecionado.",
+                "transfer_allocation_unavailable": "A alocação selecionada não está disponível no node de destino."
             },
             "index": {
                 "active": "Ativo",
@@ -2131,7 +2133,9 @@
             "operation_in_progress": "Outra operação está em andamento neste servidor. Aguarde sua conclusão.",
             "server_missing": "Nenhum recurso de servidor foi encontrado nos parâmetros da requisição.",
             "server_not_installed": "O acesso a este recurso não é permitido no estado atual da instalação.",
-            "server_resource_not_found": "O recurso solicitado não foi encontrado neste servidor."
+            "server_resource_not_found": "O recurso solicitado não foi encontrado neste servidor.",
+            "mcp_account_api_key_required": "O endpoint MCP requer uma chave de API pessoal da conta enviada como token Bearer.",
+            "mcp_only_key_restricted": "Esta chave de API é restrita ao MCP e não pode ser usada na API do cliente. Crie uma chave de API da conta separada para a API do cliente."
         },
         "nest": {
             "delete_has_servers": "Um nest com servidores ativos vinculados não pode ser excluído do painel.",
@@ -2139,7 +2143,9 @@
                 "delete_has_servers": "Um egg com servidores ativos vinculados não pode ser excluído do painel.",
                 "has_children": "Este egg é usado como origem por outros eggs. Exclua esses eggs antes de excluir este.",
                 "invalid_copy_id": "O egg selecionado como origem da cópia do script não existe ou também está copiando um script.",
-                "must_be_child": "A opção \"Copiar configurações de\" deste egg deve pertencer ao nest selecionado."
+                "must_be_child": "A opção \"Copiar configurações de\" deste egg deve pertencer ao nest selecionado.",
+                "config_cycle": "A diretiva \"Copiar configurações de\" não pode apontar para o próprio egg nem criar um ciclo.",
+                "has_script_children": "Outros eggs usam este egg como origem do script. Remova essas referências antes de excluí-lo."
             },
             "importer": {
                 "file_error": "O arquivo JSON fornecido é inválido.",
@@ -2152,7 +2158,8 @@
                 "env_not_unique": "A variável de ambiente :name deve ser exclusiva deste egg.",
                 "protected_name": "Não é possível usar o nome protegido :name nesta variável de ambiente.",
                 "reserved_name": "A variável de ambiente :name é protegida e não pode ser atribuída a uma variável."
-            }
+            },
+            "delete_has_eggs": "Não é possível excluir um nest que possui eggs. Exclua os eggs primeiro."
         },
         "node": {
             "daemon_off_config_updated": "A configuração do daemon <strong>foi atualizada</strong>, mas ocorreu um erro ao atualizar automaticamente o arquivo de configuração no daemon. Atualize manualmente o arquivo de configuração (config.yml) do daemon para aplicar as alterações.",
@@ -2291,6 +2298,48 @@
         },
         "users": {
             "node_revocation_failed": "Falha ao revogar as chaves do <a href=\":link\">nó #:node</a>. :error"
+        },
+        "mcp": {
+            "account_required": "Esta ferramenta requer uma conta autenticada.",
+            "admin_required": "Esta ferramenta requer uma conta de administrador raiz.",
+            "admin_scope_root_only": "Apenas administradores raiz podem criar chaves de API com o escopo admin do MCP.",
+            "allocation_not_found": "Alocação não encontrada para este servidor.",
+            "backup_not_found": "Backup não encontrado para este servidor.",
+            "cannot_delete_self": "Você não pode excluir sua própria conta.",
+            "content_too_large": "O conteúdo excede o tamanho máximo de edição de :bytes bytes.",
+            "database_not_found": "Banco de dados não encontrado para este servidor.",
+            "database_host_not_found": "Host de banco de dados não encontrado.",
+            "egg_nest_mismatch": "O egg não pertence ao nest solicitado.",
+            "egg_not_found": "Egg não encontrado.",
+            "egg_variable_not_found": "Variável não encontrada para este egg.",
+            "elytra_only": "Esta ferramenta só está disponível para servidores executados no daemon Elytra.",
+            "empty_command": "O comando não pode estar vazio.",
+            "files_required": "Pelo menos um arquivo ou diretório deve ser especificado.",
+            "dry_run": "Esta é uma pré-visualização. Nenhuma alteração foi feita.",
+            "idempotency_in_progress": "Já existe uma requisição em andamento com esta chave de idempotência. Tente novamente em breve.",
+            "idempotency_key_invalid": "A chave de idempotência é inválida.",
+            "invalid_power_signal": "Sinal de energia inválido. Use start, stop, restart ou kill.",
+            "job_not_found": "Trabalho não encontrado para este servidor.",
+            "job_operation_unavailable": "Este trabalho não suporta essa operação via MCP.",
+            "location_not_found": "Localização não encontrada.",
+            "logs_missing": "Nenhum arquivo de log foi encontrado em /logs. Informe um caminho explícito para ler outro arquivo.",
+            "mount_not_found": "Montagem não encontrada.",
+            "nest_not_found": "Nest não encontrado.",
+            "node_allocation_not_found": "Alocação não encontrada para este node.",
+            "node_not_found": "Node não encontrado.",
+            "permission_denied": "Você não tem a permissão [:permission] para este servidor.",
+            "root_admin_only": "Apenas administradores raiz podem listar todos os servidores do painel.",
+            "schedule_not_found": "Agendamento não encontrado para este servidor.",
+            "scope_denied": "Esta chave de API não tem permissão para usar ferramentas :scope.",
+            "server_not_found": "Servidor não encontrado ou você não tem acesso a ele.",
+            "server_offline": "O servidor está offline e não pode aceitar comandos do console.",
+            "settings_group_invalid": "O grupo de configurações deve ser um de: general, advanced, mcp, mail, captcha, passkeys.",
+            "subuser_not_found": "Subusuário não encontrado para este servidor.",
+            "task_not_found": "Tarefa não encontrada para este agendamento.",
+            "user_not_found": "Usuário não encontrado.",
+            "last_root_admin": "O último administrador raiz não pode perder o acesso de administrador raiz.",
+            "mount_in_use": "A montagem ainda está atribuída a um ou mais servidores. Desvincule-a deles antes de excluí-la.",
+            "internal_error": "A operação não pôde ser concluída. Verifique os logs do painel para mais detalhes."
         }
     },
     "Hello!": "Olá!",
@@ -2603,7 +2652,38 @@
                 "last_used": "Último uso:",
                 "modal_description": "A chave de API solicitada está abaixo. Guarde-a em um local seguro, pois ela não será exibida novamente.",
                 "modal_title": "Sua chave de API",
-                "title": "Chave de API"
+                "title": "Chave de API",
+                "mcp_advanced_details": "Detalhes avançados",
+                "mcp_advanced_label": "MCP",
+                "mcp_config_label": "Configuração do cliente MCP:",
+                "mcp_toggle_helper": "Somente se esta chave for usada com um agente de IA.",
+                "mcp_only_badge": "MCP",
+                "mcp_only_note": "Esta chave será rejeitada pela API do cliente e só funcionará com MCP.",
+                "mcp_connect_helper": "Agentes de IA compatíveis com MCP, como Claude, Cursor ou VS Code, podem inspecionar e gerenciar seus servidores pelo chat. Copie o prompt, cole no agente e forneça uma chave de API quando ele pedir.",
+                "mcp_connect_note": "A chave de API decide o que o agente pode fazer. Crie-a em Chaves de API e ative o MCP; a chave se torna automaticamente somente MCP. Conceda apenas as permissões necessárias.",
+                "mcp_connect_title": "Conecte seu agente de IA",
+                "mcp_copy_prompt": "Copiar prompt",
+                "mcp_copy_value": "Copiar",
+                "mcp_details_helper": "Use estes valores para configurar seu cliente MCP manualmente.",
+                "mcp_details_title": "Detalhes do servidor MCP",
+                "mcp_disabled": "O MCP está desativado pelo administrador do painel.",
+                "mcp_endpoint_title": "Endpoint MCP",
+                "mcp_prompt": "Adicione um servidor MCP Streamable HTTP chamado \"{name}\" em {url} à minha configuração MCP de usuário neste PC. Ele se autentica com uma chave de API de conta somente MCP enviada como token Bearer; peça-me a chave antes de adicioná-lo. Se você não puder configurar servidores MCP diretamente, mostre-me onde adicioná-lo manualmente.",
+                "mcp_prompt_with_key": "Adicione um servidor MCP Streamable HTTP chamado \"{name}\" em {url} à minha configuração MCP de usuário neste PC. Use uma chave de API de conta somente MCP e envie o cabeçalho \"Authorization: Bearer {key}\" em cada requisição. Se você não puder configurar servidores MCP diretamente, mostre-me onde adicioná-lo manualmente.",
+                "mcp_scopes_helper": "Selecione apenas as permissões que o agente precisa. A chave ficará restrita ao MCP.",
+                "mcp_server_name_label": "Nome do servidor",
+                "mcp_server_url_label": "URL HTTP",
+                "mcp_settings_hint": "Para conectar seu agente de IA, vá em Configurações → Conecte seu agente de IA.",
+                "mcp_transport_label": "Transporte",
+                "mcp_transport_value": "Streamable HTTP",
+                "scope_admin": "Administração do painel",
+                "scope_destructive": "Destrutivo",
+                "scope_full": "Acesso total",
+                "scope_read": "Leitura",
+                "scope_write": "Escrita",
+                "scope_none": "Sem acesso MCP",
+                "scope_legacy_full": "Acesso herdado total",
+                "scopes_label": "Acesso do agente de IA:"
             },
             "email": {
                 "invalid": "Informe um endereço de e-mail válido.",
@@ -3675,7 +3755,11 @@
                 "upload_logo": "Enviar logo",
                 "upload_logo_title": "Enviar novo logo",
                 "url_hint": "Informe um link direto para uma imagem hospedada em outro local.",
-                "use_logo": "Clique para usar este logo"
+                "use_logo": "Clique para usar este logo",
+                "tab_mcp": "MCP",
+                "mcp_hint": "Ative o endpoint Model Context Protocol em /mcp. Crie uma chave de API da conta em Conta > Chaves de API. Administradores raiz podem adicionar o escopo Administração para expor as ferramentas administrativas.",
+                "mcp_endpoint_label": "Endpoint",
+                "mcp_title": "Servidor MCP"
             },
             "system_info": {
                 "cpu_cores": "Núcleos de CPU",
@@ -5511,7 +5595,8 @@
             "variable_id": "ID da variável",
             "variable_value": "valor da variável",
             "version_id": "ID da versão",
-            "version_name": "nome da versão"
+            "version_name": "nome da versão",
+            "pterodactyl:mcp:enabled": "Servidor MCP ativado"
         },
         "before": "O campo :attribute deve ser uma data anterior a :date.",
         "before_or_equal": "O campo :attribute deve ser uma data igual ou anterior a :date.",
@@ -5613,7 +5698,8 @@
         "webhook": {
             "invalid_protocol": "Protocolo inválido",
             "type_not_allowed": "Tipo de webhook não permitido"
-        }
+        },
+        "not_regex": "O formato do campo :attribute é inválido."
     },
     "Whoops!": "Ops!"
 }

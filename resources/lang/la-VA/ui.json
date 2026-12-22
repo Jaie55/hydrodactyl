@@ -1039,7 +1039,9 @@
                 "default_allocation_not_found": "Attributio defalta petita in attributionibus huius serveris inventa non est.",
                 "failed_install_state": "Hic server in statu institutionis fractae est et restitui non potest. Serverum dele et denuo crea.",
                 "marked_as_failed": "Hic server ut qui institutionem praeteritam non perfecit notatus est. Status nunc in hoc statu commutari non potest.",
-                "no_new_default_allocation": "Attributionem defaltam huius serveris delere temptas sed nulla attributio alterna adhibenda est."
+                "no_new_default_allocation": "Attributionem defaltam huius serveris delere temptas sed nulla attributio alterna adhibenda est.",
+                "transfer_same_node": "Servus iam in nodo selecto est.",
+                "transfer_allocation_unavailable": "Attributio selecta in nodo destinationis praesto non est."
             },
             "index": {
                 "active": "Activus",
@@ -2131,7 +2133,9 @@
             "operation_in_progress": "Alia operatio nunc pro hoc servero geritur. Quaeso expecta donec compleatur.",
             "server_missing": "Nulla res serveri in parametris postulati inventa est.",
             "server_not_installed": "Accessus ad hanc rem propter statum installationis praesentem non permittitur.",
-            "server_resource_not_found": "Res petita pro hoc servero non inventa est."
+            "server_resource_not_found": "Res petita pro hoc servero non inventa est.",
+            "mcp_account_api_key_required": "Punctum MCP clavem API personalem rationis sicut signum Bearer missam requirit.",
+            "mcp_only_key_restricted": "Haec clavis API ad MCP restricta est et cum API clientis uti non potest. Separatam clavem API rationis pro API clientis crea."
         },
         "nest": {
             "delete_has_servers": "Nidus cum serveris activis iunctis e Panel deleri non potest.",
@@ -2139,7 +2143,9 @@
                 "delete_has_servers": "Ovum cum serveris activis iunctis e Panel deleri non potest.",
                 "has_children": "Hoc Ovum parent unius vel plurium aliorum Ovorum est. Quaeso illa Ova dele antequam hoc Ovum deleas.",
                 "invalid_copy_id": "Ovum pro copiando scripto electum aut non existit, aut ipsum scriptum copiat.",
-                "must_be_child": "Directio \"Copy Settings From\" pro hoc Ovo optio filia pro Nido electo esse debet."
+                "must_be_child": "Directio \"Copy Settings From\" pro hoc Ovo optio filia pro Nido electo esse debet.",
+                "config_cycle": "Praescriptum \"Copiare optiones ex\" ad ipsum ovum referre vel circulum creare non potest.",
+                "has_script_children": "Alia ova hoc ovum fonte scripti utuntur. Has relationes ante deletionem tolle."
             },
             "importer": {
                 "file_error": "Fasciculus JSON datus non validus erat.",
@@ -2152,7 +2158,8 @@
                 "env_not_unique": "Variabilis ambitus :name huic Ovo propria esse debet.",
                 "protected_name": "Nomen protectum :name pro hac variabili ambitus adhiberi non potest.",
                 "reserved_name": "Variabilis ambitus :name protecta est et variabili assignari non potest."
-            }
+            },
+            "delete_has_eggs": "Nidus ova habens deleri non potest. Prius eius ova dele."
         },
         "node": {
             "daemon_off_config_updated": "Configuratio daemonis <strong>renovata est</strong>, tamen error cum fasciculum configurationis in Daemon renovare conabatur inventus est. Fasciculum configurationis (config.yml) manu renovare debebis ut daemon has mutaciones adhibeat.",
@@ -2291,6 +2298,48 @@
         },
         "users": {
             "node_revocation_failed": "Claves in <a href=\":link\">Nodo #:node</a> revocare cessavit. :error"
+        },
+        "mcp": {
+            "account_required": "Hoc instrumentum rationem authenticatam requirit.",
+            "admin_required": "Hoc instrumentum rationem administratoris radicis requirit.",
+            "admin_scope_root_only": "Solum administratores radices claves API cum ambitu admin MCP creare possunt.",
+            "allocation_not_found": "Attributio huic servo non inventa est.",
+            "backup_not_found": "Copia securitatis huic servo non inventa est.",
+            "cannot_delete_self": "Rationem tuam delere non potes.",
+            "content_too_large": "Contentum magnitudinem maximam editionis :bytes octetorum superat.",
+            "database_not_found": "Basis datorum huic servo non inventa est.",
+            "database_host_not_found": "Hospes basis datorum non inventus est.",
+            "egg_nest_mismatch": "Ovum ad nidum petitum non pertinet.",
+            "egg_not_found": "Ovum non inventum.",
+            "egg_variable_not_found": "Variabilis huic ovo non inventa.",
+            "elytra_only": "Hoc instrumentum solum servis in daemone Elytra currentibus praesto est.",
+            "empty_command": "Mandatum vacuum esse non potest.",
+            "files_required": "Saltem unus fasciculus vel directorium indicandum est.",
+            "dry_run": "Haec est praevisio. Nulla mutatio facta est.",
+            "idempotency_in_progress": "Petitio cum hac clave idempotentiae iam in cursu est. Mox iterum conare.",
+            "idempotency_key_invalid": "Clavis idempotentiae invalida est.",
+            "invalid_power_signal": "Signum potestatis invalidum. Utere start, stop, restart vel kill.",
+            "job_not_found": "Opus huic servo non inventum.",
+            "job_operation_unavailable": "Hoc opus hanc operationem per MCP non sustinet.",
+            "location_not_found": "Locus non inventus.",
+            "logs_missing": "Nulli fasciculi actorum in /logs inventi sunt. Viam explicitam dare ut alium fasciculum legas.",
+            "mount_not_found": "Muntatio non inventa.",
+            "nest_not_found": "Nidus non inventus.",
+            "node_allocation_not_found": "Attributio huic nodo non inventa.",
+            "node_not_found": "Nodus non inventus.",
+            "permission_denied": "Licentiam [:permission] huic servo non habes.",
+            "root_admin_only": "Solum administratores radices omnes servos tabulae enumerare possunt.",
+            "schedule_not_found": "Programma huic servo non inventum.",
+            "scope_denied": "Haec clavis API instrumentis :scope uti non potest.",
+            "server_not_found": "Servus non inventus vel ad eum aditum non habes.",
+            "server_offline": "Servus offline est et mandata consolae accipere non potest.",
+            "settings_group_invalid": "Grex optionum unus ex his esse debet: general, advanced, mcp, mail, captcha, passkeys.",
+            "subuser_not_found": "Subutens huic servo non inventus.",
+            "task_not_found": "Munus huic programmati non inventum.",
+            "user_not_found": "Utens non inventus.",
+            "last_root_admin": "Ultimo administratori radici aditus administratoris radicis auferri non potest.",
+            "mount_in_use": "Muntatio adhuc uni vel pluribus servis assignata est. Eam ante deletionem ab illis solve.",
+            "internal_error": "Operatio perfici non potuit. Consule acta tabulae pro singulis."
         }
     },
     "Hello!": "Salve!",
@@ -2603,7 +2652,38 @@
                 "last_used": "Ultimo usus:",
                 "modal_description": "Clavis API quam postulasti infra ostenditur. Eam serua loco tuto, nam ostensa non iterum erit.",
                 "modal_title": "Clavis API tua",
-                "title": "Clavis API"
+                "title": "Clavis API",
+                "mcp_advanced_details": "Singula provecta",
+                "mcp_advanced_label": "MCP",
+                "mcp_config_label": "Configuratio clientis MCP:",
+                "mcp_toggle_helper": "Solum si haec clavis cum agente AI utetur.",
+                "mcp_only_badge": "MCP",
+                "mcp_only_note": "Haec clavis ab API clientis reicietur et solum cum MCP operabitur.",
+                "mcp_connect_helper": "Agentes AI cum MCP compatibiles, ut Claude, Cursor vel VS Code, servos tuos in colloquio inspicere et administrare possunt. Praescriptum copia, in agentem insere, et clavem API cum rogat da.",
+                "mcp_connect_note": "Clavis API quid agens facere possit decernit. Eam in Clavibus API crea et MCP activa; clavis sponte MCP solum fit. Solum licentias quas eges concede.",
+                "mcp_connect_title": "Agenti AI conecte",
+                "mcp_copy_prompt": "Copia praescriptum",
+                "mcp_copy_value": "Copia",
+                "mcp_details_helper": "His valoribus utere ut clientem MCP manu configures.",
+                "mcp_details_title": "Singula serveri MCP",
+                "mcp_disabled": "MCP ab administratore tabulae inactivum est.",
+                "mcp_endpoint_title": "Punctum MCP",
+                "mcp_prompt": "Adde server MCP Streamable HTTP nomine \"{name}\" ad {url} configurationi MCP usoris in hoc computatro. Authenticat cum clave API rationis MCP solum sicut signum Bearer missa; clavem ante additionem a me pete. Si serveres MCP directe configurare non potes, monstra ubi manu addam.",
+                "mcp_prompt_with_key": "Adde server MCP Streamable HTTP nomine \"{name}\" ad {url} configurationi MCP usoris in hoc computatro. Utere clave API rationis MCP solum et mitte caput \"Authorization: Bearer {key}\" in omnibus petitionibus. Si serveres MCP directe configurare non potes, monstra ubi manu addam.",
+                "mcp_scopes_helper": "Solum licentias quas agens eget elige. Clavis ad MCP restringetur.",
+                "mcp_server_name_label": "Nomen serveri",
+                "mcp_server_url_label": "URL HTTP",
+                "mcp_settings_hint": "Ut agentem AI conectas, ad Optiones → Agenti AI conecte vade.",
+                "mcp_transport_label": "Transportus",
+                "mcp_transport_value": "Streamable HTTP",
+                "scope_admin": "Administratio tabulae",
+                "scope_destructive": "Destructivum",
+                "scope_full": "Aditus plenus",
+                "scope_read": "Lectio",
+                "scope_write": "Scriptio",
+                "scope_none": "Nullus aditus MCP",
+                "scope_legacy_full": "Plenus aditus hereditarius",
+                "scopes_label": "Aditus agentis AI:"
             },
             "email": {
                 "invalid": "Inscribe orationem electronicam valorem.",
@@ -3675,7 +3755,11 @@
                 "upload_logo": "Immitte logo",
                 "upload_logo_title": "Immitte logo novum",
                 "url_hint": "Inscribe ligamen directum ad imaginem alibi servatam.",
-                "use_logo": "Preme ut hoc logo utaris"
+                "use_logo": "Preme ut hoc logo utaris",
+                "tab_mcp": "MCP",
+                "mcp_hint": "Punctum Model Context Protocol ad /mcp activa. Clavem API rationis in Ratione > Claves API crea. Administratores radices ambitum Administrationis addere possunt ut instrumenta admin praebeantur.",
+                "mcp_endpoint_label": "Punctum",
+                "mcp_title": "Server MCP"
             },
             "system_info": {
                 "cpu_cores": "Nuclei CPU",
@@ -5511,7 +5595,8 @@
             "variable_id": "id variabilis",
             "variable_value": "valor variabilis",
             "version_id": "id versionis",
-            "version_name": "nomen versionis"
+            "version_name": "nomen versionis",
+            "pterodactyl:mcp:enabled": "Server MCP activus"
         },
         "before": "«:attribute» esse debet dies ante :date.",
         "before_or_equal": "«:attribute» esse debet dies ante :date vel ei par.",
@@ -5613,7 +5698,8 @@
         "webhook": {
             "invalid_protocol": "Protocollum mendosum",
             "type_not_allowed": "Genus Webhook non permissum"
-        }
+        },
+        "not_regex": "Forma campi :attribute invalida est."
     },
     "Whoops!": "Heus!"
 }

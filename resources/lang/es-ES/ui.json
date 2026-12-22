@@ -1039,7 +1039,9 @@
                 "default_allocation_not_found": "La asignación predeterminada solicitada no se encontró en las asignaciones de este servidor.",
                 "failed_install_state": "Este servidor está en un estado de instalación fallida y no se puede recuperar. Elimínalo y vuelve a crearlo.",
                 "marked_as_failed": "Este servidor se marcó como si hubiera fallado en una instalación anterior. El estado actual no se puede cambiar en esta situación.",
-                "no_new_default_allocation": "Estás intentando eliminar la asignación predeterminada de este servidor, pero no hay una asignación alternativa que usar."
+                "no_new_default_allocation": "Estás intentando eliminar la asignación predeterminada de este servidor, pero no hay una asignación alternativa que usar.",
+                "transfer_same_node": "El servidor ya está en el nodo seleccionado.",
+                "transfer_allocation_unavailable": "La asignación seleccionada no está disponible en el nodo destino."
             },
             "index": {
                 "active": "Activo",
@@ -2154,7 +2156,10 @@
             "settings_group_invalid": "El grupo de ajustes debe ser uno de: general, advanced, mcp, mail, captcha, passkeys.",
             "subuser_not_found": "No se encontró el subusuario para este servidor.",
             "task_not_found": "No se encontró la tarea para esta programación.",
-            "user_not_found": "No se encontró el usuario."
+            "user_not_found": "No se encontró el usuario.",
+            "last_root_admin": "No se puede retirar el acceso de administrador al último administrador raíz.",
+            "mount_in_use": "El montaje sigue asignado a uno o más servidores. Desvincúlalo de ellos antes de borrarlo.",
+            "internal_error": "No se pudo completar la operación. Consulta los registros del panel para más detalles."
         },
         "middleware": {
             "application_api_forbidden": "Esta cuenta no tiene permiso para acceder a la API.",
@@ -2180,7 +2185,9 @@
                 "delete_has_servers": "Un huevo con servidores activos vinculados no se puede eliminar desde el Panel.",
                 "has_children": "Este huevo es padre de uno o más huevos. Elimina esos huevos antes de eliminar este huevo.",
                 "invalid_copy_id": "El huevo seleccionado para copiar un script de él no existe o está copiando un script de sí mismo.",
-                "must_be_child": "La directiva \"Copy Settings From\" de este huevo debe ser una opción secundaria del nido seleccionado."
+                "must_be_child": "La directiva \"Copy Settings From\" de este huevo debe ser una opción secundaria del nido seleccionado.",
+                "config_cycle": "La directiva \"Copiar configuración de\" no puede apuntar al propio huevo ni crear un ciclo.",
+                "has_script_children": "Otros huevos usan este huevo como origen de su script. Elimina esas referencias antes de borrarlo."
             },
             "importer": {
                 "file_error": "El archivo JSON proporcionado no era válido.",
@@ -2193,7 +2200,8 @@
                 "env_not_unique": "La variable de entorno :name debe ser única para este huevo.",
                 "protected_name": "No se puede usar el nombre protegido :name para esta variable de entorno.",
                 "reserved_name": "La variable de entorno :name está protegida y no se puede asignar a una variable."
-            }
+            },
+            "delete_has_eggs": "No se puede borrar un nido que tiene huevos. Borra primero sus huevos."
         },
         "node": {
             "daemon_off_config_updated": "La configuración del daemon <strong>se ha actualizado</strong>; sin embargo, se produjo un error al intentar actualizar automáticamente el archivo de configuración en el daemon. Deberás actualizar manualmente el archivo de configuración (config.yml) para que el daemon aplique estos cambios.",
@@ -2673,7 +2681,9 @@
                 "scope_read": "Lectura",
                 "scope_write": "Escritura",
                 "scopes_label": "Acceso para agentes de IA:",
-                "title": "Clave de API"
+                "title": "Clave de API",
+                "scope_none": "Sin acceso MCP",
+                "scope_legacy_full": "Acceso heredado completo"
             },
             "email": {
                 "invalid": "Introduce una dirección de correo electrónico válida.",
@@ -5645,7 +5655,13 @@
             "revert_docker_image_confirm": "Debes confirmar que entiendes que esta acción no se puede deshacer sin la ayuda de un administrador.",
             "subdomain_invalid_characters": "El subdominio contiene caracteres no válidos.",
             "subdomain_reserved": "Este subdominio está reservado y no se puede utilizar.",
-            "subdomain_taken": "Este subdominio ya está en uso."
+            "subdomain_taken": "Este subdominio ya está en uso.",
+            "passkey_limit_reached": "Has alcanzado el límite de llaves de acceso (:max). Elimina una antes de añadir otra.",
+            "passkey_name_taken": "Ya tienes una llave de acceso con este nombre.",
+            "passkey_origin_https_required": "Solo se permiten orígenes HTTPS. HTTP solo se permite para localhost.",
+            "passkey_origin_invalid": "Los orígenes de las llaves de acceso deben ser orígenes HTTP(S) absolutos sin ruta.",
+            "passkey_origin_not_in_relying_party": "Los orígenes de las llaves de acceso deben pertenecer al dominio de la parte de confianza.",
+            "passkey_relying_party_id_invalid": "El ID de la parte de confianza debe ser un nombre de dominio válido, sin esquema, ruta, puerto ni dirección IP."
         },
         "max": {
             "array": "El campo :attribute no debe tener más de :max elementos.",
@@ -5688,7 +5704,8 @@
         "webhook": {
             "invalid_protocol": "Protocolo no válido",
             "type_not_allowed": "El tipo de webhook no está permitido"
-        }
+        },
+        "not_regex": "El formato del campo :attribute no es válido."
     },
     "Whoops!": "¡Vaya!"
 }

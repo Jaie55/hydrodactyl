@@ -1039,7 +1039,9 @@
                 "default_allocation_not_found": "No s'ha trobat l'assignació predeterminada sol·licitada a les assignacions d'aquest servidor.",
                 "failed_install_state": "Aquest servidor està en un estat d'instal·lació fallida i no es pot recuperar. Elimina'l i torna a crear-lo.",
                 "marked_as_failed": "Aquest servidor es va marcar com que havia fallat una instal·lació anterior. L'estat actual no es pot canviar en aquest estat.",
-                "no_new_default_allocation": "Estàs intentant eliminar l'assignació predeterminada d'aquest servidor, però no hi ha cap assignació alternativa per utilitzar."
+                "no_new_default_allocation": "Estàs intentant eliminar l'assignació predeterminada d'aquest servidor, però no hi ha cap assignació alternativa per utilitzar.",
+                "transfer_same_node": "El servidor ja és al node seleccionat.",
+                "transfer_allocation_unavailable": "L'assignació seleccionada no està disponible al node de destinació."
             },
             "index": {
                 "active": "Actiu",
@@ -2131,7 +2133,9 @@
             "operation_in_progress": "En aquest servidor hi ha una altra operació en curs. Espera que finalitzi.",
             "server_missing": "No s'ha trobat cap recurs de servidor als paràmetres de la sol·licitud.",
             "server_not_installed": "No es permet l'accés a aquest recurs a causa de l'estat d'instal·lació actual.",
-            "server_resource_not_found": "No s'ha trobat el recurs sol·licitat per a aquest servidor."
+            "server_resource_not_found": "No s'ha trobat el recurs sol·licitat per a aquest servidor.",
+            "mcp_account_api_key_required": "El punt final MCP requereix una clau API personal del compte enviada com a testimoni Bearer.",
+            "mcp_only_key_restricted": "Aquesta clau API està restringida a MCP i no es pot utilitzar amb l'API de client. Crea una clau API del compte separada per a l'API de client."
         },
         "nest": {
             "delete_has_servers": "Un niu amb servidors actius vinculats no es pot eliminar des del panell.",
@@ -2139,7 +2143,9 @@
                 "delete_has_servers": "Un ou amb servidors actius vinculats no es pot eliminar des del panell.",
                 "has_children": "Aquest ou és pare d'un o més ous. Elimina aquests ous abans d'eliminar aquest ou.",
                 "invalid_copy_id": "L'ou seleccionat per copiar-ne un script no existeix o està copiant un script de si mateix.",
-                "must_be_child": "La directiva \"Copy Settings From\" d'aquest ou ha de ser una opció secundària del niu seleccionat."
+                "must_be_child": "La directiva \"Copy Settings From\" d'aquest ou ha de ser una opció secundària del niu seleccionat.",
+                "config_cycle": "La directiva \"Copiar configuració de\" no pot apuntar a l'ou mateix ni crear un cicle.",
+                "has_script_children": "Altres ous fan servir aquest ou com a origen del seu script. Elimina aquestes referències abans d'esborrar-lo."
             },
             "importer": {
                 "file_error": "El fitxer JSON proporcionat no era vàlid.",
@@ -2152,7 +2158,8 @@
                 "env_not_unique": "La variable d'entorn :name ha de ser única per a aquest ou.",
                 "protected_name": "No es pot utilitzar el nom protegit :name per a aquesta variable d'entorn.",
                 "reserved_name": "La variable d'entorn :name està protegida i no es pot assignar a una variable."
-            }
+            },
+            "delete_has_eggs": "No es pot esborrar un niu que té ous. Esborra primer els seus ous."
         },
         "node": {
             "daemon_off_config_updated": "La configuració del dimoni <strong>s'ha actualitzat</strong>; no obstant això, s'ha produït un error en intentar actualitzar automàticament el fitxer de configuració al dimoni. Hauràs d'actualitzar manualment el fitxer de configuració (config.yml) perquè el dimoni apliqui aquests canvis.",
@@ -2291,6 +2298,48 @@
         },
         "users": {
             "node_revocation_failed": "No s'han pogut revocar les claus al <a href=\":link\">node núm. :node</a>. :error"
+        },
+        "mcp": {
+            "account_required": "Aquesta eina requereix un compte autenticat.",
+            "admin_required": "Aquesta eina requereix un compte d'administrador arrel.",
+            "admin_scope_root_only": "Només els administradors arrel poden crear claus API amb l'àmbit admin de MCP.",
+            "allocation_not_found": "Assignació no trobada per a aquest servidor.",
+            "backup_not_found": "Còpia de seguretat no trobada per a aquest servidor.",
+            "cannot_delete_self": "No pots esborrar el teu propi compte.",
+            "content_too_large": "El contingut supera la mida màxima d'edició de :bytes bytes.",
+            "database_not_found": "Base de dades no trobada per a aquest servidor.",
+            "database_host_not_found": "Host de base de dades no trobat.",
+            "egg_nest_mismatch": "L'ou no pertany al niu sol·licitat.",
+            "egg_not_found": "Ou no trobat.",
+            "egg_variable_not_found": "Variable no trobada per a aquest ou.",
+            "elytra_only": "Aquesta eina només està disponible per a servidors que s'executen al dimoni Elytra.",
+            "empty_command": "La comanda no pot estar buida.",
+            "files_required": "Cal especificar almenys un fitxer o directori.",
+            "dry_run": "Aquesta és una previsualització. No s'ha fet cap canvi.",
+            "idempotency_in_progress": "Ja hi ha una sol·licitud en curs amb aquesta clau d'idempotència. Torna-ho a provar aviat.",
+            "idempotency_key_invalid": "La clau d'idempotència no és vàlida.",
+            "invalid_power_signal": "Senyal d'alimentació no vàlid. Fes servir start, stop, restart o kill.",
+            "job_not_found": "Feina no trobada per a aquest servidor.",
+            "job_operation_unavailable": "Aquesta feina no admet aquesta operació a través de MCP.",
+            "location_not_found": "Ubicació no trobada.",
+            "logs_missing": "No s'han trobat fitxers de registre a /logs. Passa una ruta explícita per llegir un altre fitxer.",
+            "mount_not_found": "Muntatge no trobat.",
+            "nest_not_found": "Niu no trobat.",
+            "node_allocation_not_found": "Assignació no trobada per a aquest node.",
+            "node_not_found": "Node no trobat.",
+            "permission_denied": "No tens el permís [:permission] per a aquest servidor.",
+            "root_admin_only": "Només els administradors arrel poden llistar tots els servidors del panell.",
+            "schedule_not_found": "Programació no trobada per a aquest servidor.",
+            "scope_denied": "Aquesta clau API no pot utilitzar les eines :scope.",
+            "server_not_found": "Servidor no trobat o no hi tens accés.",
+            "server_offline": "El servidor està fora de línia i no pot acceptar comandes de consola.",
+            "settings_group_invalid": "El grup de configuració ha de ser un de: general, advanced, mcp, mail, captcha, passkeys.",
+            "subuser_not_found": "Subusuari no trobat per a aquest servidor.",
+            "task_not_found": "Tasca no trobada per a aquesta programació.",
+            "user_not_found": "Usuari no trobat.",
+            "last_root_admin": "No es pot retirar l'accés d'administrador a l'últim administrador arrel.",
+            "mount_in_use": "El muntatge encara està assignat a un o més servidors. Desvincula'l abans d'esborrar-lo.",
+            "internal_error": "No s'ha pogut completar l'operació. Consulta els registres del panell per obtenir més detalls."
         }
     },
     "Hello!": "Hola!",
@@ -2603,7 +2652,38 @@
                 "last_used": "Últim ús:",
                 "modal_description": "La clau d'API que has sol·licitat es mostra a continuació. Guarda-la en un lloc segur, perquè no es tornarà a mostrar.",
                 "modal_title": "La teva clau d'API",
-                "title": "Clau d'API"
+                "title": "Clau d'API",
+                "mcp_advanced_details": "Detalls avançats",
+                "mcp_advanced_label": "MCP",
+                "mcp_config_label": "Configuració del client MCP:",
+                "mcp_toggle_helper": "Només si aquesta clau s'utilitzarà amb un agent d'IA.",
+                "mcp_only_badge": "MCP",
+                "mcp_only_note": "Aquesta clau serà rebutjada per l'API de client i només funcionarà amb MCP.",
+                "mcp_connect_helper": "Els agents d'IA compatibles amb MCP com Claude, Cursor o VS Code poden inspeccionar i gestionar els teus servidors des del xat. Copia el prompt, enganxa'l a l'agent i dona-li una clau API quan la demani.",
+                "mcp_connect_note": "La clau API decideix què pot fer l'agent. Crea-la a Claus API i activa MCP; la clau es converteix automàticament en només MCP. Concedeix només els permisos que necessitis.",
+                "mcp_connect_title": "Connecta el teu agent d'IA",
+                "mcp_copy_prompt": "Copia el prompt",
+                "mcp_copy_value": "Copia",
+                "mcp_details_helper": "Utilitza aquests valors per configurar manualment el client MCP.",
+                "mcp_details_title": "Detalls del servidor MCP",
+                "mcp_disabled": "MCP està desactivat per l'administrador del panell.",
+                "mcp_endpoint_title": "Punt final MCP",
+                "mcp_prompt": "Afegeix un servidor MCP Streamable HTTP anomenat \"{name}\" a {url} a la meva configuració MCP d'usuari en aquest PC. S'autentica amb una clau API de compte només MCP enviada com a testimoni Bearer; demana-me la clau abans d'afegir-lo. Si no pots configurar servidors MCP directament, mostra'm on afegir-lo manualment.",
+                "mcp_prompt_with_key": "Afegeix un servidor MCP Streamable HTTP anomenat \"{name}\" a {url} a la meva configuració MCP d'usuari en aquest PC. Utilitza una clau API de compte només MCP i envia la capçalera \"Authorization: Bearer {key}\" en cada sol·licitud. Si no pots configurar servidors MCP directament, mostra'm on afegir-lo manualment.",
+                "mcp_scopes_helper": "Selecciona només els permisos que necessiti l'agent. La clau quedarà restringida a MCP.",
+                "mcp_server_name_label": "Nom del servidor",
+                "mcp_server_url_label": "URL HTTP",
+                "mcp_settings_hint": "Per connectar el teu agent d'IA, ves a Configuració → Connecta el teu agent d'IA.",
+                "mcp_transport_label": "Transport",
+                "mcp_transport_value": "Streamable HTTP",
+                "scope_admin": "Administració del panell",
+                "scope_destructive": "Destructiu",
+                "scope_full": "Accés complet",
+                "scope_read": "Lectura",
+                "scope_write": "Escriptura",
+                "scope_none": "Sense accés MCP",
+                "scope_legacy_full": "Accés heretat complet",
+                "scopes_label": "Accés de l'agent d'IA:"
             },
             "email": {
                 "invalid": "Introdueix una adreça de correu electrònic vàlida.",
@@ -3675,7 +3755,11 @@
                 "upload_logo": "Puja un logotip",
                 "upload_logo_title": "Puja un logotip nou",
                 "url_hint": "Introdueix un enllaç directe a una imatge allotjada en un altre lloc.",
-                "use_logo": "Fes clic per usar aquest logotip"
+                "use_logo": "Fes clic per usar aquest logotip",
+                "tab_mcp": "MCP",
+                "mcp_hint": "Activa el punt final del Model Context Protocol a /mcp. Crea una clau API del compte a Compte > Claus API. Els administradors arrel poden afegir l'àmbit Administració per exposar les eines d'administració.",
+                "mcp_endpoint_label": "Punt final",
+                "mcp_title": "Servidor MCP"
             },
             "system_info": {
                 "cpu_cores": "Nuclis de CPU",
@@ -5511,7 +5595,8 @@
             "variable_id": "variable",
             "variable_value": "valor de la variable",
             "version_id": "versió",
-            "version_name": "nom de la versió"
+            "version_name": "nom de la versió",
+            "pterodactyl:mcp:enabled": "Servidor MCP activat"
         },
         "before": "El camp :attribute ha de ser una data anterior a :date.",
         "before_or_equal": "El camp :attribute ha de ser una data anterior o igual a :date.",
@@ -5613,7 +5698,8 @@
         "webhook": {
             "invalid_protocol": "Protocol no vàlid",
             "type_not_allowed": "El tipus de webhook no està permès"
-        }
+        },
+        "not_regex": "El format del camp :attribute no és vàlid."
     },
     "Whoops!": "Vaja!"
 }

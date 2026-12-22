@@ -1074,7 +1074,9 @@
                 "default_allocation_not_found": "The requested default allocation was not found in this server's allocations.",
                 "failed_install_state": "This server is in a failed install state and cannot be recovered. Please delete and re-create the server.",
                 "marked_as_failed": "This server was marked as having failed a previous installation. Current status cannot be toggled in this state.",
-                "no_new_default_allocation": "You are attempting to delete the default allocation for this server but there is no fallback allocation to use."
+                "no_new_default_allocation": "You are attempting to delete the default allocation for this server but there is no fallback allocation to use.",
+                "transfer_same_node": "The server is already on the selected node.",
+                "transfer_allocation_unavailable": "The selected allocation is not available on the target node."
             },
             "index": {
                 "active": "Active",
@@ -2192,7 +2194,10 @@
             "settings_group_invalid": "The settings group must be one of: general, advanced, mcp, mail, captcha, passkeys.",
             "subuser_not_found": "Subuser not found for this server.",
             "task_not_found": "Task not found for this schedule.",
-            "user_not_found": "User not found."
+            "user_not_found": "User not found.",
+            "last_root_admin": "The last root administrator cannot lose root administrator access.",
+            "mount_in_use": "The mount is still assigned to one or more servers. Detach it from them before deleting it.",
+            "internal_error": "The operation could not be completed. Check the panel logs for details."
         },
         "middleware": {
             "application_api_forbidden": "This account does not have permission to access the API.",
@@ -2218,7 +2223,9 @@
                 "delete_has_servers": "An Egg with active servers attached to it cannot be deleted from the Panel.",
                 "has_children": "This Egg is a parent to one or more other Eggs. Please delete those Eggs before deleting this Egg.",
                 "invalid_copy_id": "The Egg selected for copying a script from either does not exist, or is copying a script itself.",
-                "must_be_child": "The \"Copy Settings From\" directive for this Egg must be a child option for the selected Nest."
+                "must_be_child": "The \"Copy Settings From\" directive for this Egg must be a child option for the selected Nest.",
+                "config_cycle": "The \"Copy Settings From\" directive cannot reference the egg itself or create a cycle.",
+                "has_script_children": "Other eggs use this egg as their script source. Remove those references before deleting it."
             },
             "importer": {
                 "file_error": "The JSON file provided was not valid.",
@@ -2231,7 +2238,8 @@
                 "env_not_unique": "The environment variable :name must be unique to this Egg.",
                 "protected_name": "Cannot use the protected name :name for this environment variable.",
                 "reserved_name": "The environment variable :name is protected and cannot be assigned to a variable."
-            }
+            },
+            "delete_has_eggs": "A Nest with eggs cannot be deleted. Delete its eggs first."
         },
         "node": {
             "daemon_off_config_updated": "The daemon configuration <strong>has been updated</strong>, however there was an error encountered while attempting to automatically update the configuration file on the Daemon. You will need to manually update the configuration file (config.yml) for the daemon to apply these changes.",
@@ -2708,7 +2716,9 @@
                 "scope_read": "Read",
                 "scope_write": "Write",
                 "scopes_label": "AI agent access:",
-                "title": "API Key"
+                "title": "API Key",
+                "scope_none": "No MCP access",
+                "scope_legacy_full": "Full legacy access"
             },
             "email": {
                 "invalid": "Enter a valid email address.",
@@ -5849,6 +5859,7 @@
         "webhook": {
             "invalid_protocol": "Invalid protocol",
             "type_not_allowed": "Webhook type not allowed"
-        }
+        },
+        "not_regex": "The :attribute format is invalid."
     }
 }
