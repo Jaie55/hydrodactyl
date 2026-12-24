@@ -1,0 +1,187 @@
+<?php
+
+namespace Pterodactyl\Tests\Unit\Services\Software;
+
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Http;
+use Mockery;
+use Pterodactyl\Models\Egg;
+use Pterodactyl\Models\Server;
+use Pterodactyl\Services\Software\Providers\ForgeProvider;
+use Pterodactyl\Services\Software\Providers\GenericProvider;
+use Pterodactyl\Services\Software\Providers\MojangProvider;
+use Pterodactyl\Services\Software\Providers\PaperMcProvider;
+use Pterodactyl\Services\Software\Providers\SteamProvider;
+use Pterodactyl\Services\Software\SoftwareInstalledVersionDetector;
+use Pterodactyl\Tests\TestCase;
+
+class SoftwareProvidersTest extends TestCase
+{
+    public function setUp(): void
+    {
+        parent::setUp();
+
+        Cache::flush();
+    }
+
+    public function testPaperMcProviderReportsBuildUpdateAndTargetsCurrentMcVersion(): void
+    {
+        Http::fake([
+            'https://fill.papermc.io/v3/projects/paper' => Http::response([
+                'versions' => [
+                    '26.4' => ['26.4.1', '26.4'],
+                    '1.21' => ['1.21.4', '1.21.3'],
+                ],
+            ]),
+            'https://fill.papermc.io/v3/projects/paper/versions/1.21.4' => Http::response([
+                'builds' => [232, 231, 230],
+            ]),
+        ]);
+
+        $detector = Mockery::mock(SoftwareInstalledVersionDetector::class);
+        $detector->shouldReceive('detectMinecraft')
+            ->once()
+            ->andReturn(['version' => '1.21.4', 'build' => '100']);
+
+        $source = [
+            'provider' => 'papermc',
+            'label' => 'Paper',
+            'project' => 'paper',
+            'variables' => ['version' => 'MINECRAFT_VERSION', 'build' => 'BUILD_NUMBER', 'build_type' => null],
+        ];
+
+        $result = (new PaperMcProvider())->check(
+            new Egg(),
+            new Server(),
+            $source,
+            ['MINECRAFT_VERSION' => '1.21.4', 'BUILD_NUMBER' => '100'],
+            $detector,
+        );
+
+        $this->assertSame('1.21.4', $result['latest_version']);
+        $this->assertSame('232', $result['latest_build']);
+        $this->assertTrue($result['update_available']);
+        $this->assertSame([
+            'MINECRAFT_VERSION' => '1.21.4',
+            'BUILD_NUMBER' => '232',
+        ], $result['variables']);
+    }
+
+    public function testMojangProviderComparesVanillaVersions(): void
+    {
+        Http::fake([
+            'https://launchermeta.mojang.com/mc/game/version_manifest.json' => Http::response([
+                'latest' => ['release' => '1.21.4', 'snapshot' => '26w01a'],
+            ]),
+        ]);
+
+        $detector = Mockery::mock(SoftwareInstalledVersionDetector::class);
+        $detector->shouldReceive('detectMinecraft')
+            ->once()
+            ->andReturn(['version' => '1.21.3', 'build' => null]);
+
+        $source = [
+            'provider' => 'vanilla',
+            'label' => 'Vanilla Minecraft',
+            'variables' => ['version' => 'VANILLA_VERSION', 'build' => null, 'build_type' => null],
+        ];
+
+        $result = (new MojangProvider())->check(
+            new Egg(),
+            new Server(),
+            $source,
+            ['VANILLA_VERSION' => '1.21.3'],
+            $detector,
+        );
+
+        $this->assertTrue($result['update_available']);
+        $this->assertSame('1.21.4', $result['latest_version']);
+        $this->assertSame(['VANILLA_VERSION' => '1.21.4'], $result['variables']);
+    }
+
+    public function testForgeProviderResolvesPromotedBuildAndPreservesMcPrefix(): void
+    {
+        Http::fake([
+            'https://files.minecraftforge.net/maven/net/minecraftforge/forge/promotions_slim.json' => Http::response([
+                'promos' => [
+                    '1.20.1-recommended' => '47.4.22',
+                    '1.20.1-latest' => '47.4.22',
+                ],
+            ]),
+        ]);
+
+        $detector = Mockery::mock(SoftwareInstalledVersionDetector::class);
+        $detector->shouldReceive('detectMinecraft')
+            ->once()
+            ->andReturn(['version' => '1.20.1', 'build' => '1.20.1-47.4.20']);
+
+        $source = [
+            'provider' => 'forge',
+            'label' => 'Forge Enhanced',
+            'variables' => ['version' => 'MC_VERSION', 'build' => 'FORGE_VERSION', 'build_type' => 'BUILD_TYPE'],
+        ];
+
+        $result = (new ForgeProvider())->check(
+            new Egg(),
+            new Server(),
+            $source,
+            ['MC_VERSION' => '1.20.1', 'FORGE_VERSION' => '1.20.1-47.4.20', 'BUILD_TYPE' => 'recommended'],
+            $detector,
+        );
+
+        $this->assertTrue($result['update_available']);
+        $this->assertSame('47.4.22', $result['latest_build']);
+        $this->assertSame('1.20.1-47.4.22', $result['variables']['FORGE_VERSION']);
+        $this->assertSame('1.20.1', $result['variables']['MC_VERSION']);
+    }
+
+    public function testSteamProviderUsesAppManifestBuildAndUpToDateCheck(): void
+    {
+        Http::fake([
+            'https://api.steampowered.com/ISteamApps/UpToDateCheck/v1/*' => Http::response([
+                'response' => ['success' => true, 'up_to_date' => false],
+            ]),
+        ]);
+
+        $detector = Mockery::mock(SoftwareInstalledVersionDetector::class);
+        $detector->shouldReceive('detectSteamBuild')
+            ->once()
+            ->andReturn('123456');
+
+        $source = [
+            'provider' => 'steam',
+            'label' => 'Rust',
+            'app_id' => 258550,
+            'variables' => ['version' => null, 'build' => null, 'build_type' => null, 'app_id' => 'SRCDS_APPID'],
+        ];
+
+        $result = (new SteamProvider())->check(
+            new Egg(),
+            new Server(),
+            $source,
+            ['AUTO_UPDATE' => '0'],
+            $detector,
+        );
+
+        $this->assertSame('123456', $result['installed_version']);
+        $this->assertTrue($result['update_available']);
+        $this->assertSame([], $result['variables']);
+    }
+
+    public function testGenericProviderIsAlwaysUpdatableWithoutVersionComparison(): void
+    {
+        $detector = Mockery::mock(SoftwareInstalledVersionDetector::class);
+
+        $result = (new GenericProvider())->check(
+            new Egg(),
+            new Server(),
+            ['provider' => 'generic', 'label' => 'VPS - Egg', 'variables' => []],
+            [],
+            $detector,
+        );
+
+        $this->assertSame('generic', $result['provider']);
+        $this->assertNull($result['update_available']);
+        $this->assertTrue($result['can_update']);
+    }
+}

@@ -1,0 +1,77 @@
+<?php
+
+namespace Pterodactyl\Tests\Integration\Api\Client\Server;
+
+use Mockery;
+use Illuminate\Http\Response;
+use Pterodactyl\Models\Server;
+use Pterodactyl\Models\Permission;
+use Pterodactyl\Services\Software\SoftwareUpdateService;
+use Pterodactyl\Tests\Integration\Api\Client\ClientApiIntegrationTestCase;
+
+class SoftwareUpdateControllerTest extends ClientApiIntegrationTestCase
+{
+    public function testStatusRequiresSoftwarePermission(): void
+    {
+        [$user, $server] = $this->generateTestAccount([Permission::ACTION_WEBSOCKET_CONNECT]);
+
+        $this->actingAs($user)
+            ->getJson("/api/client/servers/{$server->uuid}/software/update")
+            ->assertStatus(Response::HTTP_FORBIDDEN);
+    }
+
+    public function testStatusReturnsUpdateInformation(): void
+    {
+        [$user, $server] = $this->generateTestAccount([Permission::ACTION_STARTUP_SOFTWARE]);
+
+        $this->mock(SoftwareUpdateService::class, function ($mock) use ($server) {
+            $mock->shouldReceive('status')
+                ->once()
+                ->with(Mockery::on(fn (Server $value) => $value->id === $server->id))
+                ->andReturn([
+                    'provider' => 'papermc',
+                    'label' => 'Paper',
+                    'installed_version' => '1.21.4',
+                    'installed_build' => '100',
+                    'latest_version' => '1.21.4',
+                    'latest_build' => '232',
+                    'update_available' => true,
+                    'can_update' => true,
+                    'message' => null,
+                    'checked_at' => now()->toIso8601String(),
+                ]);
+        });
+
+        $this->actingAs($user)
+            ->getJson("/api/client/servers/{$server->uuid}/software/update")
+            ->assertOk()
+            ->assertJsonPath('provider', 'papermc')
+            ->assertJsonPath('update_available', true)
+            ->assertJsonPath('latest_build', '232');
+    }
+
+    public function testUpdateQueuesSoftwareUpdate(): void
+    {
+        [$user, $server] = $this->generateTestAccount([Permission::ACTION_STARTUP_SOFTWARE]);
+
+        $this->mock(SoftwareUpdateService::class, function ($mock) use ($server, $user) {
+            $mock->shouldReceive('update')
+                ->once()
+                ->with(
+                    Mockery::on(fn (Server $value) => $value->id === $server->id),
+                    Mockery::on(fn ($value) => $value->id === $user->id),
+                    true,
+                )
+                ->andReturn([
+                    'message' => 'queued',
+                    'operation_id' => 'operation-123',
+                    'status' => 'pending',
+                ]);
+        });
+
+        $this->actingAs($user)
+            ->postJson("/api/client/servers/{$server->uuid}/software/update", ['should_backup' => true])
+            ->assertStatus(Response::HTTP_ACCEPTED)
+            ->assertJsonPath('operation_id', 'operation-123');
+    }
+}

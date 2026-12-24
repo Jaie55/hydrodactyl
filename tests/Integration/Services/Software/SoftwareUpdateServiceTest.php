@@ -1,0 +1,178 @@
+<?php
+
+namespace Pterodactyl\Tests\Integration\Services\Software;
+
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Queue;
+use Pterodactyl\Jobs\Server\ApplyEggChangeJob;
+use Pterodactyl\Models\Egg;
+use Pterodactyl\Models\EggVariable;
+use Pterodactyl\Models\Nest;
+use Pterodactyl\Models\Server;
+use Pterodactyl\Models\ServerOperation;
+use Pterodactyl\Models\ServerVariable;
+use Pterodactyl\Models\User;
+use Pterodactyl\Services\Software\SoftwareUpdateService;
+use Pterodactyl\Tests\Integration\Api\Client\ClientApiIntegrationTestCase;
+
+class SoftwareUpdateServiceTest extends ClientApiIntegrationTestCase
+{
+    private array $serverIds = [];
+    private array $eggIds = [];
+    private array $nestIds = [];
+
+    protected function tearDown(): void
+    {
+        ServerOperation::query()->whereIn('server_id', $this->serverIds)->delete();
+        ServerVariable::query()->whereIn('server_id', $this->serverIds)->delete();
+        Server::query()->whereIn('id', $this->serverIds)->forceDelete();
+        EggVariable::query()->whereIn('egg_id', $this->eggIds)->delete();
+        Egg::query()->whereIn('id', $this->eggIds)->forceDelete();
+        Nest::query()->whereIn('id', $this->nestIds)->forceDelete();
+
+        parent::tearDown();
+    }
+
+    public function testStatusDetectsVanillaUpdateFromOfficialManifest(): void
+    {
+        Cache::flush();
+        Http::fake([
+            'https://launchermeta.mojang.com/mc/game/version_manifest.json' => Http::response([
+                'latest' => ['release' => '1.21.4', 'snapshot' => '26w01a'],
+            ]),
+        ]);
+
+        [, $server] = $this->createMinecraftServer(
+            'Vanilla Minecraft',
+            'curl https://launchermeta.mojang.com/mc/game/version_manifest.json',
+            ['VANILLA_VERSION' => '1.21.3'],
+        );
+
+        $status = app(SoftwareUpdateService::class)->status($server->fresh());
+
+        $this->assertSame('vanilla', $status['provider']);
+        $this->assertSame('1.21.3', $status['installed_version']);
+        $this->assertSame('1.21.4', $status['latest_version']);
+        $this->assertTrue($status['update_available']);
+        $this->assertTrue($status['can_update']);
+    }
+
+    public function testUpdateQueuesEggChangeWithNewVersionAndPreservesServerConfiguration(): void
+    {
+        Cache::flush();
+        Queue::fake();
+        Http::fake([
+            'https://launchermeta.mojang.com/mc/game/version_manifest.json' => Http::response([
+                'latest' => ['release' => '1.21.4', 'snapshot' => '26w01a'],
+            ]),
+        ]);
+
+        [$user, $server, $egg] = $this->createMinecraftServer(
+            'Vanilla Minecraft',
+            'curl https://launchermeta.mojang.com/mc/game/version_manifest.json',
+            ['VANILLA_VERSION' => '1.21.3'],
+        );
+        $server->update([
+            'startup' => 'java -custom -jar server.jar',
+            'image' => 'ghcr.io/test/java21',
+        ]);
+
+        $result = app(SoftwareUpdateService::class)->update($server->fresh(), $user, false);
+
+        $this->assertSame('pending', $result['status']);
+        $this->assertDatabaseHas('server_operations', [
+            'operation_id' => $result['operation_id'],
+            'server_id' => $server->id,
+            'type' => ServerOperation::TYPE_EGG_CHANGE,
+        ]);
+
+        Queue::assertPushed(ApplyEggChangeJob::class, function (ApplyEggChangeJob $job) use ($server, $egg, $user) {
+            return $job->server->id === $server->id
+                && $job->user->id === $user->id
+                && $job->eggId === $egg->id
+                && $job->nestId === $egg->nest_id
+                && $job->dockerImage === 'ghcr.io/test/java21'
+                && $job->startupCommand === 'java -custom -jar server.jar'
+                && $job->environment['VANILLA_VERSION'] === '1.21.4'
+                && $job->shouldWipe === false;
+        });
+    }
+
+    public function testUnknownEggFallsBackToGenericReinstallableUpdate(): void
+    {
+        [, $server] = $this->createMinecraftServer(
+            'VPS - Egg',
+            "#!/bin/bash\necho hello",
+            ['PORT' => '25565'],
+        );
+
+        $status = app(SoftwareUpdateService::class)->status($server->fresh());
+
+        $this->assertSame('generic', $status['provider']);
+        $this->assertNull($status['update_available']);
+        $this->assertTrue($status['can_update']);
+        $this->assertNotNull($status['message']);
+    }
+
+    /**
+     * @return array{0: User, 1: Server, 2: Egg}
+     */
+    private function createMinecraftServer(string $eggName, string $script, array $variables): array
+    {
+        $nest = Nest::factory()->create();
+        $this->nestIds[] = $nest->id;
+
+        $egg = Egg::factory()->for($nest)->create([
+            'name' => $eggName,
+            'author' => 'admin@example.com',
+            'startup' => 'java -jar server.jar',
+            'docker_images' => ['Java 21' => 'ghcr.io/test/java21'],
+            'config_stop' => 'stop',
+            'config_startup' => '{}',
+            'config_logs' => '{}',
+            'config_files' => '{}',
+            'script_install' => $script,
+            'script_entry' => 'bash',
+            'script_container' => 'alpine',
+        ]);
+        $this->eggIds[] = $egg->id;
+
+        $variablesByName = [];
+        foreach ($variables as $env => $value) {
+            $variable = EggVariable::factory()->create([
+                'egg_id' => $egg->id,
+                'name' => $env,
+                'env_variable' => $env,
+                'default_value' => 'latest',
+                'user_viewable' => true,
+                'user_editable' => true,
+                'rules' => 'required|string',
+            ]);
+            $variablesByName[$env] = [$variable, $value];
+        }
+
+        $user = User::factory()->create();
+        $server = $this->createServerModel([
+            'user_id' => $user->id,
+            'egg_id' => $egg->id,
+            'nest_id' => $nest->id,
+        ]);
+        $this->serverIds[] = $server->id;
+
+        foreach ($variablesByName as [$variable, $value]) {
+            ServerVariable::query()->create([
+                'server_id' => $server->id,
+                'variable_id' => $variable->id,
+                'variable_value' => $value,
+            ]);
+        }
+
+        $server->update([
+            'startup' => 'java -jar server.jar',
+            'image' => 'ghcr.io/test/java21',
+        ]);
+
+        return [$user, $server->fresh(), $egg];
+    }
+}
