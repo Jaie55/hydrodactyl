@@ -1,0 +1,217 @@
+<?php
+
+namespace Pterodactyl\Services\Software;
+
+use Pterodactyl\Models\Server;
+use Pterodactyl\Repositories\Calagopus\DaemonFileRepository as CalagopusFileRepository;
+use Pterodactyl\Repositories\Elytra\DaemonFileRepository as ElytraFileRepository;
+use Pterodactyl\Repositories\Wings\DaemonFileRepository as WingsFileRepository;
+
+/**
+ * Reads small version markers from a server through the existing daemon file
+ * API. The panel never executes commands inside the server container.
+ */
+class SoftwareInstalledVersionDetector
+{
+    public function __construct(
+        private WingsFileRepository $wings,
+        private ElytraFileRepository $elytra,
+        private CalagopusFileRepository $calagopus,
+    ) {
+    }
+
+    /**
+     * Detect the installed Minecraft version/build (or mod loader) for known
+     * Minecraft providers, combining egg variables with markers written by the
+     * server itself.
+     *
+     * @param array<string, mixed> $source
+     * @param array<string, string> $variables
+     *
+     * @return array{version: string|null, build: string|null}
+     */
+    public function detectMinecraft(Server $server, array $source, array $variables): array
+    {
+        $versionVar = $source['variables']['version'] ?? null;
+        $buildVar = $source['variables']['build'] ?? null;
+
+        $version = $versionVar ? $this->concrete($variables[$versionVar] ?? null) : null;
+        $build = $buildVar ? $this->concrete($variables[$buildVar] ?? null) : null;
+
+        // Forge variables sometimes carry the full artifact version (1.20.1-47.4.22).
+        if ($build !== null && preg_match('/^(\d+\.\d+(?:\.\d+)?)-(.+)$/', $build, $matches)) {
+            if ($version === null) {
+                $version = $matches[1];
+            }
+        }
+
+        if ($version === null || $build === null) {
+            $markers = $this->readMinecraftMarkers($server);
+            $version ??= $markers['version'];
+            $build ??= $markers['build'];
+        }
+
+        return [
+            'version' => $version,
+            'build' => $build,
+        ];
+    }
+
+    /**
+     * Read the build id SteamCMD wrote for an app.
+     */
+    public function detectSteamBuild(Server $server, int $appId): ?string
+    {
+        foreach ([
+            "steamapps/appmanifest_{$appId}.acf",
+            "steamapps/appmanifest_{$appId}.ACF",
+            "appmanifest_{$appId}.acf",
+            "steamcmd/steamapps/appmanifest_{$appId}.acf",
+        ] as $path) {
+            $contents = $this->readFile($server, $path, 65536);
+            if ($contents !== null && preg_match('/"buildid"\s+"(\d+)"/i', $contents, $matches)) {
+                return $matches[1];
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * @return array{version: string|null, build: string|null}
+     */
+    public function readMinecraftMarkers(Server $server): array
+    {
+        $version = null;
+        $build = null;
+
+        $history = $this->readFile($server, 'version_history.json', 65536);
+        if ($history !== null) {
+            $parsed = $this->parseVersionHistory($history);
+            $version = $parsed['version'];
+            $build = $parsed['build'];
+        }
+
+        if ($version === null || $build === null) {
+            $log = $this->readFile($server, 'logs/latest.log', 1048576);
+            if ($log !== null) {
+                $parsed = $this->parseServerLog($log);
+                $version ??= $parsed['version'];
+                $build ??= $parsed['build'];
+            }
+        }
+
+        return ['version' => $version, 'build' => $build];
+    }
+
+    /**
+     * @return array{version: string|null, build: string|null}
+     */
+    public function parseVersionHistory(string $contents): array
+    {
+        $version = null;
+        $build = null;
+
+        $data = json_decode($contents, true);
+        $current = is_array($data) ? ($data['currentVersion'] ?? null) : null;
+        if (!is_string($current) || $current === '') {
+            return ['version' => null, 'build' => null];
+        }
+
+        if (preg_match('/MC:\s*([^) ]+)/i', $current, $matches)) {
+            $version = $matches[1];
+        } elseif (preg_match('/^\d+(?:\.\d+)+(?:[-+][\w.-]+)?$/', $current)) {
+            $version = $current;
+        }
+
+        if (preg_match('/git-(?:Paper|Purpur|Folia|Velocity)-(\d+)/i', $current, $matches)) {
+            $build = $matches[1];
+        } elseif (preg_match('/\b(\d+\.\d+(?:\.\d+)?-\d+\.\d+(?:\.\d+)*)\b/', $current, $matches)) {
+            $build = $matches[1];
+        }
+
+        return ['version' => $version, 'build' => $build];
+    }
+
+    /**
+     * Best-effort parser for common Minecraft server startup log lines.
+     *
+     * @return array{version: string|null, build: string|null}
+     */
+    public function parseServerLog(string $log): array
+    {
+        $version = null;
+        $build = null;
+
+        if (preg_match('/Starting minecraft server version\s+([0-9][^\s,)]*)/i', $log, $matches)) {
+            $version = $matches[1];
+        }
+
+        if (preg_match('/Running (?:Paper|Purpur|Folia)\s+version[^\n]*?\(MC:\s*([^)]+)\)/i', $log, $matches)) {
+            $version = trim($matches[1]);
+        }
+
+        if (preg_match('/git-(?:Paper|Purpur|Folia)-(\d+)/i', $log, $matches)) {
+            $build = $matches[1];
+        } elseif (preg_match('/Paper version[^\n]*?build\s+(\d+)/i', $log, $matches)) {
+            $build = $matches[1];
+        }
+
+        if (preg_match('/Loading Minecraft\s+([0-9][^\s]*)\s+with Fabric Loader\s+([0-9][^\s]*)/i', $log, $matches)) {
+            $version = $matches[1];
+            $build = $matches[2];
+        } elseif (preg_match('/fabricloader\s+([0-9][^\s]*)/i', $log, $matches)) {
+            $build ??= $matches[1];
+        }
+
+        if (preg_match('/Forge mod loading, version\s+([0-9][^\s,]*),?\s+for MC\s+([0-9][^\s]*)/i', $log, $matches)) {
+            $build = $matches[1];
+            if ($version === null) {
+                $version = $matches[2];
+            }
+        } elseif (preg_match('/(?:MinecraftForge|Forge)\s+(?:version\s+)?([0-9][^\s,]*)/i', $log, $matches)) {
+            $build ??= $matches[1];
+        }
+
+        if (preg_match('/\bVelocity\s+([0-9][^\s]*)/i', $log, $matches) && $version === null) {
+            $version = $matches[1];
+        }
+        if (preg_match('/git-Velocity-(\d+)/i', $log, $matches)) {
+            $build ??= $matches[1];
+        }
+
+        return ['version' => $version, 'build' => $build];
+    }
+
+    protected function concrete(mixed $value): ?string
+    {
+        if (!is_scalar($value)) {
+            return null;
+        }
+
+        $value = trim((string) $value);
+        if ($value === '' || in_array(strtolower($value), ['latest', 'auto', 'snapshot', 'recommended'], true)) {
+            return null;
+        }
+
+        return $value;
+    }
+
+    protected function readFile(Server $server, string $path, int $maxBytes): ?string
+    {
+        try {
+            return $this->repository($server)->setServer($server)->getContent($path, $maxBytes);
+        } catch (\Throwable) {
+            return null;
+        }
+    }
+
+    protected function repository(Server $server): WingsFileRepository|ElytraFileRepository|CalagopusFileRepository
+    {
+        return match (strtolower((string) ($server->node?->daemonType ?? 'wings'))) {
+            'elytra' => $this->elytra,
+            'calagopus' => $this->calagopus,
+            default => $this->wings,
+        };
+    }
+}

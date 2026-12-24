@@ -125,6 +125,15 @@ Route::group([
         Route::get('/game-versions', [MarketplaceController::class, 'gameVersions'])
             ->name('api.client.servers.marketplace.game-versions');
     });
+
+    // Daemon-agnostic software update detection and one-click update action.
+    Route::group(['prefix' => '/software'], function () {
+        Route::get('/update', [Client\Servers\SoftwareUpdateController::class, 'status'])
+            ->name('api.client.servers.software.update.status');
+        Route::post('/update', [Client\Servers\SoftwareUpdateController::class, 'update'])
+            ->middleware('server.operation.rate-limit')
+            ->name('api.client.servers.software.update.apply');
+    });
 });
 
 

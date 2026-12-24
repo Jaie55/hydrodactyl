@@ -1,0 +1,122 @@
+<?php
+
+namespace Pterodactyl\Services\Software\Providers;
+
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Http;
+use Pterodactyl\Services\Software\Contracts\SoftwareUpdateProvider;
+use RuntimeException;
+
+abstract class AbstractSoftwareProvider implements SoftwareUpdateProvider
+{
+    /**
+     * Fetch and decode a JSON document, caching successful responses.
+     *
+     * @return array<string, mixed>
+     */
+    protected function getJson(string $url, int $ttl = 600): array
+    {
+        $key = 'software-update:json:' . md5($url);
+
+        return Cache::remember($key, $ttl, function () use ($url): array {
+            $response = Http::withHeaders([
+                'User-Agent' => $this->userAgent(),
+                'Accept' => 'application/json',
+            ])
+                ->timeout((int) config('hydrodactyl.software_update.timeout', 15))
+                ->get($url);
+
+            if (!$response->successful()) {
+                throw new RuntimeException('HTTP ' . $response->status() . ' for ' . $url);
+            }
+
+            $data = $response->json();
+            if (!is_array($data)) {
+                throw new RuntimeException('Invalid JSON response from ' . $url);
+            }
+
+            return $data;
+        });
+    }
+
+    /**
+     * Fetch and cache a plain text document (XML, YAML, ACFile, ...).
+     */
+    protected function getText(string $url, int $ttl = 600): string
+    {
+        $key = 'software-update:text:' . md5($url);
+
+        return Cache::remember($key, $ttl, function () use ($url): string {
+            $response = Http::withHeaders([
+                'User-Agent' => $this->userAgent(),
+                'Accept' => '*/*',
+            ])
+                ->timeout((int) config('hydrodactyl.software_update.timeout', 15))
+                ->get($url);
+
+            if (!$response->successful()) {
+                throw new RuntimeException('HTTP ' . $response->status() . ' for ' . $url);
+            }
+
+            return $response->body();
+        });
+    }
+
+    protected function userAgent(): string
+    {
+        return 'Hydrodactyl-SoftwareUpdater/1.0 (+https://hydrodactyl.dev)';
+    }
+
+    /**
+     * Treat "latest", "auto" and empty values as unknown so the caller can
+     * fall back to inspecting the server files instead of pretending they are
+     * concrete versions.
+     */
+    protected function concrete(mixed $value): ?string
+    {
+        if (!is_scalar($value)) {
+            return null;
+        }
+
+        $value = trim((string) $value);
+        if ($value === '' || in_array(strtolower($value), ['latest', 'auto', 'snapshot', 'recommended'], true)) {
+            return null;
+        }
+
+        return $value;
+    }
+
+    protected function compareVersions(string $left, string $right): int
+    {
+        $normalize = static function (string $value): string {
+            $value = trim($value);
+            $value = ltrim($value, 'vV');
+
+            return preg_replace('/[^0-9A-Za-z\.\-\+]+/', '', $value) ?? $value;
+        };
+
+        return version_compare($normalize($left), $normalize($right));
+    }
+
+    /**
+     * @param array<string, mixed> $source
+     * @param array<string, mixed> $fields
+     *
+     * @return array<string, mixed>
+     */
+    protected function result(array $source, array $fields): array
+    {
+        return array_merge([
+            'provider' => (string) ($source['provider'] ?? 'generic'),
+            'label' => (string) ($source['label'] ?? ''),
+            'installed_version' => null,
+            'installed_build' => null,
+            'latest_version' => null,
+            'latest_build' => null,
+            'update_available' => null,
+            'can_update' => true,
+            'message' => null,
+            'variables' => [],
+        ], $fields);
+    }
+}
