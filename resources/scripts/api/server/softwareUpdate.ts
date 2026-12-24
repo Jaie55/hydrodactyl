@@ -1,0 +1,35 @@
+import http from '@/api/http';
+
+export interface SoftwareUpdateStatus {
+    provider: string;
+    label: string;
+    installed_version: string | null;
+    installed_build: string | null;
+    latest_version: string | null;
+    latest_build: string | null;
+    update_available: boolean | null;
+    can_update: boolean;
+    message: string | null;
+    checked_at: string;
+}
+
+export interface SoftwareUpdateQueued {
+    message: string;
+    operation_id: string;
+    status: string;
+}
+
+export const getSoftwareUpdateStatus = async (uuid: string): Promise<SoftwareUpdateStatus> => {
+    const { data } = await http.get(`/api/client/servers/${uuid}/software/update`);
+
+    return data as SoftwareUpdateStatus;
+};
+
+export const updateSoftware = async (
+    uuid: string,
+    options: { should_backup?: boolean } = {},
+): Promise<SoftwareUpdateQueued> => {
+    const { data } = await http.post(`/api/client/servers/${uuid}/software/update`, options);
+
+    return data as SoftwareUpdateQueued;
+};

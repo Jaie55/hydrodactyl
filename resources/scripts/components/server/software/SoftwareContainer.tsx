@@ -23,6 +23,7 @@ import ReviewChanges from './ReviewChanges';
 import SoftwareConfiguration from './SoftwareConfiguration';
 import SoftwareOverview from './SoftwareOverview';
 import SoftwareSelection from './SoftwareSelection';
+import SoftwareUpdateNotice from './SoftwareUpdateNotice';
 import type { Egg, FlowStep, Nest } from './types';
 import { validateEnvironmentVariables } from './types';
 import WipeConfirmationModal from './WipeConfirmationModal';
@@ -83,6 +84,7 @@ const SoftwareContainer = () => {
     const [variableErrors, setVariableErrors] = useState<Record<string, string>>({});
     const [currentOperationId, setCurrentOperationId] = useState<string | null>(null);
     const [showOperationModal, setShowOperationModal] = useState(false);
+    const [updateRefreshKey, setUpdateRefreshKey] = useState(0);
     const [showWipeConfirmation, setShowWipeConfirmation] = useState(false);
     const [wipeCountdown, setWipeCountdown] = useState(5);
     const [wipeLoading, setWipeLoading] = useState(false);
@@ -388,6 +390,7 @@ const SoftwareContainer = () => {
         if (operation.is_completed) {
             toast.success(t('ui.server.software.operation_success'));
             mutate();
+            setUpdateRefreshKey((key) => key + 1);
         } else if (operation.has_failed) {
             toast.error(operation.message || t('ui.server.software.operation_failed'));
         }
@@ -433,11 +436,26 @@ const SoftwareContainer = () => {
                         )}
 
                         {currentStep === 'overview' && (
-                            <SoftwareOverview
-                                currentEggName={currentEggName}
-                                isLoading={isLoading}
-                                onChangeSoftware={() => setCurrentStep('select-game')}
-                            />
+                            <div className='space-y-6'>
+                                <SoftwareOverview
+                                    currentEggName={currentEggName}
+                                    isLoading={isLoading}
+                                    onChangeSoftware={() => setCurrentStep('select-game')}
+                                />
+                                {uuid && (
+                                    <SoftwareUpdateNotice
+                                        uuid={uuid}
+                                        refreshKey={updateRefreshKey}
+                                        canUpdate={canUpdateStartup && canReinstall}
+                                        canCreateBackup={canCreateBackups}
+                                        backupLimit={backupLimit ?? null}
+                                        onUpdateStarted={(operationId) => {
+                                            setCurrentOperationId(operationId);
+                                            setShowOperationModal(true);
+                                        }}
+                                    />
+                                )}
+                            </div>
                         )}
                         {currentStep === 'select-game' && (
                             <GameSelection
