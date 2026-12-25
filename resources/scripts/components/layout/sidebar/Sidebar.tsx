@@ -18,6 +18,7 @@ interface NavItem {
     end: boolean;
     permission?: string | string[];
     hardNav?: boolean;
+    badge?: boolean;
 }
 
 interface SidebarProps {
@@ -126,6 +127,7 @@ export default memo(function Sidebar({ navItems, bottomNavItems = [], className,
                                 permission={item.permission}
                                 onNavClick={handleNavClick}
                                 hardNav={item.hardNav}
+                                badge={item.badge}
                             />
                         </li>
                     );
@@ -147,6 +149,7 @@ export default memo(function Sidebar({ navItems, bottomNavItems = [], className,
                                     permission={item.permission}
                                     onNavClick={handleNavClick}
                                     hardNav={item.hardNav}
+                                    badge={item.badge}
                                 />
                             </li>
                         );

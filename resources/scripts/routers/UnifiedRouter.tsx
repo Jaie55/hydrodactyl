@@ -29,6 +29,7 @@ import { useStoreState } from 'easy-peasy';
 import { Fragment, lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom';
 import { httpErrorToHuman } from '@/api/http';
+import useSoftwareUpdateStatus from '@/api/swr/getSoftwareUpdateStatus';
 import CommandMenu from '@/components/elements/commandk/CmdK';
 import ErrorBoundary from '@/components/elements/ErrorBoundary';
 import Logo from '@/components/elements/HydroLogo';
@@ -48,6 +49,7 @@ import { HeaderProvider } from '@/contexts/HeaderContext';
 import { SidebarProvider } from '@/contexts/SidebarContext';
 import { useTranslation } from '@/i18n/I18nProvider';
 import { useNests } from '@/plugins/useNests';
+import { usePermissions } from '@/plugins/usePermissions';
 import routes from '@/routers/routes';
 
 import { ServerContext } from '@/state/server';
@@ -95,6 +97,16 @@ const UnifiedRouter = () => {
     const egg_id = ServerContext.useStoreState((state) => state.server.data?.egg);
     const eggFeatures = ServerContext.useStoreState((state) => state.server.data?.eggFeatures) ?? [];
     const softwareEnabled = ServerContext.useStoreState((state) => state.server.data?.softwareEnabled);
+    const [canSoftware] = usePermissions(['startup.software']);
+    const { data: softwareUpdateStatus } = useSoftwareUpdateStatus(
+        isServerRoute && canSoftware && softwareEnabled !== false && !!id,
+    );
+    const hasSoftwareUpdateBadge =
+        isServerRoute &&
+        canSoftware &&
+        softwareEnabled !== false &&
+        !!softwareUpdateStatus?.can_update &&
+        softwareUpdateStatus.update_available !== false;
 
     // The plugin/mod installer is only relevant for Minecraft servers whose egg
     // advertises a mod or plugin loader (e.g. "mod/fabric", "plugin/paper").
@@ -310,6 +322,7 @@ const UnifiedRouter = () => {
                                         ref: NavigationShell,
                                         end: true,
                                         permission: 'startup.software',
+                                        badge: hasSoftwareUpdateBadge,
                                     },
                                 ]
                               : []),
@@ -351,7 +364,7 @@ const UnifiedRouter = () => {
                           end: true,
                       },
                   ],
-        [isServerRoute, id, egg_name, showInstaller, softwareEnabled, t],
+        [isServerRoute, id, egg_name, showInstaller, softwareEnabled, hasSoftwareUpdateBadge, t],
     );
     const bottomNavItems = customNavItems;
 

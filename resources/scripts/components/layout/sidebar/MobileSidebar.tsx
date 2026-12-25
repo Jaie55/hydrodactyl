@@ -22,6 +22,7 @@ interface NavItemData {
     end: boolean;
     permission?: string | string[];
     hardNav?: boolean;
+    badge?: boolean;
 }
 
 interface MobileSidebarProps {
@@ -111,6 +112,7 @@ const MobileSidebarPanel = memo<{ navItems: NavItemData[]; bottomNavItems: NavIt
                                     permission={item.permission}
                                     onNavClick={() => setMobileOpen(false)}
                                     hardNav={item.hardNav}
+                                    badge={item.badge}
                                 />
                             </li>
                         ))}
@@ -129,6 +131,7 @@ const MobileSidebarPanel = memo<{ navItems: NavItemData[]; bottomNavItems: NavIt
                                         permission={item.permission}
                                         onNavClick={() => setMobileOpen(false)}
                                         hardNav={item.hardNav}
+                                        badge={item.badge}
                                     />
                                 </li>
                             ))}

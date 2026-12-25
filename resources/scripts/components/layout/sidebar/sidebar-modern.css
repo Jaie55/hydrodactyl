@@ -117,6 +117,13 @@ body[data-sidebar-minimized="true"] .nav-item .nav-icon {
     @apply transition-all duration-200;
 }
 
+body[data-sidebar-minimized="true"] .nav-item .nav-badge {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    margin: 0;
+}
+
 body[data-sidebar-minimized="false"] .nav-item .nav-icon {
     @apply transition-all duration-200;
     transform: none;

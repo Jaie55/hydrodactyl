@@ -1,8 +1,10 @@
 import { ArrowRotateRight, CircleCheck, CircleExclamation, TriangleExclamation } from '@gravity-ui/icons';
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { httpErrorToHuman } from '@/api/http';
-import { getSoftwareUpdateStatus, type SoftwareUpdateStatus, updateSoftware } from '@/api/server/softwareUpdate';
+import { updateSoftware } from '@/api/server/softwareUpdate';
+import useSoftwareUpdateStatus from '@/api/swr/getSoftwareUpdateStatus';
+import { Checkbox } from '@/components/elements/CheckboxNew';
 import ConfirmationModal from '@/components/elements/ConfirmationModal';
 import Spinner from '@/components/elements/Spinner';
 import { Button } from '@/components/ui/button';
@@ -33,38 +35,17 @@ const SoftwareUpdateNotice = ({
     onUpdateStarted,
 }: Props) => {
     const { t } = useTranslation();
-    const [status, setStatus] = useState<SoftwareUpdateStatus | null>(null);
-    const [loading, setLoading] = useState(true);
-    const [loadError, setLoadError] = useState<string | null>(null);
+    const { data: status, error, isLoading, mutate } = useSoftwareUpdateStatus();
     const [confirmOpen, setConfirmOpen] = useState(false);
     const [submitting, setSubmitting] = useState(false);
     const [shouldBackup, setShouldBackup] = useState(false);
-    const [retryToken, setRetryToken] = useState(0);
-
     const canBackup = canCreateBackup && backupLimit !== 0;
 
-    const loadStatus = useCallback(
-        async (token: number) => {
-            if (token < 0) return;
-            setLoading(true);
-            setLoadError(null);
-            try {
-                const result = await getSoftwareUpdateStatus(uuid);
-                setStatus(result);
-                setShouldBackup(false);
-            } catch (error) {
-                console.error('Failed to check software updates:', error);
-                setLoadError(httpErrorToHuman(error as Error));
-            } finally {
-                setLoading(false);
-            }
-        },
-        [uuid],
-    );
-
     useEffect(() => {
-        void loadStatus(refreshKey + retryToken);
-    }, [loadStatus, refreshKey, retryToken]);
+        if (refreshKey > 0) {
+            void mutate();
+        }
+    }, [refreshKey, mutate]);
 
     const installedDisplay = status ? joinVersion(status.installed_version, status.installed_build) : null;
     const latestDisplay = status ? joinVersion(status.latest_version, status.latest_build) : null;
@@ -87,90 +68,92 @@ const SoftwareUpdateNotice = ({
     };
 
     return (
-        <SoftwareCard title={t('ui.server.software.update.title')}>
-            {loading ? (
-                <div className='flex items-center gap-3 text-cream-400/70'>
-                    <Spinner size='small' />
-                    <span className='text-sm'>{t('ui.server.software.update.loading')}</span>
-                </div>
-            ) : loadError ? (
-                <div className='flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3'>
-                    <p className='text-sm text-cream-400'>{t('ui.server.software.update.load_failed')}</p>
-                    <Button variant='secondary' size='sm' onClick={() => setRetryToken((token) => token + 1)}>
-                        <ArrowRotateRight width={16} height={16} fill='currentColor' />
-                        {t('ui.server.software.update.retry')}
-                    </Button>
-                </div>
-            ) : status ? (
-                <div className='space-y-4'>
-                    <div className='flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4'>
-                        <div className='flex items-start gap-3 min-w-0'>
-                            {updateAvailable ? (
-                                <CircleExclamation
-                                    width={22}
-                                    height={22}
-                                    fill='currentColor'
-                                    className='w-5 h-5 text-amber-400 flex-shrink-0 mt-0.5'
-                                />
-                            ) : upToDate ? (
-                                <CircleCheck
-                                    width={22}
-                                    height={22}
-                                    fill='currentColor'
-                                    className='w-5 h-5 text-green-400 flex-shrink-0 mt-0.5'
-                                />
-                            ) : (
-                                <TriangleExclamation
-                                    width={22}
-                                    height={22}
-                                    fill='currentColor'
-                                    className='w-5 h-5 text-cream-400 flex-shrink-0 mt-0.5'
-                                />
-                            )}
-                            <div className='min-w-0'>
-                                <p className='text-cream-100 font-medium text-sm sm:text-base'>
-                                    {updateAvailable
-                                        ? t('ui.server.software.update.update_available')
-                                        : upToDate
-                                          ? t('ui.server.software.update.up_to_date')
-                                          : t('ui.server.software.update.available')}
-                                </p>
-                                <div className='mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs sm:text-sm text-cream-400/80'>
-                                    {installedDisplay && (
-                                        <span>
-                                            {t('ui.server.software.update.installed_label')}: {installedDisplay}
-                                        </span>
-                                    )}
-                                    {latestDisplay && (
-                                        <span>
-                                            {t('ui.server.software.update.latest_label')}: {latestDisplay}
-                                        </span>
+        <>
+            <SoftwareCard title={t('ui.server.software.update.title')}>
+                {isLoading && !status ? (
+                    <div className='flex items-center gap-3 text-cream-400/70'>
+                        <Spinner size='small' />
+                        <span className='text-sm'>{t('ui.server.software.update.loading')}</span>
+                    </div>
+                ) : error && !status ? (
+                    <div className='flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3'>
+                        <p className='text-sm text-cream-400'>{t('ui.server.software.update.load_failed')}</p>
+                        <Button variant='secondary' size='sm' onClick={() => void mutate()}>
+                            <ArrowRotateRight width={16} height={16} fill='currentColor' />
+                            {t('ui.server.software.update.retry')}
+                        </Button>
+                    </div>
+                ) : status ? (
+                    <>
+                        <div className='flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4'>
+                            <div className='flex items-start gap-3 min-w-0'>
+                                {updateAvailable ? (
+                                    <CircleExclamation
+                                        width={22}
+                                        height={22}
+                                        fill='currentColor'
+                                        className='w-5 h-5 text-amber-400 flex-shrink-0 mt-0.5'
+                                    />
+                                ) : upToDate ? (
+                                    <CircleCheck
+                                        width={22}
+                                        height={22}
+                                        fill='currentColor'
+                                        className='w-5 h-5 text-green-400 flex-shrink-0 mt-0.5'
+                                    />
+                                ) : (
+                                    <TriangleExclamation
+                                        width={22}
+                                        height={22}
+                                        fill='currentColor'
+                                        className='w-5 h-5 text-cream-400 flex-shrink-0 mt-0.5'
+                                    />
+                                )}
+                                <div className='min-w-0'>
+                                    <p className='text-cream-100 font-medium text-sm sm:text-base'>
+                                        {updateAvailable
+                                            ? t('ui.server.software.update.update_available')
+                                            : upToDate
+                                              ? t('ui.server.software.update.up_to_date')
+                                              : t('ui.server.software.update.available')}
+                                    </p>
+                                    <div className='mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs sm:text-sm text-cream-400/80'>
+                                        {installedDisplay && (
+                                            <span>
+                                                {t('ui.server.software.update.installed_label')}: {installedDisplay}
+                                            </span>
+                                        )}
+                                        {latestDisplay && (
+                                            <span>
+                                                {t('ui.server.software.update.latest_label')}: {latestDisplay}
+                                            </span>
+                                        )}
+                                    </div>
+                                    {status.message && (
+                                        <p className='mt-2 text-xs sm:text-sm text-cream-400/80'>{status.message}</p>
                                     )}
                                 </div>
-                                {status.message && (
-                                    <p className='mt-2 text-xs sm:text-sm text-cream-400/80'>{status.message}</p>
-                                )}
                             </div>
+                            {status.can_update && canUpdate && !upToDate && (
+                                <div className='flex-shrink-0 w-full sm:w-auto'>
+                                    <Button
+                                        className='w-full sm:w-auto'
+                                        onClick={() => setConfirmOpen(true)}
+                                        disabled={submitting}
+                                    >
+                                        {t('ui.server.software.update.update_button')}
+                                    </Button>
+                                </div>
+                            )}
                         </div>
-                        {status.can_update && canUpdate && !upToDate && (
-                            <div className='flex-shrink-0 w-full sm:w-auto'>
-                                <Button
-                                    className='w-full sm:w-auto'
-                                    onClick={() => setConfirmOpen(true)}
-                                    disabled={submitting}
-                                >
-                                    {t('ui.server.software.update.update_button')}
-                                </Button>
-                            </div>
+                        {!canUpdate && status.can_update && !upToDate && (
+                            <p className='mt-3 text-xs text-cream-400/70'>
+                                {t('ui.server.software.update.missing_permissions')}
+                            </p>
                         )}
-                    </div>
-                    {!canUpdate && status.can_update && (
-                        <p className='text-xs text-cream-400/70'>
-                            {t('ui.server.software.update.missing_permissions')}
-                        </p>
-                    )}
-                </div>
-            ) : null}
+                    </>
+                ) : null}
+            </SoftwareCard>
 
             <ConfirmationModal
                 title={t('ui.server.software.update.confirm_title')}
@@ -189,19 +172,21 @@ const SoftwareUpdateNotice = ({
                         </p>
                     )}
                     {canBackup && (
-                        <label className='flex items-start gap-2 text-sm text-cream-300 cursor-pointer select-none'>
-                            <input
-                                type='checkbox'
+                        <label
+                            htmlFor='software-update-backup'
+                            className='flex items-start gap-2 text-sm text-cream-300 cursor-pointer select-none'
+                        >
+                            <Checkbox
+                                id='software-update-backup'
                                 checked={shouldBackup}
-                                onChange={(event) => setShouldBackup(event.target.checked)}
-                                className='mt-0.5 rounded border-mocha-300'
+                                onCheckedChange={(value) => setShouldBackup(value === true)}
                             />
                             <span>{t('ui.server.software.update.create_backup')}</span>
                         </label>
                     )}
                 </div>
             </ConfirmationModal>
-        </SoftwareCard>
+        </>
     );
 };
 

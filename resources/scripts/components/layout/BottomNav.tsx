@@ -14,6 +14,7 @@ export interface BottomNavItem {
     end?: boolean;
     permission?: string | string[];
     hardNav?: boolean;
+    badge?: boolean;
 }
 
 interface BottomNavProps {
@@ -48,14 +49,24 @@ const BottomNav = memo(({ items }: BottomNavProps) => {
                         'group flex w-full flex-col items-center justify-center gap-1 py-2 touch-manipulation';
                     const content = (
                         <>
-                            <HugeiconsIcon
-                                className={cn(
-                                    'size-5 transition-colors',
-                                    active ? 'text-hydro-400' : 'text-secondary group-hover:text-primary',
+                            <span className='relative inline-flex shrink-0'>
+                                <HugeiconsIcon
+                                    className={cn(
+                                        'size-5 transition-colors',
+                                        active ? 'text-hydro-400' : 'text-secondary group-hover:text-primary',
+                                    )}
+                                    strokeWidth={2}
+                                    icon={item.icon}
+                                />
+                                {item.badge && (
+                                    <span
+                                        role='img'
+                                        aria-label={t('ui.server.software.update.update_available')}
+                                        title={t('ui.server.software.update.update_available')}
+                                        className='absolute -right-1 -top-1 size-2 rounded-full bg-hydro-500'
+                                    />
                                 )}
-                                strokeWidth={2}
-                                icon={item.icon}
-                            />
+                            </span>
                             <span
                                 className={cn(
                                     'max-w-full truncate text-[10px] leading-none transition-colors',
