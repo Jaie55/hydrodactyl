@@ -28,7 +28,23 @@ class SoftwareUpdateService
      */
     public function status(Server $server): array
     {
-        return $this->publicStatus($this->evaluate($server)['result']);
+        return $this->publicStatus($server, $this->evaluate($server)['result']);
+    }
+
+    /**
+     * Dismiss the current available update so the navigation dot disappears
+     * until a newer version/build is detected.
+     *
+     * @return array<string, mixed>
+     */
+    public function dismiss(Server $server): array
+    {
+        $evaluation = $this->evaluate($server);
+        $key = $this->dismissalKey($evaluation['result']);
+
+        $server->forceFill(['software_update_dismissed_key' => $key])->save();
+
+        return $this->publicStatus($server->fresh(), $evaluation['result']);
     }
 
     /**
@@ -58,6 +74,10 @@ class SoftwareUpdateService
         }
         if ($shouldBackup && (int) $server->backup_limit === 0) {
             $shouldBackup = false;
+        }
+
+        if ($server->software_update_dismissed_key !== null) {
+            $server->forceFill(['software_update_dismissed_key' => null])->save();
         }
 
         $operation = $this->operations->createOperation(
@@ -170,12 +190,44 @@ class SoftwareUpdateService
      *
      * @return array<string, mixed>
      */
-    protected function publicStatus(array $result): array
+    protected function publicStatus(Server $server, array $result): array
     {
+        $result['dismissed'] = is_string($server->software_update_dismissed_key)
+            && $server->software_update_dismissed_key === $this->dismissalKey($result);
         unset($result['variables']);
         $result['checked_at'] = now()->toIso8601String();
 
         return $result;
+    }
+
+    /**
+     * Identify the concrete update that is being dismissed. When the provider
+     * has no version/build (Steam or generic eggs), fall back to the detected
+     * installed state so the key changes after the server is updated.
+     *
+     * @param array<string, mixed> $result
+     */
+    protected function dismissalKey(array $result): string
+    {
+        $latestVersion = is_scalar($result['latest_version'] ?? null)
+            ? trim((string) $result['latest_version'])
+            : '';
+        $latestBuild = is_scalar($result['latest_build'] ?? null)
+            ? trim((string) $result['latest_build'])
+            : '';
+
+        if ($latestVersion !== '' || $latestBuild !== '') {
+            return 'latest:' . $latestVersion . '|' . $latestBuild;
+        }
+
+        $installedVersion = is_scalar($result['installed_version'] ?? null)
+            ? trim((string) $result['installed_version'])
+            : '';
+        $installedBuild = is_scalar($result['installed_build'] ?? null)
+            ? trim((string) $result['installed_build'])
+            : '';
+
+        return (string) ($result['provider'] ?? 'generic') . ':' . $installedVersion . '|' . $installedBuild;
     }
 
     /**

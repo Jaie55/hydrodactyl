@@ -56,6 +56,39 @@ class SoftwareUpdateServiceTest extends ClientApiIntegrationTestCase
         $this->assertSame('1.21.4', $status['latest_version']);
         $this->assertTrue($status['update_available']);
         $this->assertTrue($status['can_update']);
+        $this->assertFalse($status['dismissed']);
+    }
+
+    public function testDismissHidesTheCurrentUpdateUntilNewerVersionAppears(): void
+    {
+        Cache::flush();
+        Http::fake([
+            'https://launchermeta.mojang.com/mc/game/version_manifest.json' => Http::sequence()
+                ->push(['latest' => ['release' => '1.21.4', 'snapshot' => '26w01a']])
+                ->push(['latest' => ['release' => '1.21.4', 'snapshot' => '26w01a']])
+                ->push(['latest' => ['release' => '1.21.5', 'snapshot' => '26w02a']]),
+        ]);
+
+        [, $server] = $this->createMinecraftServer(
+            'Vanilla Minecraft',
+            'curl https://launchermeta.mojang.com/mc/game/version_manifest.json',
+            ['VANILLA_VERSION' => '1.21.3'],
+        );
+
+        $service = app(SoftwareUpdateService::class);
+        $dismissed = $service->dismiss($server->fresh());
+        $this->assertTrue($dismissed['dismissed']);
+
+        // Dismissal persists while the same update is current.
+        Cache::flush();
+        $stillDismissed = $service->status($server->fresh());
+        $this->assertTrue($stillDismissed['dismissed']);
+
+        // A newer version invalidates the dismissal.
+        Cache::flush();
+        $newUpdate = $service->status($server->fresh());
+        $this->assertSame('1.21.5', $newUpdate['latest_version']);
+        $this->assertFalse($newUpdate['dismissed']);
     }
 
     public function testUpdateQueuesEggChangeWithNewVersionAndPreservesServerConfiguration(): void

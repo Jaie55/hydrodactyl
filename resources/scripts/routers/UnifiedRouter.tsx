@@ -106,7 +106,8 @@ const UnifiedRouter = () => {
         canSoftware &&
         softwareEnabled !== false &&
         !!softwareUpdateStatus?.can_update &&
-        softwareUpdateStatus.update_available !== false;
+        softwareUpdateStatus.update_available !== false &&
+        !softwareUpdateStatus.dismissed;
 
     // The plugin/mod installer is only relevant for Minecraft servers whose egg
     // advertises a mod or plugin loader (e.g. "mod/fabric", "plugin/paper").

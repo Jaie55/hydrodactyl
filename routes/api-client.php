@@ -130,6 +130,8 @@ Route::group([
     Route::group(['prefix' => '/software'], function () {
         Route::get('/update', [Client\Servers\SoftwareUpdateController::class, 'status'])
             ->name('api.client.servers.software.update.status');
+        Route::post('/update/dismiss', [Client\Servers\SoftwareUpdateController::class, 'dismiss'])
+            ->name('api.client.servers.software.update.dismiss');
         Route::post('/update', [Client\Servers\SoftwareUpdateController::class, 'update'])
             ->middleware('server.operation.rate-limit')
             ->name('api.client.servers.software.update.apply');

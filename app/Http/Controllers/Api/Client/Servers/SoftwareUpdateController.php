@@ -9,6 +9,7 @@ use Pterodactyl\Models\Server;
 use Pterodactyl\Services\Software\SoftwareUpdateService;
 use Pterodactyl\Http\Controllers\Api\Client\ClientApiController;
 use Pterodactyl\Http\Requests\Api\Client\Servers\Software\GetSoftwareUpdateRequest;
+use Pterodactyl\Http\Requests\Api\Client\Servers\Software\DismissSoftwareUpdateRequest;
 use Pterodactyl\Http\Requests\Api\Client\Servers\Software\UpdateSoftwareRequest;
 
 class SoftwareUpdateController extends ClientApiController
@@ -21,6 +22,11 @@ class SoftwareUpdateController extends ClientApiController
     public function status(GetSoftwareUpdateRequest $request, Server $server): JsonResponse
     {
         return new JsonResponse($this->service->status($server));
+    }
+
+    public function dismiss(DismissSoftwareUpdateRequest $request, Server $server): JsonResponse
+    {
+        return new JsonResponse($this->service->dismiss($server));
     }
 
     public function update(UpdateSoftwareRequest $request, Server $server): JsonResponse
