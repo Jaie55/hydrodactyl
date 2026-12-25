@@ -32,12 +32,15 @@ class FabricProvider extends AbstractSoftwareProvider
         $installedVersion = $installed['version'];
         $installedBuild = $installed['build'];
 
-        $targetVersion = $installedVersion ?: $latestGame;
+        $targetVersion = $latestGame;
 
         $updateAvailable = null;
-        if ($installedVersion !== null && $installedBuild !== null && $latestLoader !== null) {
-            $updateAvailable = $installedVersion !== $targetVersion
-                || $this->compareVersions($installedBuild, $latestLoader) < 0;
+        if ($installedVersion !== null && $targetVersion !== null) {
+            if ($installedVersion !== $targetVersion) {
+                $updateAvailable = $this->compareVersions($installedVersion, $targetVersion) < 0;
+            } elseif ($installedBuild !== null && $latestLoader !== null) {
+                $updateAvailable = $this->compareVersions($installedBuild, $latestLoader) < 0;
+            }
         }
 
         $overrides = [];

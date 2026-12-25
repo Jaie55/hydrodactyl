@@ -37,19 +37,7 @@ class NeoForgeProvider extends AbstractSoftwareProvider
             }
         }
 
-        $filter = '';
-        if ($installedVersion !== null) {
-            $trimmed = str_starts_with($installedVersion, '1.')
-                ? substr($installedVersion, 2)
-                : $installedVersion;
-            $filter = str_contains($trimmed, '.') ? $trimmed . '.' : $trimmed . '.0.';
-        }
-
-        $matching = array_values(array_filter(
-            $versions,
-            static fn (string $version): bool => $filter === '' || str_starts_with($version, $filter),
-        ));
-
+        $matching = $versions;
         if ($buildType !== 'latest') {
             $stable = array_values(array_filter(
                 $matching,
@@ -62,15 +50,17 @@ class NeoForgeProvider extends AbstractSoftwareProvider
 
         $latestBuild = $matching === [] ? null : (string) end($matching);
 
-        $targetVersion = $installedVersion;
-        if ($targetVersion === null && $latestBuild !== null) {
-            $targetVersion = $this->minecraftFromNeoForge($latestBuild);
-        }
+        $targetVersion = $latestBuild !== null
+            ? $this->minecraftFromNeoForge($latestBuild)
+            : $installedVersion;
 
         $updateAvailable = null;
-        if ($installedVersion !== null && $installedBuild !== null && $latestBuild !== null) {
-            $updateAvailable = $installedVersion !== $targetVersion
-                || $this->compareVersions($installedBuild, $latestBuild) < 0;
+        if ($installedVersion !== null && $targetVersion !== null) {
+            if ($installedVersion !== $targetVersion) {
+                $updateAvailable = $this->compareVersions($installedVersion, $targetVersion) < 0;
+            } elseif ($installedBuild !== null && $latestBuild !== null) {
+                $updateAvailable = $this->compareVersions($installedBuild, $latestBuild) < 0;
+            }
         }
 
         $overrides = [];

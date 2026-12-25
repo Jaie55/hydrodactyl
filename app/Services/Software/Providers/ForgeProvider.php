@@ -22,7 +22,7 @@ class ForgeProvider extends AbstractSoftwareProvider
         $installedVersion = $installed['version'];
         $installedBuild = $installed['build'];
 
-        $targetVersion = $installedVersion ?? $this->latestPromotedMinecraft($promos);
+        $targetVersion = $this->latestPromotedMinecraft($promos) ?? $installedVersion;
 
         $buildType = 'recommended';
         $buildTypeVariable = $source['variables']['build_type'] ?? null;
@@ -54,9 +54,12 @@ class ForgeProvider extends AbstractSoftwareProvider
         }
 
         $updateAvailable = null;
-        if ($installedVersion !== null && $installedBuildNormalized !== null && $latestBuild !== null) {
-            $updateAvailable = $installedVersion !== $targetVersion
-                || $this->compareVersions($installedBuildNormalized, $latestBuild) < 0;
+        if ($installedVersion !== null && $targetVersion !== null) {
+            if ($installedVersion !== $targetVersion) {
+                $updateAvailable = $this->compareVersions($installedVersion, $targetVersion) < 0;
+            } elseif ($installedBuildNormalized !== null && $latestBuild !== null) {
+                $updateAvailable = $this->compareVersions($installedBuildNormalized, $latestBuild) < 0;
+            }
         }
 
         $overrides = [];

@@ -24,7 +24,7 @@ class SoftwareProvidersTest extends TestCase
         Cache::flush();
     }
 
-    public function testPaperMcProviderReportsBuildUpdateAndTargetsCurrentMcVersion(): void
+    public function testPaperMcProviderReportsLatestMinecraftVersionAndBuild(): void
     {
         Http::fake([
             'https://fill.papermc.io/v3/projects/paper' => Http::response([
@@ -33,15 +33,15 @@ class SoftwareProvidersTest extends TestCase
                     '1.21' => ['1.21.4', '1.21.3'],
                 ],
             ]),
-            'https://fill.papermc.io/v3/projects/paper/versions/1.21.4' => Http::response([
-                'builds' => [232, 231, 230],
+            'https://fill.papermc.io/v3/projects/paper/versions/26.4.1' => Http::response([
+                'builds' => [50, 49, 48],
             ]),
         ]);
 
         $detector = Mockery::mock(SoftwareInstalledVersionDetector::class);
         $detector->shouldReceive('detectMinecraft')
             ->once()
-            ->andReturn(['version' => '1.21.4', 'build' => '100']);
+            ->andReturn(['version' => '1.21.4', 'build' => '232']);
 
         $source = [
             'provider' => 'papermc',
@@ -54,16 +54,18 @@ class SoftwareProvidersTest extends TestCase
             new Egg(),
             new Server(),
             $source,
-            ['MINECRAFT_VERSION' => '1.21.4', 'BUILD_NUMBER' => '100'],
+            ['MINECRAFT_VERSION' => '1.21.4', 'BUILD_NUMBER' => 'latest'],
             $detector,
         );
 
-        $this->assertSame('1.21.4', $result['latest_version']);
-        $this->assertSame('232', $result['latest_build']);
+        $this->assertSame('1.21.4', $result['installed_version']);
+        $this->assertSame('232', $result['installed_build']);
+        $this->assertSame('26.4.1', $result['latest_version']);
+        $this->assertSame('50', $result['latest_build']);
         $this->assertTrue($result['update_available']);
         $this->assertSame([
-            'MINECRAFT_VERSION' => '1.21.4',
-            'BUILD_NUMBER' => '232',
+            'MINECRAFT_VERSION' => '26.4.1',
+            'BUILD_NUMBER' => '50',
         ], $result['variables']);
     }
 

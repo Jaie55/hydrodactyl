@@ -23,16 +23,13 @@ class PaperMcProvider extends AbstractSoftwareProvider
         $projectData = $this->getJson('https://fill.papermc.io/v3/projects/' . rawurlencode($project), 600);
 
         $versions = is_array($projectData['versions'] ?? null) ? $projectData['versions'] : [];
-        $allVersions = $this->flattenVersions($versions);
         $latestVersion = $this->latestVersion($versions);
 
         $installed = $detector->detectMinecraft($server, $source, $variables);
         $installedVersion = $installed['version'];
         $installedBuild = $installed['build'];
 
-        $targetVersion = ($installedVersion !== null && in_array($installedVersion, $allVersions, true))
-            ? $installedVersion
-            : $latestVersion;
+        $targetVersion = $latestVersion;
 
         $latestBuild = null;
         if ($targetVersion !== null && $targetVersion !== '') {
@@ -45,9 +42,12 @@ class PaperMcProvider extends AbstractSoftwareProvider
         }
 
         $updateAvailable = null;
-        if ($installedVersion !== null && $installedBuild !== null && $latestBuild !== null) {
-            $updateAvailable = $installedVersion !== $targetVersion
-                || (int) $latestBuild > (int) $installedBuild;
+        if ($installedVersion !== null && $targetVersion !== null) {
+            if ($installedVersion !== $targetVersion) {
+                $updateAvailable = $this->compareVersions($installedVersion, $targetVersion) < 0;
+            } elseif ($installedBuild !== null && $latestBuild !== null) {
+                $updateAvailable = (int) $latestBuild > (int) $installedBuild;
+            }
         }
 
         return $this->result($source, [
@@ -60,29 +60,6 @@ class PaperMcProvider extends AbstractSoftwareProvider
             'can_update' => true,
             'variables' => $this->buildVariables($source, $targetVersion, $latestBuild),
         ]);
-    }
-
-    /**
-     * @param array<mixed> $versions
-     *
-     * @return array<int, string>
-     */
-    protected function flattenVersions(array $versions): array
-    {
-        $all = [];
-        foreach ($versions as $group) {
-            if (is_array($group)) {
-                foreach ($group as $version) {
-                    if (is_string($version) && $version !== '') {
-                        $all[] = $version;
-                    }
-                }
-            } elseif (is_string($group) && $group !== '') {
-                $all[] = $group;
-            }
-        }
-
-        return $all;
     }
 
     /**

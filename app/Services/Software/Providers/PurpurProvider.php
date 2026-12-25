@@ -16,16 +16,16 @@ class PurpurProvider extends AbstractSoftwareProvider
         SoftwareInstalledVersionDetector $detector,
     ): array {
         $project = $this->getJson('https://api.purpurmc.org/v2/purpur', 600);
-        $latestVersion = is_string($project['metadata']['current'] ?? null) ? $project['metadata']['current'] : null;
         $versions = is_array($project['versions'] ?? null) ? $project['versions'] : [];
+        $latestVersion = is_string($project['metadata']['current'] ?? null)
+            ? $project['metadata']['current']
+            : ($versions !== [] ? (string) end($versions) : null);
 
         $installed = $detector->detectMinecraft($server, $source, $variables);
         $installedVersion = $installed['version'];
         $installedBuild = $installed['build'];
 
-        $targetVersion = ($installedVersion !== null && in_array($installedVersion, $versions, true))
-            ? $installedVersion
-            : $latestVersion;
+        $targetVersion = $latestVersion;
 
         $latestBuild = null;
         if ($targetVersion !== null) {
@@ -40,9 +40,12 @@ class PurpurProvider extends AbstractSoftwareProvider
         }
 
         $updateAvailable = null;
-        if ($installedVersion !== null && $installedBuild !== null && $latestBuild !== null) {
-            $updateAvailable = $installedVersion !== $targetVersion
-                || (int) $latestBuild > (int) $installedBuild;
+        if ($installedVersion !== null && $targetVersion !== null) {
+            if ($installedVersion !== $targetVersion) {
+                $updateAvailable = $this->compareVersions($installedVersion, $targetVersion) < 0;
+            } elseif ($installedBuild !== null && $latestBuild !== null) {
+                $updateAvailable = (int) $latestBuild > (int) $installedBuild;
+            }
         }
 
         $overrides = [];
