@@ -164,4 +164,60 @@ class SubuserToolsTest extends McpTestCase
 
         $response->assertHasErrors(['user.read']);
     }
+
+    public function testSubuserCannotGrantPermissionsTheyDoNotHave(): void
+    {
+        [, $server] = $this->generateTestAccount([Permission::ACTION_FILE_READ]);
+        $actor = User::factory()->create();
+        Subuser::factory()->create([
+            'server_id' => $server->id,
+            'user_id' => $actor->id,
+            'permissions' => [Permission::ACTION_USER_CREATE, Permission::ACTION_FILE_READ, Permission::ACTION_WEBSOCKET_CONNECT],
+        ]);
+        $target = User::factory()->create();
+
+        $response = $this->callMcpTool($actor, CreateSubuserTool::class, [
+            'server' => $server->uuid,
+            'email' => $target->email,
+            'permissions' => [Permission::ACTION_CONTROL_CONSOLE],
+        ]);
+
+        $response->assertHasErrors(['Cannot assign permissions']);
+        $this->assertDatabaseMissing('subusers', ['server_id' => $server->id, 'user_id' => $target->id]);
+    }
+
+    public function testSubuserCannotUpdateTheirOwnPermissions(): void
+    {
+        [, $server] = $this->generateTestAccount([Permission::ACTION_FILE_READ]);
+        $actor = User::factory()->create();
+        $subuser = Subuser::factory()->create([
+            'server_id' => $server->id,
+            'user_id' => $actor->id,
+            'permissions' => [Permission::ACTION_USER_UPDATE, Permission::ACTION_FILE_READ, Permission::ACTION_WEBSOCKET_CONNECT],
+        ]);
+
+        $response = $this->callMcpTool($actor, UpdateSubuserTool::class, [
+            'server' => $server->uuid,
+            'subuser_id' => $subuser->id,
+            'permissions' => [Permission::ACTION_FILE_READ],
+        ]);
+
+        $response->assertHasErrors(['Editing your own']);
+    }
+
+    public function testUpdateSubuserRequiresPermissions(): void
+    {
+        /** @var User $owner */
+        $owner = User::factory()->create();
+        $server = $this->createServerModel(['owner_id' => $owner->id]);
+        $user = User::factory()->create();
+        $subuser = Subuser::factory()->create(['server_id' => $server->id, 'user_id' => $user->id]);
+
+        $response = $this->callMcpTool($owner, UpdateSubuserTool::class, [
+            'server' => $server->uuid,
+            'subuser_id' => $subuser->id,
+        ]);
+
+        $response->assertHasErrors(['permissions']);
+    }
 }

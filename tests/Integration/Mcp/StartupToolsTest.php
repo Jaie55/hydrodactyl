@@ -108,4 +108,49 @@ class StartupToolsTest extends McpTestCase
 
         $response->assertHasErrors(['startup.update']);
     }
+
+    public function testSettingTheSameEggDoesNotResetTheServer(): void
+    {
+        /** @var User $user */
+        $user = User::factory()->create();
+        $server = $this->createServerModel(['owner_id' => $user->id]);
+        $server->forceFill(['startup' => 'custom-startup', 'image' => 'custom/image:latest'])->saveOrFail();
+
+        $service = \Mockery::mock(\Pterodactyl\Services\Servers\EggAssignmentService::class);
+        $this->app->instance(\Pterodactyl\Services\Servers\EggAssignmentService::class, $service);
+        $service->shouldNotReceive('handle');
+
+        $response = $this->callMcpTool($user, SetEggTool::class, [
+            'server' => $server->uuid,
+            'egg_id' => $server->egg_id,
+            'nest_id' => $server->nest_id,
+        ]);
+
+        $response->assertOk()->assertStructuredContent(function (AssertableJson $json) use ($server) {
+            $json->where('uuid', $server->uuid)
+                ->where('status', 'unchanged')
+                ->etc();
+        });
+
+        $server->refresh();
+        $this->assertSame('custom-startup', $server->startup);
+        $this->assertSame('custom/image:latest', $server->image);
+    }
+
+    public function testStartupCommandLengthIsValidated(): void
+    {
+        /** @var User $user */
+        $user = User::factory()->create();
+        $server = $this->createServerModel(['owner_id' => $user->id]);
+
+        $this->callMcpTool($user, UpdateStartupCommandTool::class, [
+            'server' => $server->uuid,
+            'startup' => '',
+        ])->assertHasErrors(['startup']);
+
+        $this->callMcpTool($user, UpdateStartupCommandTool::class, [
+            'server' => $server->uuid,
+            'startup' => str_repeat('a', 10001),
+        ])->assertHasErrors(['startup']);
+    }
 }

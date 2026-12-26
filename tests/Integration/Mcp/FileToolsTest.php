@@ -198,6 +198,48 @@ class FileToolsTest extends McpTestCase
         $response->assertHasErrors(['file.create']);
     }
 
+    public function testDownloadUrlRequiresReadContentPermission(): void
+    {
+        [$user, $server] = $this->generateTestAccount([Permission::ACTION_FILE_READ]);
+
+        $response = $this->callMcpTool($user, GetFileDownloadUrlTool::class, [
+            'server' => $server->uuid,
+            'file' => '/server.properties',
+        ]);
+
+        $response->assertHasErrors(['file.read-content']);
+    }
+
+    public function testSignedUploadUrlIsNotCachedByIdempotencyKey(): void
+    {
+        /** @var User $user */
+        $user = User::factory()->create();
+        $server = $this->createServerModel(['owner_id' => $user->id]);
+
+        $first = $this->callMcpTool($user, GetFileUploadUrlTool::class, [
+            'server' => $server->uuid,
+            'idempotency_key' => 'upload-url-once',
+        ]);
+
+        $second = $this->callMcpTool($user, GetFileUploadUrlTool::class, [
+            'server' => $server->uuid,
+            'idempotency_key' => 'upload-url-once',
+        ]);
+
+        $first->assertOk();
+        $second->assertOk();
+
+        $ref = new \ReflectionProperty($first, 'response');
+        $ref->setAccessible(true);
+        $firstData = $ref->getValue($first)->toArray();
+        $secondData = $ref->getValue($second)->toArray();
+
+        $firstUrl = $firstData['result']['structuredContent']['url'] ?? ($firstData['result']['content'][0]['text'] ?? '');
+        $secondUrl = $secondData['result']['structuredContent']['url'] ?? ($secondData['result']['content'][0]['text'] ?? '');
+
+        $this->assertNotSame($firstUrl, $secondUrl);
+    }
+
     public function testFileDeletionCanBePreviewedWithoutCallingTheDaemon(): void
     {
         /** @var User $user */

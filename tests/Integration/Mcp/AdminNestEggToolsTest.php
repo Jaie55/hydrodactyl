@@ -198,4 +198,70 @@ class AdminNestEggToolsTest extends McpTestCase
 
         $this->assertDatabaseMissing('eggs', ['id' => $egg->id]);
     }
+
+    public function testNestWithEggsCannotBeDeleted(): void
+    {
+        $admin = $this->admin();
+        $nest = Nest::factory()->create();
+        $this->egg($nest);
+
+        $response = $this->callMcpTool($admin, DeleteNestTool::class, [
+            'nest' => $nest->id,
+        ]);
+
+        $response->assertHasErrors(['eggs']);
+        $this->assertDatabaseHas('nests', ['id' => $nest->id]);
+    }
+
+    public function testEggUsedAsScriptSourceCannotBeDeleted(): void
+    {
+        $admin = $this->admin();
+        $nest = Nest::factory()->create();
+        $parent = $this->egg($nest);
+        $this->egg($nest, ['copy_script_from' => $parent->id]);
+
+        $response = $this->callMcpTool($admin, DeleteEggTool::class, [
+            'egg' => $parent->id,
+        ]);
+
+        $response->assertHasErrors(['script']);
+        $this->assertDatabaseHas('eggs', ['id' => $parent->id]);
+    }
+
+    public function testEggCannotCopyConfigurationFromItselfOrCreateACycle(): void
+    {
+        $admin = $this->admin();
+        $nest = Nest::factory()->create();
+        $egg = $this->egg($nest);
+        $other = $this->egg($nest);
+
+        $this->callMcpTool($admin, UpdateEggTool::class, [
+            'egg' => $egg->id,
+            'config_from' => $egg->id,
+        ])->assertHasErrors(['cycle']);
+
+        $this->callMcpTool($admin, UpdateEggTool::class, [
+            'egg' => $egg->id,
+            'config_from' => $other->id,
+        ])->assertOk();
+
+        $this->callMcpTool($admin, UpdateEggTool::class, [
+            'egg' => $other->id,
+            'config_from' => $egg->id,
+        ])->assertHasErrors(['cycle']);
+    }
+
+    public function testEggDockerImageLabelsAreValidated(): void
+    {
+        $admin = $this->admin();
+        $nest = Nest::factory()->create();
+        $egg = $this->egg($nest);
+
+        $response = $this->callMcpTool($admin, UpdateEggTool::class, [
+            'egg' => $egg->id,
+            'docker_images' => ['bad!label|ghcr.io/pterodactyl/yolks:java_21'],
+        ]);
+
+        $response->assertHasErrors(['docker images']);
+    }
 }

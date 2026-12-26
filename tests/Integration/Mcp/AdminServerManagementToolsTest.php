@@ -171,4 +171,42 @@ class AdminServerManagementToolsTest extends McpTestCase
                 ->etc();
         });
     }
+
+    public function testServerCannotBeTransferredToItsCurrentNode(): void
+    {
+        $admin = $this->admin();
+        $server = $this->createServerModel();
+        $allocation = Allocation::factory()->create(['node_id' => $server->node_id, 'server_id' => null]);
+
+        $service = \Mockery::mock(ServerTransferService::class);
+        $this->app->instance(ServerTransferService::class, $service);
+        $service->shouldNotReceive('handle');
+
+        $response = $this->callMcpTool($admin, TransferServerTool::class, [
+            'server' => $server->uuid,
+            'node_id' => $server->node_id,
+            'allocation_id' => $allocation->id,
+        ]);
+
+        $response->assertHasErrors(['already on the selected node']);
+    }
+
+    public function testBuildAllocationMustBelongToTheServerNode(): void
+    {
+        $admin = $this->admin();
+        $server = $this->createServerModel();
+        $otherNode = Node::factory()->create(['location_id' => Location::factory()->create()->id]);
+        $allocation = Allocation::factory()->create(['node_id' => $otherNode->id, 'server_id' => $server->id]);
+
+        $service = \Mockery::mock(BuildModificationService::class);
+        $this->app->instance(BuildModificationService::class, $service);
+        $service->shouldNotReceive('handle');
+
+        $response = $this->callMcpTool($admin, UpdateServerBuildTool::class, [
+            'server' => $server->uuid,
+            'allocation_id' => $allocation->id,
+        ]);
+
+        $response->assertHasErrors(['allocation id']);
+    }
 }

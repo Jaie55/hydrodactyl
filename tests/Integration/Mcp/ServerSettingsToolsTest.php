@@ -114,4 +114,28 @@ class ServerSettingsToolsTest extends McpTestCase
 
         $response->assertHasErrors(['settings.rename']);
     }
+
+    public function testCachedIdempotentResponseRevalidatesPermissions(): void
+    {
+        [$user, $server] = $this->generateTestAccount([Permission::ACTION_SETTINGS_RENAME]);
+
+        $arguments = [
+            'server' => $server->uuid,
+            'name' => 'Renamed Once',
+            'idempotency_key' => 'rename-once',
+        ];
+
+        $this->callMcpTool($user, RenameServerTool::class, $arguments)->assertOk();
+
+        \Pterodactyl\Models\Subuser::query()
+            ->where('user_id', $user->id)
+            ->where('server_id', $server->id)
+            ->update([
+                'permissions' => json_encode([Permission::ACTION_FILE_READ, Permission::ACTION_WEBSOCKET_CONNECT]),
+            ]);
+
+        $response = $this->callMcpTool($user, RenameServerTool::class, $arguments);
+
+        $response->assertHasErrors(['settings.rename']);
+    }
 }

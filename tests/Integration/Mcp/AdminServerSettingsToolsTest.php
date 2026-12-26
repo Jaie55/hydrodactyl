@@ -25,6 +25,16 @@ class AdminServerSettingsToolsTest extends McpTestCase
     private const SETTINGS_KEYS = [
         'settings::app:name',
         'settings::pterodactyl:mcp:enabled',
+        'settings::pterodactyl:captcha:provider',
+        'settings::pterodactyl:captcha:turnstile:site_key',
+        'settings::pterodactyl:captcha:turnstile:secret_key',
+        'settings::pterodactyl:captcha:hcaptcha:site_key',
+        'settings::pterodactyl:captcha:hcaptcha:secret_key',
+        'settings::pterodactyl:captcha:recaptcha:site_key',
+        'settings::pterodactyl:captcha:recaptcha:secret_key',
+        'settings::pterodactyl:captcha:cap:site_key',
+        'settings::pterodactyl:captcha:cap:secret_key',
+        'settings::pterodactyl:captcha:cap:server_url',
         'settings::passkeys:enabled',
         'settings::passkeys:max_per_user',
         'settings::passkeys:relying_party_id',
@@ -257,5 +267,56 @@ class AdminServerSettingsToolsTest extends McpTestCase
         ]);
 
         $response->assertHasErrors(['root administrator']);
+    }
+
+    public function testPasskeySettingsAreNormalizedLikeThePanel(): void
+    {
+        $admin = $this->admin();
+
+        $response = $this->callMcpTool($admin, UpdateSettingsTool::class, [
+            'group' => 'passkeys',
+            'values' => [
+                ['key' => 'passkeys:enabled', 'value' => true],
+                ['key' => 'passkeys:max_per_user', 'value' => '5'],
+                ['key' => 'passkeys:relying_party_id', 'value' => 'Panel.Example.COM'],
+                ['key' => 'passkeys:allowed_origins', 'value' => 'HTTPS://Panel.Example.COM/'],
+            ],
+        ]);
+
+        $response->assertOk();
+
+        $this->assertDatabaseHas('settings', [
+            'key' => 'settings::passkeys:relying_party_id',
+            'value' => 'panel.example.com',
+        ]);
+        $this->assertDatabaseHas('settings', [
+            'key' => 'settings::passkeys:allowed_origins',
+            'value' => 'https://panel.example.com',
+        ]);
+    }
+
+    public function testChangingCaptchaProviderClearsPreviousCredentials(): void
+    {
+        $admin = $this->admin();
+
+        $response = $this->callMcpTool($admin, UpdateSettingsTool::class, [
+            'group' => 'captcha',
+            'values' => [
+                ['key' => 'pterodactyl:captcha:provider', 'value' => 'none'],
+                ['key' => 'pterodactyl:captcha:turnstile:site_key', 'value' => 'old-site-key'],
+                ['key' => 'pterodactyl:captcha:turnstile:secret_key', 'value' => 'old-secret-key'],
+            ],
+        ]);
+
+        $response->assertOk();
+
+        $this->assertDatabaseHas('settings', [
+            'key' => 'settings::pterodactyl:captcha:turnstile:site_key',
+            'value' => '',
+        ]);
+        $this->assertDatabaseHas('settings', [
+            'key' => 'settings::pterodactyl:captcha:turnstile:secret_key',
+            'value' => '',
+        ]);
     }
 }

@@ -97,4 +97,25 @@ class AccountToolTest extends McpTestCase
                 ->etc();
         });
     }
+
+    public function testNonRootAccountNeverReportsAdminAsEffectiveScope(): void
+    {
+        /** @var User $user */
+        $user = User::factory()->create(['root_admin' => false]);
+        /** @var ApiKey $key */
+        $key = ApiKey::factory()->for($user)->create([
+            'key_type' => ApiKey::TYPE_ACCOUNT,
+            'mcp_scopes' => ['read', 'write', 'destructive', 'admin'],
+        ]);
+        $user->withAccessToken($key);
+
+        $response = $this->callMcpTool($user, GetAccountTool::class);
+
+        $response->assertOk()->assertStructuredContent(function (AssertableJson $json) {
+            $json->where('root_admin', false)
+                ->where('effective_scopes', ['read', 'write', 'destructive'])
+                ->where('can_use_panel_admin_tools', false)
+                ->etc();
+        });
+    }
 }

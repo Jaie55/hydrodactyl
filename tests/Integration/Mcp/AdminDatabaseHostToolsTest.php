@@ -125,4 +125,23 @@ class AdminDatabaseHostToolsTest extends McpTestCase
         $response->assertOk();
         $this->assertDatabaseMissing('database_hosts', ['id' => $host->id]);
     }
+
+    public function testUnexpectedDatabaseHostErrorsDoNotLeakInternals(): void
+    {
+        $admin = $this->admin();
+
+        $service = \Mockery::mock(HostCreationService::class);
+        $this->app->instance(HostCreationService::class, $service);
+        $service->shouldReceive('handle')->once()->andThrow(new \RuntimeException('SQLSTATE secret internal details'));
+
+        $response = $this->callMcpTool($admin, CreateDatabaseHostTool::class, [
+            'name' => 'Broken Host',
+            'host' => 'mysql.example.com',
+            'username' => 'pterodactyl',
+            'password' => 'secret',
+        ]);
+
+        $response->assertHasErrors(['could not be completed']);
+        $response->assertDontSee('SQLSTATE secret internal details');
+    }
 }

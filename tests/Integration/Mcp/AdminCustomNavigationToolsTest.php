@@ -56,4 +56,16 @@ class AdminCustomNavigationToolsTest extends McpTestCase
                 ->etc();
         });
     }
+
+    public function testMissingItemsArgumentDoesNotClearNavigation(): void
+    {
+        $admin = User::factory()->create(['root_admin' => true]);
+
+        $response = $this->callMcpTool($admin, UpdateCustomNavigationTool::class, [
+            'idempotency_key' => 'do-not-clear',
+        ]);
+
+        $response->assertHasErrors(['items']);
+        $this->assertDatabaseMissing('settings', ['key' => 'settings::app:custom_nav_items', 'value' => '[]']);
+    }
 }

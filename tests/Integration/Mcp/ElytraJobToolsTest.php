@@ -157,4 +157,19 @@ class ElytraJobToolsTest extends McpTestCase
 
         $response->assertHasErrors(['Elytra']);
     }
+
+    public function testElytraJobsRejectSuspendedServers(): void
+    {
+        [$user, $server] = $this->elytraServer();
+        $server->forceFill(['status' => \Pterodactyl\Models\Server::STATUS_SUSPENDED])->saveOrFail();
+
+        $this->callMcpTool($user, ListElytraJobsTool::class, [
+            'server' => $server->uuid,
+        ])->assertHasErrors(['suspended']);
+
+        $this->callMcpTool($user, GetElytraJobTool::class, [
+            'server' => $server->uuid,
+            'job_id' => 'job-1',
+        ])->assertHasErrors(['suspended']);
+    }
 }

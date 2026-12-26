@@ -351,4 +351,20 @@ class ReadToolsTest extends McpTestCase
                 ->etc();
         });
     }
+
+    public function testResourcesAndContextRejectUnavailableServers(): void
+    {
+        /** @var User $user */
+        $user = User::factory()->create();
+        $server = $this->createServerModel(['owner_id' => $user->id]);
+        $server->forceFill(['status' => Server::STATUS_SUSPENDED])->saveOrFail();
+
+        $this->callMcpTool($user, GetServerResourcesTool::class, [
+            'server' => $server->uuid,
+        ])->assertHasErrors(['suspended']);
+
+        $this->callMcpTool($user, GetServerContextTool::class, [
+            'server' => $server->uuid,
+        ])->assertHasErrors(['suspended']);
+    }
 }

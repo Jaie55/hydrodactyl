@@ -8,6 +8,7 @@ use Pterodactyl\Facades\Activity;
 use Pterodactyl\Models\Permission;
 use Illuminate\Testing\Fluent\AssertableJson;
 use Pterodactyl\Mcp\Tools\GetServerActivityTool;
+use Pterodactyl\Mcp\Tools\RenameServerTool;
 
 class ActivityToolTest extends McpTestCase
 {
@@ -51,5 +52,67 @@ class ActivityToolTest extends McpTestCase
         ]);
 
         $response->assertHasErrors(['activity.read']);
+    }
+
+    public function testHiddenAdminActivityIsFiltered(): void
+    {
+        config()->set('activity.hide_admin_activity', true);
+
+        /** @var User $owner */
+        $owner = User::factory()->create();
+        $server = $this->createServerModel(['owner_id' => $owner->id]);
+        $admin = User::factory()->create(['root_admin' => true]);
+
+        $this->actingAs($admin);
+        Activity::event('server:test.admin')->subject($server)->log();
+
+        $response = $this->callMcpTool($owner, GetServerActivityTool::class, [
+            'server' => $server->uuid,
+        ]);
+
+        $response->assertOk()->assertStructuredContent(function (AssertableJson $json) {
+            $json->where('total', 0)->has('entries', 0)->etc();
+        });
+    }
+
+    public function testOtherActorPropertiesIpIsMasked(): void
+    {
+        /** @var User $owner */
+        $owner = User::factory()->create();
+        $server = $this->createServerModel(['owner_id' => $owner->id]);
+        $other = User::factory()->create();
+
+        $this->actingAs($other);
+        Activity::event('server:test.ip')->subject($server)->property('ip', '203.0.113.7')->log();
+
+        $response = $this->callMcpTool($owner, GetServerActivityTool::class, [
+            'server' => $server->uuid,
+        ]);
+
+        $response->assertOk()->assertStructuredContent(function (AssertableJson $json) {
+            $json->where('entries.0.properties.ip', '[hidden]')->etc();
+        });
+    }
+
+    public function testMcpServerActionsAreLinkedToTheServer(): void
+    {
+        /** @var User $owner */
+        $owner = User::factory()->create();
+        $server = $this->createServerModel(['owner_id' => $owner->id]);
+
+        $this->callMcpTool($owner, RenameServerTool::class, [
+            'server' => $server->uuid,
+            'name' => 'Linked Activity',
+        ])->assertOk();
+
+        $response = $this->callMcpTool($owner, GetServerActivityTool::class, [
+            'server' => $server->uuid,
+        ]);
+
+        $response->assertOk()->assertStructuredContent(function (AssertableJson $json) {
+            $json->where('total', 1)
+                ->where('entries.0.event', 'server:settings.rename')
+                ->etc();
+        });
     }
 }

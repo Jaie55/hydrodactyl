@@ -36,6 +36,10 @@ class EggDeletionServiceTest extends TestCase
             ->with([['config_from', '=', 1]])
             ->andReturn(0);
 
+        $this->eggRepository->shouldReceive('findCountWhere')
+            ->with([['copy_script_from', '=', 1]])
+            ->andReturn(0);
+
         $this->eggRepository->shouldReceive('delete')
             ->with(1)
             ->andReturn(1);
@@ -73,5 +77,26 @@ class EggDeletionServiceTest extends TestCase
         $this->expectException(HasChildrenException::class);
 
         $this->service->handle(3);
+    }
+
+    public function testEggUsedAsScriptSourceCannotBeDeleted()
+    {
+        $this->serverRepository->shouldReceive('findCountWhere')
+            ->with([['egg_id', '=', 4]])
+            ->andReturn(0);
+
+        $this->eggRepository->shouldReceive('findCountWhere')
+            ->with([['config_from', '=', 4]])
+            ->andReturn(0);
+
+        $this->eggRepository->shouldReceive('findCountWhere')
+            ->with([['copy_script_from', '=', 4]])
+            ->andReturn(1);
+
+        $this->eggRepository->shouldNotReceive('delete');
+
+        $this->expectException(HasChildrenException::class);
+
+        $this->service->handle(4);
     }
 }

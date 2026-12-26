@@ -137,4 +137,34 @@ class AdminMountToolsTest extends McpTestCase
         $this->assertDatabaseHas('egg_mount', ['mount_id' => $mount->id, 'egg_id' => $egg->id]);
         $this->assertDatabaseHas('mount_node', ['mount_id' => $mount->id, 'node_id' => $node->id]);
     }
+
+    public function testMountInUseCanBePreviewedButNotDeleted(): void
+    {
+        $admin = $this->admin();
+        $mount = $this->mount();
+        $server = $this->createServerModel();
+        \Illuminate\Support\Facades\DB::table('mount_server')->insert([
+            'server_id' => $server->id,
+            'mount_id' => $mount->id,
+        ]);
+
+        $preview = $this->callMcpTool($admin, DeleteMountTool::class, [
+            'mount' => $mount->id,
+            'dry_run' => true,
+        ]);
+
+        $preview->assertOk()->assertStructuredContent(function (AssertableJson $json) use ($mount) {
+            $json->where('mount_id', $mount->id)
+                ->where('servers_count', 1)
+                ->where('status', 'would_delete')
+                ->etc();
+        });
+
+        $response = $this->callMcpTool($admin, DeleteMountTool::class, [
+            'mount' => $mount->id,
+        ]);
+
+        $response->assertHasErrors(['assigned']);
+        $this->assertDatabaseHas('mounts', ['id' => $mount->id]);
+    }
 }

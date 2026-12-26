@@ -215,4 +215,46 @@ class BackupToolsTest extends McpTestCase
 
         $response->assertHasErrors(['backup.read']);
     }
+
+    public function testFailedRestoreRollsBackServerStatus(): void
+    {
+        /** @var User $user */
+        $user = User::factory()->create();
+        $server = $this->createServerModel(['owner_id' => $user->id]);
+        $backup = $this->backupFor($server->id);
+
+        $repository = \Mockery::mock(DaemonBackupRepository::class);
+        $this->app->instance(DaemonBackupRepository::class, $repository);
+        $repository->shouldReceive('setServer')->once()->andReturnSelf();
+        $repository->shouldReceive('restore')->once()->andThrow(new \Pterodactyl\Exceptions\DisplayException('Restore failed'));
+
+        $response = $this->callMcpTool($user, RestoreBackupTool::class, [
+            'server' => $server->uuid,
+            'backup_uuid' => $backup->uuid,
+        ]);
+
+        $response->assertHasErrors(['Restore failed']);
+        $this->assertNull($server->refresh()->status);
+    }
+
+    public function testElytraRestoreRequiresAnIdleServerAndCompletedBackup(): void
+    {
+        /** @var User $user */
+        $user = User::factory()->create();
+        $server = $this->createServerModel(['owner_id' => $user->id]);
+        $server->node->update(['daemonType' => 'elytra']);
+        $server->forceFill(['status' => Server::STATUS_INSTALLING])->saveOrFail();
+        $backup = $this->backupFor($server->id);
+
+        $jobs = \Mockery::mock(ElytraJobService::class);
+        $this->app->instance(ElytraJobService::class, $jobs);
+        $jobs->shouldNotReceive('submitJob');
+
+        $response = $this->callMcpTool($user, RestoreBackupTool::class, [
+            'server' => $server->uuid,
+            'backup_uuid' => $backup->uuid,
+        ]);
+
+        $response->assertHasErrors(['restore']);
+    }
 }

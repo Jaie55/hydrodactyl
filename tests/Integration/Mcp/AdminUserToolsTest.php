@@ -8,8 +8,8 @@ use Illuminate\Support\Facades\Cache;
 use Pterodactyl\Mcp\Tools\GetUserTool;
 use Pterodactyl\Mcp\Tools\ListUsersTool;
 use Pterodactyl\Mcp\Tools\CreateUserTool;
-use Pterodactyl\Mcp\Tools\DeleteUserTool;
 use Pterodactyl\Mcp\Tools\UpdateUserTool;
+use Pterodactyl\Mcp\Tools\DeleteUserTool;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Testing\Fluent\AssertableJson;
 use Pterodactyl\Notifications\AccountCreated;
@@ -199,5 +199,19 @@ class AdminUserToolsTest extends McpTestCase
         $response = $this->callMcpTool($user, ListUsersTool::class);
 
         $response->assertHasErrors(['root administrator']);
+    }
+
+    public function testLastRootAdministratorCannotBeDemoted(): void
+    {
+        $admin = $this->admin();
+        User::query()->where('id', '!=', $admin->id)->update(['root_admin' => false]);
+
+        $response = $this->callMcpTool($admin, UpdateUserTool::class, [
+            'user' => $admin->id,
+            'root_admin' => false,
+        ]);
+
+        $response->assertHasErrors(['last root administrator']);
+        $this->assertTrue($admin->refresh()->root_admin);
     }
 }

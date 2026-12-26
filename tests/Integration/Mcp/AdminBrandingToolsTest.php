@@ -109,4 +109,27 @@ class AdminBrandingToolsTest extends McpTestCase
 
         $this->assertDatabaseHas('settings', ['key' => 'settings::app:logo:type', 'value' => 'upload']);
     }
+
+    public function testNonHttpLogoUrlsAreRejected(): void
+    {
+        $admin = $this->admin();
+
+        $response = $this->callMcpTool($admin, UpdateBrandingTool::class, [
+            'logo_url' => 'javascript:alert(1)',
+        ]);
+
+        $response->assertHasErrors(['logo URL']);
+        $this->assertDatabaseMissing('settings', ['key' => 'settings::app:logo:type', 'value' => 'link']);
+    }
+
+    public function testOversizedBase64LogoIsRejectedBeforeDecoding(): void
+    {
+        $admin = $this->admin();
+
+        $response = $this->callMcpTool($admin, UpdateBrandingTool::class, [
+            'logo_base64' => str_repeat('A', 2_800_000),
+        ]);
+
+        $response->assertHasErrors(['logo']);
+    }
 }

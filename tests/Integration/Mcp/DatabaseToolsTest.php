@@ -86,6 +86,21 @@ class DatabaseToolsTest extends McpTestCase
         });
     }
 
+    public function testInvalidRemoteIsRejected(): void
+    {
+        /** @var User $user */
+        $user = User::factory()->create();
+        $server = $this->createServerModel(['owner_id' => $user->id]);
+
+        $response = $this->callMcpTool($user, CreateDatabaseTool::class, [
+            'server' => $server->uuid,
+            'database' => 'backup',
+            'remote' => 'bad host value',
+        ]);
+
+        $response->assertHasErrors(['format is invalid']);
+    }
+
     public function testDatabasePasswordCanBeRotated(): void
     {
         /** @var User $user */

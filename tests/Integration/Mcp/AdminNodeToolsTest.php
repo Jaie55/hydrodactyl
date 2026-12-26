@@ -11,6 +11,7 @@ use Pterodactyl\Mcp\Tools\ListNodesTool;
 use Pterodactyl\Mcp\Tools\CreateNodeTool;
 use Pterodactyl\Mcp\Tools\DeleteNodeTool;
 use Pterodactyl\Mcp\Tools\UpdateNodeTool;
+use Pterodactyl\Mcp\Tools\ResetNodeTokenTool;
 use Illuminate\Testing\Fluent\AssertableJson;
 use Pterodactyl\Services\Nodes\NodeUpdateService;
 
@@ -158,5 +159,47 @@ class AdminNodeToolsTest extends McpTestCase
 
         $response->assertHasErrors(['root administrator']);
         $this->assertDatabaseMissing('nodes', ['name' => 'Nope']);
+    }
+
+    public function testNodeDaemonBaseCannotContainParentSegments(): void
+    {
+        $admin = $this->admin();
+        $node = Node::factory()->create(['location_id' => Location::factory()->create()->id]);
+
+        $response = $this->callMcpTool($admin, UpdateNodeTool::class, [
+            'node' => $node->id,
+            'daemon_base' => '/var/lib/../volumes',
+        ]);
+
+        $response->assertHasErrors(['invalid']);
+    }
+
+    public function testNodeTokenCanBeResetThroughItsDestructiveTool(): void
+    {
+        $admin = $this->admin();
+        $node = Node::factory()->create(['location_id' => Location::factory()->create()->id]);
+
+        $service = \Mockery::mock(NodeUpdateService::class);
+        $this->app->instance(NodeUpdateService::class, $service);
+        $service->shouldReceive('handle')
+            ->once()
+            ->with(\Mockery::on(fn ($value) => $value->is($node)), [], true)
+            ->andReturnUsing(function (Node $node) {
+                $node->update(['daemon_token_id' => 'reset-token-id']);
+
+                return $node;
+            });
+
+        $response = $this->callMcpTool($admin, ResetNodeTokenTool::class, [
+            'node' => $node->id,
+        ]);
+
+        $response->assertOk()->assertStructuredContent(function (AssertableJson $json) use ($node) {
+            $json->where('node.id', $node->id)
+                ->where('status', 'reset')
+                ->etc();
+        });
+
+        $this->assertSame('reset-token-id', $node->refresh()->daemon_token_id);
     }
 }

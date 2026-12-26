@@ -31,15 +31,32 @@ class ApiKeyScopeTest extends McpTestCase
         return $key;
     }
 
-    public function testKeyWithoutScopesKeepsFullAccess(): void
+    public function testLegacyKeyWithoutScopesIsDenied(): void
     {
         /** @var User $user */
         $user = User::factory()->create(['root_admin' => true]);
-        $user->withAccessToken($this->keyFor($user, null));
+        $key = $this->keyFor($user, ['read']);
+        \Illuminate\Support\Facades\DB::table('api_keys')->where('id', $key->id)->update(['mcp_scopes' => null]);
+        $key->refresh();
+        $user->withAccessToken($key);
 
-        $response = $this->callMcpTool($user, ListUsersTool::class);
+        $response = $this->callMcpTool($user, ListServersTool::class);
 
-        $response->assertOk();
+        $response->assertHasErrors(['read']);
+    }
+
+    public function testExplicitNullScopesAreRejected(): void
+    {
+        /** @var User $user */
+        $user = User::factory()->create();
+
+        $this->actingAs($user)->postJson('/api/client/account/api-keys', [
+            'description' => 'Legacy null key',
+            'allowed_ips' => [],
+            'mcp_scopes' => null,
+        ])->assertStatus(422);
+
+        $this->assertSame(0, ApiKey::query()->where('user_id', $user->id)->count());
     }
 
     public function testReadScopeAllowsReadTools(): void
@@ -121,6 +138,22 @@ class ApiKeyScopeTest extends McpTestCase
         ]);
 
         $response->assertOk();
+    }
+
+    public function testDestructiveAnnotationsRequireDestructiveScope(): void
+    {
+        /** @var User $user */
+        $user = User::factory()->create();
+        $server = $this->createServerModel(['owner_id' => $user->id]);
+        $user->withAccessToken($this->keyFor($user, ['write']));
+
+        $response = $this->callMcpTool($user, \Pterodactyl\Mcp\Tools\SetEggTool::class, [
+            'server' => $server->uuid,
+            'egg_id' => $server->egg_id,
+            'nest_id' => $server->nest_id,
+        ]);
+
+        $response->assertHasErrors(['destructive']);
     }
 
     public function testReadScopeBlocksAdminTools(): void

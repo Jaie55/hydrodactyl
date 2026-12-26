@@ -38,6 +38,7 @@ class ConsoleResourcePromptTest extends McpTestCase
     {
         /** @var User $user */
         $user = User::factory()->create();
+        $this->attachDefaultKey($user);
         $server = $this->createServerModel(['owner_id' => $user->id]);
 
         $response = $this->callMcpTool($user, GetServerConsoleTool::class, [
@@ -66,10 +67,87 @@ class ConsoleResourcePromptTest extends McpTestCase
         $response->assertHasErrors(['websocket.connect']);
     }
 
+    public function testConsoleTokenIsViewOnly(): void
+    {
+        /** @var User $user */
+        $user = User::factory()->create();
+        $server = $this->createServerModel(['owner_id' => $user->id]);
+
+        $response = $this->callMcpTool($user, GetServerConsoleTool::class, [
+            'server' => $server->uuid,
+        ]);
+
+        $response->assertOk();
+
+        $ref = new \ReflectionProperty($response, 'response');
+        $ref->setAccessible(true);
+        $data = $ref->getValue($response)->toArray();
+        $token = $data['result']['structuredContent']['token'] ?? null;
+
+        if (!is_string($token)) {
+            $text = $data['result']['content'][0]['text'] ?? '';
+            preg_match('/eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/', $text, $matches);
+            $token = $matches[0] ?? '';
+        }
+
+        $payload = json_decode(base64_decode(strtr(explode('.', $token)[1] ?? '', '-_', '+/')), true);
+        $this->assertSame([Permission::ACTION_WEBSOCKET_CONNECT], $payload['permissions'] ?? null);
+    }
+
+    public function testResourcesAndPromptsRequireReadScope(): void
+    {
+        /** @var User $user */
+        $user = User::factory()->create();
+        $server = $this->createServerModel(['owner_id' => $user->id]);
+        /** @var ApiKey $key */
+        $key = ApiKey::factory()->create([
+            'user_id' => $user->id,
+            'key_type' => ApiKey::TYPE_ACCOUNT,
+            'mcp_scopes' => [],
+        ]);
+        $user->withAccessToken($key);
+
+        HydrodactylServer::actingAs($user)
+            ->resource(ServersResource::class)
+            ->assertHasErrors(['read']);
+
+        HydrodactylServer::actingAs($user)
+            ->prompt(TroubleshootServerPrompt::class, [
+                'server' => $server->uuid,
+                'issue' => 'Broken',
+            ])
+            ->assertHasErrors(['read']);
+    }
+
+    public function testCompletionsRespectServerPermissions(): void
+    {
+        [$user, $server] = $this->generateTestAccount([Permission::ACTION_FILE_READ]);
+        $this->attachDefaultKey($user);
+
+        /** @var Backup $backup */
+        $backup = Backup::factory()->create(['server_id' => $server->id]);
+        /** @var Schedule $schedule */
+        $schedule = Schedule::factory()->create(['server_id' => $server->id]);
+        $allocation = $server->allocations()->firstOrFail();
+
+        HydrodactylServer::actingAs($user)
+            ->completion(RestoreBackupPrompt::class, 'backup', '', ['server' => $server->uuid])
+            ->assertHasCompletions([]);
+
+        HydrodactylServer::actingAs($user)
+            ->completion(TuneSchedulePrompt::class, 'schedule', '', ['server' => $server->uuid])
+            ->assertHasCompletions([]);
+
+        HydrodactylServer::actingAs($user)
+            ->completion(ManageAllocationPrompt::class, 'allocation', '', ['server' => $server->uuid])
+            ->assertHasCompletions([]);
+    }
+
     public function testTpsCanBeReadFromTheNewestLog(): void
     {
         /** @var User $user */
         $user = User::factory()->create();
+        $this->attachDefaultKey($user);
         $server = $this->createServerModel(['owner_id' => $user->id]);
 
         $repository = \Mockery::mock(DaemonFileRepository::class);
@@ -100,6 +178,7 @@ class ConsoleResourcePromptTest extends McpTestCase
     {
         /** @var User $user */
         $user = User::factory()->create();
+        $this->attachDefaultKey($user);
         $server = $this->createServerModel(['owner_id' => $user->id]);
 
         $response = HydrodactylServer::actingAs($user)->resource(ServersResource::class);
@@ -111,6 +190,7 @@ class ConsoleResourcePromptTest extends McpTestCase
     {
         /** @var User $user */
         $user = User::factory()->create();
+        $this->attachDefaultKey($user);
         $server = $this->createServerModel(['owner_id' => $user->id]);
 
         $response = HydrodactylServer::actingAs($user)->resource(ServerResource::class, [
@@ -124,6 +204,7 @@ class ConsoleResourcePromptTest extends McpTestCase
     {
         /** @var User $user */
         $user = User::factory()->create();
+        $this->attachDefaultKey($user);
         $server = $this->createServerModel(['owner_id' => $user->id]);
 
         $response = HydrodactylServer::actingAs($user)->prompt(TroubleshootServerPrompt::class, [
@@ -142,6 +223,7 @@ class ConsoleResourcePromptTest extends McpTestCase
     {
         /** @var User $user */
         $user = User::factory()->create();
+        $this->attachDefaultKey($user);
         $server = $this->createServerModel(['owner_id' => $user->id]);
 
         $response = HydrodactylServer::actingAs($user)->prompt(AuditServerPrompt::class, [
@@ -159,6 +241,7 @@ class ConsoleResourcePromptTest extends McpTestCase
     {
         /** @var User $user */
         $user = User::factory()->create();
+        $this->attachDefaultKey($user);
 
         HydrodactylServer::actingAs($user)
             ->resource(ServerResource::class, ['server' => '00000000-0000-0000-0000-000000000000'])
@@ -169,6 +252,7 @@ class ConsoleResourcePromptTest extends McpTestCase
     {
         /** @var User $user */
         $user = User::factory()->create();
+        $this->attachDefaultKey($user);
         $server = $this->createServerModel(['owner_id' => $user->id]);
 
         HydrodactylServer::actingAs($user)
@@ -188,6 +272,7 @@ class ConsoleResourcePromptTest extends McpTestCase
     {
         /** @var User $user */
         $user = User::factory()->create();
+        $this->attachDefaultKey($user);
         $server = $this->createServerModel(['owner_id' => $user->id]);
 
         /** @var Backup $backup */
@@ -231,6 +316,7 @@ class ConsoleResourcePromptTest extends McpTestCase
     {
         /** @var User $user */
         $user = User::factory()->create();
+        $this->attachDefaultKey($user);
 
         HydrodactylServer::actingAs($user)
             ->prompt(TroubleshootServerPrompt::class, ['issue' => 'Broken'])

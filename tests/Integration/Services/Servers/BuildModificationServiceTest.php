@@ -247,6 +247,26 @@ class BuildModificationServiceTest extends IntegrationTestCase
         $this->assertDatabaseHas('allocations', ['id' => $allocation->id, 'server_id' => null]);
     }
 
+    public function testPartialUpdatePreservesUnspecifiedFeatureLimits(): void
+    {
+        $server = $this->createServerModel([
+            'database_limit' => 5,
+            'allocation_limit' => 6,
+            'backup_limit' => 7,
+            'backup_storage_limit' => 8192,
+        ]);
+
+        $this->daemonServerRepository->expects('setServer->sync')->andReturnUndefined();
+
+        $response = $this->getService()->handle($server, ['memory' => 512]);
+
+        $this->assertSame(512, $response->memory);
+        $this->assertSame(5, $response->database_limit);
+        $this->assertSame(6, $response->allocation_limit);
+        $this->assertSame(7, $response->backup_limit);
+        $this->assertSame(8192, $response->backup_storage_limit);
+    }
+
     private function getService(): BuildModificationService
     {
         return $this->app->make(BuildModificationService::class);

@@ -111,4 +111,70 @@ class AdminNodeAllocationToolsTest extends McpTestCase
         $response->assertOk();
         $this->assertDatabaseMissing('allocations', ['id' => $allocation->id]);
     }
+
+    public function testAssignedAllocationIsRejectedEvenOnDryRun(): void
+    {
+        $admin = $this->admin();
+        $node = $this->node();
+        $server = $this->createServerModel(['node_id' => $node->id]);
+        $allocation = Allocation::factory()->create(['node_id' => $node->id, 'server_id' => $server->id]);
+
+        $response = $this->callMcpTool($admin, DeleteNodeAllocationTool::class, [
+            'node' => $node->id,
+            'allocation_id' => $allocation->id,
+            'dry_run' => true,
+        ]);
+
+        $response->assertHasErrors(['assigned']);
+        $this->assertDatabaseHas('allocations', ['id' => $allocation->id]);
+    }
+
+    public function testZeroAliasIsPreserved(): void
+    {
+        $admin = $this->admin();
+        $node = $this->node();
+        $allocation = Allocation::factory()->create(['node_id' => $node->id, 'server_id' => null]);
+
+        $response = $this->callMcpTool($admin, UpdateNodeAllocationTool::class, [
+            'node' => $node->id,
+            'allocation_id' => $allocation->id,
+            'alias' => '0',
+        ]);
+
+        $response->assertOk()->assertStructuredContent(function (AssertableJson $json) {
+            $json->where('allocation.ip_alias', '0')->etc();
+        });
+        $this->assertSame('0', $allocation->refresh()->ip_alias);
+    }
+
+    public function testDuplicateAllocationsAreReportedAsSkipped(): void
+    {
+        $admin = $this->admin();
+        $node = $this->node();
+
+        $first = $this->callMcpTool($admin, CreateNodeAllocationsTool::class, [
+            'node' => $node->id,
+            'allocation_ip' => '127.0.0.1',
+            'allocation_ports' => ['25565'],
+            'idempotency_key' => 'alloc-once',
+        ]);
+
+        // Use a fresh key so the duplicate call actually reaches the service.
+        $second = $this->callMcpTool($admin, CreateNodeAllocationsTool::class, [
+            'node' => $node->id,
+            'allocation_ip' => '127.0.0.1',
+            'allocation_ports' => ['25565', '25566'],
+            'idempotency_key' => 'alloc-twice',
+        ]);
+
+        $first->assertOk();
+        $second->assertOk()->assertStructuredContent(function (AssertableJson $json) {
+            $json->where('created', 1)
+                ->where('skipped', 1)
+                ->etc();
+        });
+
+        $this->assertDatabaseHas('allocations', ['node_id' => $node->id, 'ip' => '127.0.0.1', 'port' => 25565]);
+        $this->assertDatabaseHas('allocations', ['node_id' => $node->id, 'ip' => '127.0.0.1', 'port' => 25566]);
+    }
 }

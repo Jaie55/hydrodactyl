@@ -4,15 +4,18 @@ namespace Pterodactyl\Tests\Unit\Services\Nests;
 
 use Mockery\MockInterface;
 use Pterodactyl\Tests\TestCase;
+use Pterodactyl\Contracts\Repository\EggRepositoryInterface;
 use Pterodactyl\Contracts\Repository\NestRepositoryInterface;
 use Pterodactyl\Contracts\Repository\ServerRepositoryInterface;
 use Pterodactyl\Services\Nests\NestDeletionService;
+use Pterodactyl\Exceptions\Service\Nest\HasEggsException;
 use Pterodactyl\Exceptions\Service\HasActiveServersException;
 
 class NestDeletionServiceTest extends TestCase
 {
     private MockInterface $nestRepository;
     private MockInterface $serverRepository;
+    private MockInterface $eggRepository;
     private NestDeletionService $service;
 
     public function setUp(): void
@@ -21,13 +24,18 @@ class NestDeletionServiceTest extends TestCase
 
         $this->nestRepository = $this->mock(NestRepositoryInterface::class);
         $this->serverRepository = $this->mock(ServerRepositoryInterface::class);
+        $this->eggRepository = $this->mock(EggRepositoryInterface::class);
 
-        $this->service = new NestDeletionService($this->serverRepository, $this->nestRepository);
+        $this->service = new NestDeletionService($this->serverRepository, $this->nestRepository, $this->eggRepository);
     }
 
     public function testNestWithNoServersCanBeDeleted()
     {
         $this->serverRepository->shouldReceive('findCountWhere')
+            ->with([['nest_id', '=', 1]])
+            ->andReturn(0);
+
+        $this->eggRepository->shouldReceive('findCountWhere')
             ->with([['nest_id', '=', 1]])
             ->andReturn(0);
 
@@ -51,5 +59,22 @@ class NestDeletionServiceTest extends TestCase
         $this->expectException(HasActiveServersException::class);
 
         $this->service->handle(2);
+    }
+
+    public function testNestWithEggsCannotBeDeleted()
+    {
+        $this->serverRepository->shouldReceive('findCountWhere')
+            ->with([['nest_id', '=', 3]])
+            ->andReturn(0);
+
+        $this->eggRepository->shouldReceive('findCountWhere')
+            ->with([['nest_id', '=', 3]])
+            ->andReturn(2);
+
+        $this->nestRepository->shouldNotReceive('delete');
+
+        $this->expectException(HasEggsException::class);
+
+        $this->service->handle(3);
     }
 }

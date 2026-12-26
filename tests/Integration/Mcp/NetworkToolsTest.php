@@ -152,4 +152,27 @@ class NetworkToolsTest extends McpTestCase
 
         $response->assertHasErrors(['allocation.read']);
     }
+
+    public function testAllocationNotesCanBeClearedAndAreLengthLimited(): void
+    {
+        /** @var User $user */
+        $user = User::factory()->create();
+        $server = $this->createServerModel(['owner_id' => $user->id]);
+        $allocation = Allocation::factory()->forServer($server)->create(['notes' => 'old notes']);
+
+        $tooLong = $this->callMcpTool($user, UpdateAllocationTool::class, [
+            'server' => $server->uuid,
+            'allocation_id' => $allocation->id,
+            'notes' => str_repeat('a', 256),
+        ]);
+        $tooLong->assertHasErrors(['notes']);
+
+        $cleared = $this->callMcpTool($user, UpdateAllocationTool::class, [
+            'server' => $server->uuid,
+            'allocation_id' => $allocation->id,
+            'notes' => null,
+        ]);
+        $cleared->assertOk();
+        $this->assertNull($allocation->refresh()->notes);
+    }
 }

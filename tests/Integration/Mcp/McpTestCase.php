@@ -4,6 +4,7 @@ namespace Pterodactyl\Tests\Integration\Mcp;
 
 use Laravel\Mcp\Server\Tool;
 use Pterodactyl\Models\User;
+use Pterodactyl\Models\ApiKey;
 use Laravel\Mcp\Server\ToolInvoker;
 use Laravel\Mcp\Transport\JsonRpcRequest;
 use Laravel\Mcp\Server\Testing\TestResponse;
@@ -11,6 +12,22 @@ use Pterodactyl\Tests\Integration\Api\Client\ClientApiIntegrationTestCase;
 
 abstract class McpTestCase extends ClientApiIntegrationTestCase
 {
+    protected function attachDefaultKey(User $user): void
+    {
+        if (!is_null($user->currentAccessToken())) {
+            return;
+        }
+
+        /** @var ApiKey $key */
+        $key = ApiKey::factory()->create([
+            'user_id' => $user->id,
+            'key_type' => ApiKey::TYPE_ACCOUNT,
+            'mcp_scopes' => ['read', 'write', 'destructive', 'admin'],
+        ]);
+
+        $user->withAccessToken($key);
+    }
+
     /**
      * Invoke a tool directly. Production calls go through the tool search
      * catalog, but each tool keeps the same handler and scope checks.
@@ -20,6 +37,7 @@ abstract class McpTestCase extends ClientApiIntegrationTestCase
     protected function callMcpTool(User $user, Tool|string $tool, array $arguments = []): TestResponse
     {
         $tool = is_string($tool) ? $this->app->make($tool) : $tool;
+        $this->attachDefaultKey($user);
         $this->actingAs($user);
 
         $request = new JsonRpcRequest(uniqid(), 'tools/call', [
