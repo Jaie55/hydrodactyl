@@ -445,6 +445,7 @@ const SoftwareContainer = () => {
                                 {uuid && (
                                     <SoftwareUpdateNotice
                                         uuid={uuid}
+                                        currentEggName={currentEggName}
                                         refreshKey={updateRefreshKey}
                                         canUpdate={canUpdateStartup && canReinstall}
                                         canCreateBackup={canCreateBackups}

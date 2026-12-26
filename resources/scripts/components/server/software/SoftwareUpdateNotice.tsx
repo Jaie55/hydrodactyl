@@ -4,15 +4,15 @@ import { toast } from 'sonner';
 import { httpErrorToHuman } from '@/api/http';
 import { dismissSoftwareUpdate, updateSoftware } from '@/api/server/softwareUpdate';
 import useSoftwareUpdateStatus from '@/api/swr/getSoftwareUpdateStatus';
-import { Checkbox } from '@/components/elements/CheckboxNew';
-import ConfirmationModal from '@/components/elements/ConfirmationModal';
 import Spinner from '@/components/elements/Spinner';
 import { Button } from '@/components/ui/button';
 import { useTranslation } from '@/i18n/I18nProvider';
 import SoftwareCard from './SoftwareCard';
+import SoftwareUpdateModal from './SoftwareUpdateModal';
 
 interface Props {
     uuid: string;
+    currentEggName: string | undefined;
     refreshKey: number;
     canUpdate: boolean;
     canCreateBackup: boolean;
@@ -28,6 +28,7 @@ const joinVersion = (version: string | null, build: string | null): string | nul
 
 const SoftwareUpdateNotice = ({
     uuid,
+    currentEggName,
     refreshKey,
     canUpdate,
     canCreateBackup,
@@ -171,37 +172,21 @@ const SoftwareUpdateNotice = ({
                 ) : null}
             </SoftwareCard>
 
-            <ConfirmationModal
-                title={t('ui.server.software.update.confirm_title')}
-                buttonText={t('ui.server.software.update.confirm_button')}
-                visible={confirmOpen}
-                onConfirmed={handleConfirm}
-                onModalDismissed={() => setConfirmOpen(false)}
-                disabled={submitting}
-                showSpinnerOverlay={submitting}
-            >
-                <div className='space-y-4'>
-                    <p className='text-sm text-cream-400'>{t('ui.server.software.update.confirm_description')}</p>
-                    {installedDisplay && latestDisplay && installedDisplay !== latestDisplay && (
-                        <p className='text-sm text-cream-100'>
-                            {installedDisplay} → {latestDisplay}
-                        </p>
-                    )}
-                    {canBackup && (
-                        <label
-                            htmlFor='software-update-backup'
-                            className='flex items-start gap-2 text-sm text-cream-300 cursor-pointer select-none'
-                        >
-                            <Checkbox
-                                id='software-update-backup'
-                                checked={shouldBackup}
-                                onCheckedChange={(value) => setShouldBackup(value === true)}
-                            />
-                            <span>{t('ui.server.software.update.create_backup')}</span>
-                        </label>
-                    )}
-                </div>
-            </ConfirmationModal>
+            {status && (
+                <SoftwareUpdateModal
+                    visible={confirmOpen}
+                    submitting={submitting}
+                    currentEggName={currentEggName}
+                    status={status}
+                    installedDisplay={installedDisplay}
+                    latestDisplay={latestDisplay}
+                    canBackup={canBackup}
+                    shouldBackup={shouldBackup}
+                    onBackupChange={setShouldBackup}
+                    onDismissed={() => setConfirmOpen(false)}
+                    onConfirm={handleConfirm}
+                />
+            )}
         </>
     );
 };
