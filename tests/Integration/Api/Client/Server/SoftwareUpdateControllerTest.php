@@ -4,6 +4,7 @@ namespace Pterodactyl\Tests\Integration\Api\Client\Server;
 
 use Mockery;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\RateLimiter;
 use Pterodactyl\Models\Server;
 use Pterodactyl\Models\Permission;
 use Pterodactyl\Services\Software\SoftwareUpdateService;
@@ -48,6 +49,29 @@ class SoftwareUpdateControllerTest extends ClientApiIntegrationTestCase
             ->assertJsonPath('provider', 'papermc')
             ->assertJsonPath('update_available', true)
             ->assertJsonPath('latest_build', '232');
+    }
+
+    public function testManualRefreshIsRateLimited(): void
+    {
+        [$user, $server] = $this->generateTestAccount([Permission::ACTION_STARTUP_SOFTWARE]);
+        $key = 'software-update-refresh:' . $server->id . ':' . $user->id;
+        RateLimiter::clear($key);
+
+        $this->mock(SoftwareUpdateService::class, function ($mock) {
+            $mock->shouldReceive('status')->times(5)->andReturn(['provider' => 'papermc']);
+        });
+
+        for ($i = 0; $i < 5; $i++) {
+            $this->actingAs($user)
+                ->getJson("/api/client/servers/{$server->uuid}/software/update?refresh=1")
+                ->assertOk();
+        }
+
+        $this->actingAs($user)
+            ->getJson("/api/client/servers/{$server->uuid}/software/update?refresh=1")
+            ->assertStatus(Response::HTTP_TOO_MANY_REQUESTS);
+
+        RateLimiter::clear($key);
     }
 
     public function testUpdateQueuesSoftwareUpdate(): void

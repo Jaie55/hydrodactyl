@@ -4,6 +4,7 @@ namespace Pterodactyl\Http\Controllers\Api\Client\Servers;
 
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\RateLimiter;
 use Pterodactyl\Facades\Activity;
 use Pterodactyl\Models\Server;
 use Pterodactyl\Services\Software\SoftwareUpdateService;
@@ -21,7 +22,26 @@ class SoftwareUpdateController extends ClientApiController
 
     public function status(GetSoftwareUpdateRequest $request, Server $server): JsonResponse
     {
-        return new JsonResponse($this->service->status($server, $request->boolean('refresh')));
+        $refresh = $request->boolean('refresh');
+
+        if ($refresh) {
+            $key = 'software-update-refresh:' . $server->id . ':' . $request->user()->id;
+            if (RateLimiter::tooManyAttempts($key, 5)) {
+                $seconds = max(1, RateLimiter::availableIn($key));
+
+                return new JsonResponse([
+                    'errors' => [[
+                        'code' => 'TooManyRequestsHttpException',
+                        'status' => '429',
+                        'detail' => __('ui.server.software.update.check_rate_limited', ['seconds' => $seconds]),
+                    ]],
+                    'retry_after' => $seconds,
+                ], 429, ['Retry-After' => (string) $seconds]);
+            }
+            RateLimiter::hit($key, 60);
+        }
+
+        return new JsonResponse($this->service->status($server, $refresh));
     }
 
     public function dismiss(DismissSoftwareUpdateRequest $request, Server $server): JsonResponse
