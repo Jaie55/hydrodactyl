@@ -8,10 +8,11 @@ import { blank_egg_prefix } from './types';
 interface Props {
     currentEggName: string | undefined;
     isLoading: boolean;
+    canChangeSoftware?: boolean;
     onChangeSoftware: () => void;
 }
 
-const SoftwareOverview = ({ currentEggName, isLoading, onChangeSoftware }: Props) => {
+const SoftwareOverview = ({ currentEggName, isLoading, canChangeSoftware = true, onChangeSoftware }: Props) => {
     const { t } = useTranslation();
 
     return (
@@ -49,10 +50,16 @@ const SoftwareOverview = ({ currentEggName, isLoading, onChangeSoftware }: Props
                     </div>
                 </div>
                 <div className='flex-shrink-0 w-full sm:w-auto'>
-                    <Button onClick={onChangeSoftware} className='w-full sm:w-auto' disabled={isLoading}>
-                        {isLoading && <Spinner size='small' />}
-                        {t('ui.server.software.overview.change_software')}
-                    </Button>
+                    {canChangeSoftware ? (
+                        <Button onClick={onChangeSoftware} className='w-full sm:w-auto' disabled={isLoading}>
+                            {isLoading && <Spinner size='small' />}
+                            {t('ui.server.software.overview.change_software')}
+                        </Button>
+                    ) : (
+                        <p className='max-w-xs text-xs text-cream-400/70 sm:text-right'>
+                            {t('ui.server.software.overview.disabled_by_admin')}
+                        </p>
+                    )}
                 </div>
             </div>
         </SoftwareCard>

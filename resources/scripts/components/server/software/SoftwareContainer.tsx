@@ -440,6 +440,7 @@ const SoftwareContainer = () => {
                                 <SoftwareOverview
                                     currentEggName={currentEggName}
                                     isLoading={isLoading}
+                                    canChangeSoftware={serverData?.softwareEnabled !== false}
                                     onChangeSoftware={() => setCurrentStep('select-game')}
                                 />
                                 {uuid && (

@@ -4877,6 +4877,7 @@
                     "change_software": "Change Software",
                     "current_software": "Current Software",
                     "description": "Manage your server's game or software configuration",
+                    "disabled_by_admin": "Software changes are disabled by an administrator. Updates are still available.",
                     "no_software_selected": "No software selected"
                 },
                 "review": {

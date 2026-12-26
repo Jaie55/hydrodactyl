@@ -4771,6 +4771,7 @@
                     "change_software": "Cambiar software",
                     "current_software": "Software actual",
                     "description": "Gestiona la configuración de juego o software de tu servidor",
+                    "disabled_by_admin": "Los cambios de software están deshabilitados por un administrador. Las actualizaciones siguen disponibles.",
                     "no_software_selected": "No se ha seleccionado ningún software"
                 },
                 "review": {

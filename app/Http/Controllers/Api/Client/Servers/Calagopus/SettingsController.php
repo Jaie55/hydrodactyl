@@ -138,6 +138,10 @@ class SettingsController extends ClientApiController
      */
     public function changeEgg(SetEggRequest $request, Server $server): JsonResponse
     {
+        if ($server->software_enabled === false) {
+            abort(403, __('ui.server.software.overview.disabled_by_admin'));
+        }
+
         $eggId = (int) $request->input('egg_id');
         $nestId = (int) $request->input('nest_id');
 

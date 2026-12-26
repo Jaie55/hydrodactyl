@@ -32,6 +32,10 @@ class EggChangeService
      */
     public function previewEggChange(Server $server, int $eggId, int $nestId): array
     {
+        if ($server->software_enabled === false) {
+            throw new AuthorizationException(__('ui.server.software.overview.disabled_by_admin'));
+        }
+
         $this->validationService->validateServerState($server);
         
         $egg = Egg::query()
@@ -138,6 +142,10 @@ class EggChangeService
         bool $shouldBackup = false,
         bool $shouldWipe = false
     ): array {
+        if ($server->software_enabled === false) {
+            throw new AuthorizationException(__('ui.server.software.overview.disabled_by_admin'));
+        }
+
         $validated = $this->validateEggChangeParameters(
             $server,
             $eggId,

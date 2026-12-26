@@ -27,7 +27,7 @@ import {
 import type { IconSvgElement } from '@hugeicons/react';
 import { useStoreState } from 'easy-peasy';
 import { Fragment, lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
-import { Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom';
+import { Route, Routes, useLocation, useParams } from 'react-router-dom';
 import { httpErrorToHuman } from '@/api/http';
 import useSoftwareUpdateStatus from '@/api/swr/getSoftwareUpdateStatus';
 import CommandMenu from '@/components/elements/commandk/CmdK';
@@ -96,15 +96,11 @@ const UnifiedRouter = () => {
     const clearServerState = ServerContext.useStoreActions((actions) => actions.clearServerState);
     const egg_id = ServerContext.useStoreState((state) => state.server.data?.egg);
     const eggFeatures = ServerContext.useStoreState((state) => state.server.data?.eggFeatures) ?? [];
-    const softwareEnabled = ServerContext.useStoreState((state) => state.server.data?.softwareEnabled);
     const [canSoftware] = usePermissions(['startup.software']);
-    const { data: softwareUpdateStatus } = useSoftwareUpdateStatus(
-        isServerRoute && canSoftware && softwareEnabled !== false && !!id,
-    );
+    const { data: softwareUpdateStatus } = useSoftwareUpdateStatus(isServerRoute && canSoftware && !!id);
     const hasSoftwareUpdateBadge =
         isServerRoute &&
         canSoftware &&
-        softwareEnabled !== false &&
         !!softwareUpdateStatus?.can_update &&
         softwareUpdateStatus.update_available !== false &&
         !softwareUpdateStatus.dismissed;
@@ -313,20 +309,16 @@ const UnifiedRouter = () => {
                                     },
                                 ]
                               : []),
-                          ...(softwareEnabled
-                              ? [
-                                    {
-                                        to: `/server/${id}/shell`,
-                                        icon: GameControllerIcon,
-                                        text: t('ui.navigation.software'),
-                                        tabName: 'shell',
-                                        ref: NavigationShell,
-                                        end: true,
-                                        permission: 'startup.software',
-                                        badge: hasSoftwareUpdateBadge,
-                                    },
-                                ]
-                              : []),
+                          {
+                              to: `/server/${id}/shell`,
+                              icon: GameControllerIcon,
+                              text: t('ui.navigation.software'),
+                              tabName: 'shell',
+                              ref: NavigationShell,
+                              end: true,
+                              permission: 'startup.software',
+                              badge: hasSoftwareUpdateBadge,
+                          },
                       ]
                     : [] // empty navigation when server is loading
                 : [
@@ -365,7 +357,7 @@ const UnifiedRouter = () => {
                           end: true,
                       },
                   ],
-        [isServerRoute, id, egg_name, showInstaller, softwareEnabled, hasSoftwareUpdateBadge, t],
+        [isServerRoute, id, egg_name, showInstaller, hasSoftwareUpdateBadge, t],
     );
     const bottomNavItems = customNavItems;
 
@@ -449,34 +441,23 @@ const UnifiedRouter = () => {
                                                 {isServerRoute &&
                                                     uuid &&
                                                     id &&
-                                                    routes.server.map(
-                                                        ({
-                                                            route,
-                                                            permission,
-                                                            component: Component,
-                                                            requiresSoftware,
-                                                        }) => (
-                                                            <Route
-                                                                key={route}
-                                                                path={
-                                                                    route === ''
-                                                                        ? `/server/${id}`
-                                                                        : `/server/${id}/${route}`
-                                                                }
-                                                                element={
-                                                                    requiresSoftware && softwareEnabled === false ? (
-                                                                        <Navigate to={`/server/${id}`} replace />
-                                                                    ) : (
-                                                                        <PermissionRoute permission={permission}>
-                                                                            <Suspense fallback={null}>
-                                                                                <Component />
-                                                                            </Suspense>
-                                                                        </PermissionRoute>
-                                                                    )
-                                                                }
-                                                            />
-                                                        ),
-                                                    )}
+                                                    routes.server.map(({ route, permission, component: Component }) => (
+                                                        <Route
+                                                            key={route}
+                                                            path={
+                                                                route === ''
+                                                                    ? `/server/${id}`
+                                                                    : `/server/${id}/${route}`
+                                                            }
+                                                            element={
+                                                                <PermissionRoute permission={permission}>
+                                                                    <Suspense fallback={null}>
+                                                                        <Component />
+                                                                    </Suspense>
+                                                                </PermissionRoute>
+                                                            }
+                                                        />
+                                                    ))}
                                                 <Route path='*' element={<NotFound />} />
                                             </Routes>
                                         </ErrorBoundary>
