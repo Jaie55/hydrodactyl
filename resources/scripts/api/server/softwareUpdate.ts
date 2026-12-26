@@ -20,8 +20,10 @@ export interface SoftwareUpdateQueued {
     status: string;
 }
 
-export const getSoftwareUpdateStatus = async (uuid: string): Promise<SoftwareUpdateStatus> => {
-    const { data } = await http.get(`/api/client/servers/${uuid}/software/update`);
+export const getSoftwareUpdateStatus = async (uuid: string, refresh = false): Promise<SoftwareUpdateStatus> => {
+    const { data } = await http.get(`/api/client/servers/${uuid}/software/update`, {
+        params: refresh ? { refresh: 1 } : undefined,
+    });
 
     return data as SoftwareUpdateStatus;
 };

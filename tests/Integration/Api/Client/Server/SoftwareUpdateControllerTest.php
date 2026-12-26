@@ -27,7 +27,7 @@ class SoftwareUpdateControllerTest extends ClientApiIntegrationTestCase
         $this->mock(SoftwareUpdateService::class, function ($mock) use ($server) {
             $mock->shouldReceive('status')
                 ->once()
-                ->with(Mockery::on(fn (Server $value) => $value->id === $server->id))
+                ->with(Mockery::on(fn (Server $value) => $value->id === $server->id), false)
                 ->andReturn([
                     'provider' => 'papermc',
                     'label' => 'Paper',

@@ -4824,6 +4824,7 @@
                 "update": {
                     "available": "Se puede aplicar una actualización",
                     "backup_description": "Se recomienda crear una copia de seguridad antes de actualizar.",
+                    "check_button": "Buscar actualizaciones",
                     "check_failed": "No se pudo comprobar si hay actualizaciones. Aun así puedes reinstalar el huevo para actualizarlo.",
                     "confirm_button": "Actualizar",
                     "confirm_description": "Esto detendrá el servidor, volverá a ejecutar el instalador del huevo con la última versión del software y lo iniciará de nuevo. Se conservan los archivos existentes, pero el instalador puede sobrescribir los archivos que gestiona.",
@@ -4849,6 +4850,7 @@
                     "steam_update_available": "Hay una build nueva de Steam disponible.",
                     "title": "Actualizaciones de software",
                     "unknown_source": "No se pudo determinar desde dónde descarga el software este huevo. Aun así puedes reinstalarlo para actualizarlo.",
+                    "unknown_version": "Desconocida",
                     "up_to_date": "El software está actualizado",
                     "update_available": "Actualización disponible",
                     "update_button": "Actualizar software"

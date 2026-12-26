@@ -9,6 +9,19 @@ use RuntimeException;
 
 abstract class AbstractSoftwareProvider implements SoftwareUpdateProvider
 {
+    protected bool $fresh = false;
+
+    /**
+     * Force the next provider requests to bypass the response cache (used by
+     * the manual "check for updates" action).
+     */
+    public function fresh(bool $fresh = true): static
+    {
+        $this->fresh = $fresh;
+
+        return $this;
+    }
+
     /**
      * Fetch and decode a JSON document, caching successful responses.
      *
@@ -18,7 +31,7 @@ abstract class AbstractSoftwareProvider implements SoftwareUpdateProvider
     {
         $key = 'software-update:json:' . md5($url);
 
-        return Cache::remember($key, $ttl, function () use ($url): array {
+        $fetch = function () use ($url): array {
             $response = Http::withHeaders([
                 'User-Agent' => $this->userAgent(),
                 'Accept' => 'application/json',
@@ -36,7 +49,16 @@ abstract class AbstractSoftwareProvider implements SoftwareUpdateProvider
             }
 
             return $data;
-        });
+        };
+
+        if ($this->fresh) {
+            $data = $fetch();
+            Cache::put($key, $data, $ttl);
+
+            return $data;
+        }
+
+        return Cache::remember($key, $ttl, $fetch);
     }
 
     /**
@@ -46,7 +68,7 @@ abstract class AbstractSoftwareProvider implements SoftwareUpdateProvider
     {
         $key = 'software-update:text:' . md5($url);
 
-        return Cache::remember($key, $ttl, function () use ($url): string {
+        $fetch = function () use ($url): string {
             $response = Http::withHeaders([
                 'User-Agent' => $this->userAgent(),
                 'Accept' => '*/*',
@@ -59,7 +81,16 @@ abstract class AbstractSoftwareProvider implements SoftwareUpdateProvider
             }
 
             return $response->body();
-        });
+        };
+
+        if ($this->fresh) {
+            $body = $fetch();
+            Cache::put($key, $body, $ttl);
+
+            return $body;
+        }
+
+        return Cache::remember($key, $ttl, $fetch);
     }
 
     protected function userAgent(): string

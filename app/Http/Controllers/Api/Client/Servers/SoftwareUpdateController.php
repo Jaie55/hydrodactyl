@@ -21,7 +21,7 @@ class SoftwareUpdateController extends ClientApiController
 
     public function status(GetSoftwareUpdateRequest $request, Server $server): JsonResponse
     {
-        return new JsonResponse($this->service->status($server));
+        return new JsonResponse($this->service->status($server, $request->boolean('refresh')));
     }
 
     public function dismiss(DismissSoftwareUpdateRequest $request, Server $server): JsonResponse

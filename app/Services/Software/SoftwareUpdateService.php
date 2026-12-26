@@ -26,9 +26,9 @@ class SoftwareUpdateService
     /**
      * @return array<string, mixed>
      */
-    public function status(Server $server): array
+    public function status(Server $server, bool $refresh = false): array
     {
-        return $this->publicStatus($server, $this->evaluate($server)['result']);
+        return $this->publicStatus($server, $this->evaluate($server, $refresh)['result']);
     }
 
     /**
@@ -128,7 +128,7 @@ class SoftwareUpdateService
     /**
      * @return array{source: array<string, mixed>, variables: array<string, string>, result: array<string, mixed>}
      */
-    protected function evaluate(Server $server): array
+    protected function evaluate(Server $server, bool $refresh = false): array
     {
         $server->loadMissing(['egg.variables', 'node']);
 
@@ -137,6 +137,10 @@ class SoftwareUpdateService
         $variables = $this->serverVariables($server);
         $source = $this->resolver->resolve($egg, $variables);
         $provider = $this->providers->for($source['provider']);
+
+        if ($refresh && method_exists($provider, 'fresh')) {
+            $provider->fresh();
+        }
 
         try {
             $result = $provider->check($egg, $server, $source, $variables, $this->detector);

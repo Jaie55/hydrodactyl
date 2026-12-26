@@ -13,6 +13,8 @@ class GetSoftwareUpdateRequest extends ClientApiRequest
 
     public function rules(): array
     {
-        return [];
+        return [
+            'refresh' => ['sometimes', 'boolean'],
+        ];
     }
 }

@@ -57,11 +57,15 @@ const SoftwareUpdateModal = ({
                         </div>
                         <div>
                             <span className='text-cream-400/70'>{t('ui.server.software.update.installed_label')}</span>
-                            <div className='text-cream-100 font-medium'>{installedDisplay ?? '—'}</div>
+                            <div className='text-cream-100 font-medium'>
+                                {installedDisplay ?? t('ui.server.software.update.unknown_version')}
+                            </div>
                         </div>
                         <div>
                             <span className='text-cream-400/70'>{t('ui.server.software.update.latest_label')}</span>
-                            <div className='text-brand font-medium'>{latestDisplay ?? '—'}</div>
+                            <div className='text-brand font-medium'>
+                                {latestDisplay ?? t('ui.server.software.update.unknown_version')}
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -104,10 +108,17 @@ const SoftwareUpdateModal = ({
                             <h4 className='text-amber-400 font-semibold mb-2'>
                                 {t('ui.server.software.review.warning_title')}
                             </h4>
-                            <ul className='text-sm text-cream-400 space-y-1'>
-                                <li>• {t('ui.server.software.update.modal_warning_reinstall')}</li>
-                                <li>• {t('ui.server.software.review.warning_minutes')}</li>
-                                <li>• {t('ui.server.software.update.modal_warning_files')}</li>
+                            <ul className='text-sm text-cream-400 space-y-1.5'>
+                                {[
+                                    t('ui.server.software.update.modal_warning_reinstall'),
+                                    t('ui.server.software.review.warning_minutes'),
+                                    t('ui.server.software.update.modal_warning_files'),
+                                ].map((line, index) => (
+                                    <li key={index} className='flex items-start gap-2'>
+                                        <span className='mt-2 size-1.5 shrink-0 rounded-full bg-cream-400/60' />
+                                        <span>{line}</span>
+                                    </li>
+                                ))}
                             </ul>
                             <span className='block text-sm font-bold mt-4'>
                                 {t('ui.server.software.review.warning_backup_notice')}

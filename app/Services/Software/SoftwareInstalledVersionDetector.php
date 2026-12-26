@@ -85,11 +85,17 @@ class SoftwareInstalledVersionDetector
         $version = null;
         $build = null;
 
-        $history = $this->readFile($server, 'version_history.json', 65536);
-        if ($history !== null) {
+        foreach (['version_history.json', '.paper/version_history.json'] as $path) {
+            $history = $this->readFile($server, $path, 65536);
+            if ($history === null) {
+                continue;
+            }
             $parsed = $this->parseVersionHistory($history);
-            $version = $parsed['version'];
-            $build = $parsed['build'];
+            $version ??= $parsed['version'];
+            $build ??= $parsed['build'];
+            if ($version !== null && $build !== null) {
+                break;
+            }
         }
 
         if ($version === null || $build === null) {
@@ -126,6 +132,9 @@ class SoftwareInstalledVersionDetector
 
         if (preg_match('/git-(?:Paper|Purpur|Folia|Velocity)-(\d+)/i', $current, $matches)) {
             $build = $matches[1];
+        } elseif (preg_match('/^(\d+(?:\.\d+)+(?:-[A-Za-z0-9]+)?)-(\d+)-[0-9a-f]+/i', $current, $matches)) {
+            $version ??= $matches[1];
+            $build = $matches[2];
         } elseif (preg_match('/\b(\d+\.\d+(?:\.\d+)?-\d+\.\d+(?:\.\d+)*)\b/', $current, $matches)) {
             $build = $matches[1];
         }

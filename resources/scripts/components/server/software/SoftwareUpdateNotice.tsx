@@ -2,7 +2,7 @@ import { ArrowRotateRight, Box } from '@gravity-ui/icons';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { httpErrorToHuman } from '@/api/http';
-import { dismissSoftwareUpdate, updateSoftware } from '@/api/server/softwareUpdate';
+import { dismissSoftwareUpdate, getSoftwareUpdateStatus, updateSoftware } from '@/api/server/softwareUpdate';
 import useSoftwareUpdateStatus from '@/api/swr/getSoftwareUpdateStatus';
 import Spinner from '@/components/elements/Spinner';
 import { Button } from '@/components/ui/button';
@@ -40,6 +40,7 @@ const SoftwareUpdateNotice = ({
     const [confirmOpen, setConfirmOpen] = useState(false);
     const [submitting, setSubmitting] = useState(false);
     const [dismissing, setDismissing] = useState(false);
+    const [checking, setChecking] = useState(false);
     const [shouldBackup, setShouldBackup] = useState(false);
     const canBackup = canCreateBackup && backupLimit !== 0;
 
@@ -53,6 +54,19 @@ const SoftwareUpdateNotice = ({
     const latestDisplay = status ? joinVersion(status.latest_version, status.latest_build) : null;
     const updateAvailable = status?.update_available === true;
     const upToDate = status?.update_available === false;
+
+    const handleCheck = async () => {
+        setChecking(true);
+        try {
+            const updated = await getSoftwareUpdateStatus(uuid, true);
+            await mutate(updated, false);
+        } catch (error) {
+            console.error('Failed to check software updates:', error);
+            toast.error(httpErrorToHuman(error as Error));
+        } finally {
+            setChecking(false);
+        }
+    };
 
     const handleDismiss = async () => {
         setDismissing(true);
@@ -122,11 +136,10 @@ const SoftwareUpdateNotice = ({
                                                 : t('ui.server.software.update.available')}
                                     </p>
                                     <div className='mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs sm:text-sm text-cream-400/80'>
-                                        {installedDisplay && (
-                                            <span>
-                                                {t('ui.server.software.update.installed_label')}: {installedDisplay}
-                                            </span>
-                                        )}
+                                        <span>
+                                            {t('ui.server.software.update.installed_label')}:{' '}
+                                            {installedDisplay ?? t('ui.server.software.update.unknown_version')}
+                                        </span>
                                         {latestDisplay && (
                                             <span>
                                                 {t('ui.server.software.update.latest_label')}: {latestDisplay}
@@ -138,30 +151,41 @@ const SoftwareUpdateNotice = ({
                                     )}
                                 </div>
                             </div>
-                            {!upToDate && (
-                                <div className='flex flex-col sm:flex-row gap-2 flex-shrink-0 w-full sm:w-auto'>
-                                    {status.can_update && canUpdate && (
-                                        <Button
-                                            className='w-full sm:w-auto'
-                                            onClick={() => setConfirmOpen(true)}
-                                            disabled={submitting}
-                                        >
-                                            {t('ui.server.software.update.update_button')}
-                                        </Button>
+                            <div className='flex flex-col sm:flex-row gap-2 flex-shrink-0 w-full sm:w-auto'>
+                                {!upToDate && status.can_update && canUpdate && (
+                                    <Button
+                                        className='w-full sm:w-auto'
+                                        onClick={() => setConfirmOpen(true)}
+                                        disabled={submitting}
+                                    >
+                                        {t('ui.server.software.update.update_button')}
+                                    </Button>
+                                )}
+                                {!upToDate && !status.dismissed && (
+                                    <Button
+                                        variant='secondary'
+                                        className='w-full sm:w-auto'
+                                        onClick={handleDismiss}
+                                        disabled={dismissing}
+                                    >
+                                        {dismissing && <Spinner size='small' />}
+                                        {t('ui.server.software.update.dismiss_button')}
+                                    </Button>
+                                )}
+                                <Button
+                                    variant='secondary'
+                                    className='w-full sm:w-auto'
+                                    onClick={handleCheck}
+                                    disabled={checking}
+                                >
+                                    {checking ? (
+                                        <Spinner size='small' />
+                                    ) : (
+                                        <ArrowRotateRight width={16} height={16} fill='currentColor' />
                                     )}
-                                    {!status.dismissed && (
-                                        <Button
-                                            variant='secondary'
-                                            className='w-full sm:w-auto'
-                                            onClick={handleDismiss}
-                                            disabled={dismissing}
-                                        >
-                                            {dismissing && <Spinner size='small' />}
-                                            {t('ui.server.software.update.dismiss_button')}
-                                        </Button>
-                                    )}
-                                </div>
-                            )}
+                                    {t('ui.server.software.update.check_button')}
+                                </Button>
+                            </div>
                         </div>
                         {!canUpdate && status.can_update && !upToDate && (
                             <p className='mt-3 text-xs text-cream-400/70'>

@@ -34,6 +34,46 @@ class SoftwareInstalledVersionDetectorTest extends TestCase
         $this->assertSame('196', $parsed['build']);
     }
 
+    public function testParsesModernPaperVersionHistory(): void
+    {
+        $parsed = $this->detector->parseVersionHistory(json_encode([
+            'oldVersion' => '26.3-145-6bc56ab (MC: 26.3)',
+            'currentVersion' => '26.3-272-d749869 (MC: 26.3)',
+        ]));
+
+        $this->assertSame('26.3', $parsed['version']);
+        $this->assertSame('272', $parsed['build']);
+    }
+
+    public function testReadsVersionHistoryFromPaperDotFolder(): void
+    {
+        $node = new \Pterodactyl\Models\Node();
+        $node->daemonType = 'wings';
+        $server = new \Pterodactyl\Models\Server();
+        $server->setRelation('node', $node);
+
+        $repository = Mockery::mock(WingsFileRepository::class);
+        $repository->shouldReceive('setServer')->andReturnSelf();
+        $repository->shouldReceive('getContent')->andReturnUsing(function (string $path) {
+            if ($path === '.paper/version_history.json') {
+                return json_encode(['currentVersion' => '26.3-272-d749869 (MC: 26.3)']);
+            }
+
+            throw new \RuntimeException('missing ' . $path);
+        });
+
+        $detector = new SoftwareInstalledVersionDetector(
+            $repository,
+            Mockery::mock(ElytraFileRepository::class),
+            Mockery::mock(CalagopusFileRepository::class),
+        );
+
+        $markers = $detector->readMinecraftMarkers($server);
+
+        $this->assertSame('26.3', $markers['version']);
+        $this->assertSame('272', $markers['build']);
+    }
+
     public function testParsesServerLogsForPaperFabricAndForge(): void
     {
         $paper = $this->detector->parseServerLog(
