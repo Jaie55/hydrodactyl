@@ -141,11 +141,11 @@ class TranslationPullService
         $projectId = trim((string) ($overrides['project_id'] ?? '')) ?: $this->setting('project_id');
         $timeout = $this->timeout($overrides['timeout'] ?? null);
 
-        if (str_starts_with($key, 'tgpak_')) {
+        if ($projectId !== '') {
+            $endpoint = "{$apiUrl}/v2/projects/" . rawurlencode($projectId) . '/languages';
+        } elseif (str_starts_with($key, 'tgpak_')) {
             // A project key implies its project.
             $endpoint = "{$apiUrl}/v2/projects/languages";
-        } elseif ($projectId !== '') {
-            $endpoint = "{$apiUrl}/v2/projects/" . rawurlencode($projectId) . '/languages';
         } else {
             return ['error' => __('exceptions.admin.translations_api_project_required')];
         }
