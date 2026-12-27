@@ -437,12 +437,13 @@ const SoftwareContainer = () => {
 
                         {currentStep === 'overview' && (
                             <div className='space-y-6'>
-                                <SoftwareOverview
-                                    currentEggName={currentEggName}
-                                    isLoading={isLoading}
-                                    canChangeSoftware={serverData?.softwareEnabled !== false}
-                                    onChangeSoftware={() => setCurrentStep('select-game')}
-                                />
+                                {serverData?.softwareEnabled !== false && (
+                                    <SoftwareOverview
+                                        currentEggName={currentEggName}
+                                        isLoading={isLoading}
+                                        onChangeSoftware={() => setCurrentStep('select-game')}
+                                    />
+                                )}
                                 {uuid && (
                                     <SoftwareUpdateNotice
                                         uuid={uuid}

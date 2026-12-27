@@ -181,17 +181,6 @@ const SoftwareUpdateNotice = ({
                                         {t('ui.server.software.update.update_button')}
                                     </Button>
                                 )}
-                                {!upToDate && !status.dismissed && (
-                                    <Button
-                                        variant='secondary'
-                                        className='w-full sm:w-auto'
-                                        onClick={handleDismiss}
-                                        disabled={dismissing}
-                                    >
-                                        {dismissing && <Spinner size='small' />}
-                                        {t('ui.server.software.update.dismiss_button')}
-                                    </Button>
-                                )}
                                 <Button
                                     variant='secondary'
                                     className={cn(
@@ -206,6 +195,17 @@ const SoftwareUpdateNotice = ({
                                         ? t('ui.server.software.update.checking')
                                         : t('ui.server.software.update.check_button')}
                                 </Button>
+                                {!upToDate && !status.dismissed && (
+                                    <Button
+                                        variant='destructive'
+                                        className='w-full sm:w-auto'
+                                        onClick={handleDismiss}
+                                        disabled={dismissing}
+                                    >
+                                        {dismissing && <Spinner size='small' />}
+                                        {t('ui.server.software.update.dismiss_button')}
+                                    </Button>
+                                )}
                             </div>
                         </div>
                         {!canUpdate && status.can_update && !upToDate && (
