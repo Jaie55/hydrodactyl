@@ -9,6 +9,7 @@ use Pterodactyl\Models\Egg;
 use Pterodactyl\Models\Server;
 use Pterodactyl\Services\Software\Providers\ForgeProvider;
 use Pterodactyl\Services\Software\Providers\GenericProvider;
+use Pterodactyl\Services\Software\Providers\GithubProvider;
 use Pterodactyl\Services\Software\Providers\MojangProvider;
 use Pterodactyl\Services\Software\Providers\PaperMcProvider;
 use Pterodactyl\Services\Software\Providers\SteamProvider;
@@ -168,6 +169,39 @@ class SoftwareProvidersTest extends TestCase
         $this->assertSame('123456', $result['installed_version']);
         $this->assertTrue($result['update_available']);
         $this->assertSame([], $result['variables']);
+    }
+
+    public function testGithubProviderFallsBackToDetectedFileVersion(): void
+    {
+        Http::fake([
+            'https://api.github.com/repos/JustArchiNET/ArchiSteamFarm/releases/latest' => Http::response([
+                'tag_name' => '7.0.0.12',
+            ]),
+        ]);
+
+        $detector = Mockery::mock(SoftwareInstalledVersionDetector::class);
+        $detector->shouldReceive('detectGithubVersion')
+            ->once()
+            ->andReturn('6.3.11.7');
+
+        $source = [
+            'provider' => 'github',
+            'label' => 'Generic C#',
+            'repo' => 'JustArchiNET/ArchiSteamFarm',
+            'variables' => ['version' => null, 'build' => null, 'build_type' => null],
+        ];
+
+        $result = (new GithubProvider())->check(
+            new Egg(),
+            new Server(),
+            $source,
+            ['GIT_ADDRESS' => 'https://github.com/JustArchiNET/ArchiSteamFarm'],
+            $detector,
+        );
+
+        $this->assertSame('6.3.11.7', $result['installed_version']);
+        $this->assertSame('7.0.0.12', $result['latest_version']);
+        $this->assertTrue($result['update_available']);
     }
 
     public function testGenericProviderIsAlwaysUpdatableWithoutVersionComparison(): void

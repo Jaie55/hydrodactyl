@@ -30,6 +30,9 @@ class GithubProvider extends AbstractSoftwareProvider
         $installedVersion = $versionVariable
             ? $this->concrete($variables[$versionVariable] ?? null)
             : null;
+        if ($installedVersion === null) {
+            $installedVersion = $detector->detectGithubVersion($server);
+        }
 
         $updateAvailable = null;
         if ($installedVersion !== null && $latestVersion !== null) {

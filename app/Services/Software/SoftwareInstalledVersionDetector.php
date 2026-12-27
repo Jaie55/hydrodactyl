@@ -58,6 +58,71 @@ class SoftwareInstalledVersionDetector
     }
 
     /**
+     * Read a version marker from files commonly shipped by GitHub projects,
+     * used when the egg has no explicit version variable.
+     */
+    public function detectGithubVersion(Server $server): ?string
+    {
+        foreach ([
+            'Changelog.html',
+            'Directory.Build.props',
+            'package.json',
+            'composer.json',
+            'VERSION',
+            'version.txt',
+        ] as $path) {
+            $contents = $this->readFile($server, $path, 65536);
+            if ($contents === null) {
+                continue;
+            }
+
+            $version = $this->parseGithubVersionFile($path, $contents);
+            if ($version !== null) {
+                return $version;
+            }
+        }
+
+        return null;
+    }
+
+    public function parseGithubVersionFile(string $path, string $contents): ?string
+    {
+        $filename = strtolower(basename($path));
+
+        if ($filename === 'changelog.html') {
+            if (preg_match('#/releases/tag/([^"\'<>\s]+)#i', $contents, $matches)) {
+                return trim(rawurldecode($matches[1]), " \t\n\r\0\x0B'\"");
+            }
+
+            return null;
+        }
+
+        if ($filename === 'directory.build.props') {
+            if (preg_match('/<Version>\s*([^<\s]+)\s*<\/Version>/i', $contents, $matches)) {
+                return $matches[1];
+            }
+
+            return null;
+        }
+
+        if ($filename === 'package.json' || $filename === 'composer.json') {
+            $data = json_decode($contents, true);
+            $version = is_array($data) ? ($data['version'] ?? null) : null;
+
+            return is_string($version) && trim($version) !== '' ? trim($version) : null;
+        }
+
+        if ($filename === 'version' || $filename === 'version.txt') {
+            $line = strtok($contents, "\r\n");
+            if (is_string($line) && preg_match('/^v?\d+(?:\.\d+)+/', trim($line))) {
+                return trim($line);
+            }
+        }
+
+        return null;
+    }
+
+    /**
      * Read the build id SteamCMD wrote for an app.
      */
     public function detectSteamBuild(Server $server, int $appId): ?string

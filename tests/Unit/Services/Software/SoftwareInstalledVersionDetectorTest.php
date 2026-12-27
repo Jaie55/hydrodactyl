@@ -45,6 +45,24 @@ class SoftwareInstalledVersionDetectorTest extends TestCase
         $this->assertSame('272', $parsed['build']);
     }
 
+    public function testReadsVersionFromCommonGithubFiles(): void
+    {
+        $this->assertSame('6.3.11.7', $this->detector->parseGithubVersionFile(
+            'Changelog.html',
+            '<meta content="0; url=https://github.com/JustArchiNET/ArchiSteamFarm/releases/tag/6.3.11.7" http-equiv="refresh">'
+        ));
+        $this->assertSame('7.0.1.10', $this->detector->parseGithubVersionFile(
+            'Directory.Build.props',
+            '<Project><PropertyGroup><Version>7.0.1.10</Version></PropertyGroup></Project>'
+        ));
+        $this->assertSame('1.2.3', $this->detector->parseGithubVersionFile(
+            'package.json',
+            '{"name":"demo","version":"1.2.3"}'
+        ));
+        $this->assertSame('2.0.0', $this->detector->parseGithubVersionFile('VERSION', "2.0.0\n"));
+        $this->assertNull($this->detector->parseGithubVersionFile('log.txt', 'random log'));
+    }
+
     public function testReadsVersionHistoryFromPaperDotFolder(): void
     {
         $node = new \Pterodactyl\Models\Node();
