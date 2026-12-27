@@ -47,6 +47,27 @@ class SoftwareSourceResolverTest extends TestCase
         $this->assertSame('VELOCITY_VERSION', $source['variables']['version']);
     }
 
+    public function testResolvesLegacyPaperMcWebsiteApiEggs(): void
+    {
+        $travertine = $this->makeEgg('Travertine', "PROJECT=travertine\ncurl https://papermc.io/api/v2/projects/\${PROJECT}", [
+            'MINECRAFT_VERSION' => 'latest',
+            'BUILD_NUMBER' => 'latest',
+        ]);
+        $source = $this->resolver->resolve($travertine);
+        $this->assertSame('papermc', $source['provider']);
+        $this->assertSame('travertine', $source['project']);
+        $this->assertSame('MINECRAFT_VERSION', $source['variables']['version']);
+
+        $velocity = $this->makeEgg('Velocity', "PROJECT=velocity\ncurl https://papermc.io/api/v2/projects/\${PROJECT}", [
+            'VELOCITY_VERSION' => 'latest',
+            'BUILD_NUMBER' => 'latest',
+        ]);
+        $source = $this->resolver->resolve($velocity);
+        $this->assertSame('papermc', $source['provider']);
+        $this->assertSame('velocity', $source['project']);
+        $this->assertSame('VELOCITY_VERSION', $source['variables']['version']);
+    }
+
     public function testResolvesPurpurFabricForgeAndVanillaEggs(): void
     {
         $purpur = $this->makeEgg('Purpur', 'curl https://api.purpurmc.org/v2/purpur', [
@@ -112,6 +133,66 @@ class SoftwareSourceResolverTest extends TestCase
             'port2' => '',
         ]);
         $this->assertSame('generic', $this->resolver->resolve($generic)['provider']);
+    }
+
+    public function testResolvesGithubReposFromApiUrlsAssignmentsAndVariables(): void
+    {
+        $api = $this->makeEgg('Impostor', 'curl --silent "https://api.github.com/repos/Impostor/Impostor/releases/latest"', [
+            'VERSION' => 'latest',
+        ]);
+        $source = $this->resolver->resolve($api);
+        $this->assertSame('github', $source['provider']);
+        $this->assertSame('Impostor/Impostor', $source['repo']);
+        $this->assertSame('VERSION', $source['variables']['version']);
+
+        $assignment = $this->makeEgg('Mindustry', "GITHUB_PACKAGE=Anuken/Mindustry\ncurl https://api.github.com/repos/\${GITHUB_PACKAGE}/releases/latest", [
+            'VERSION' => 'latest',
+        ]);
+        $source = $this->resolver->resolve($assignment);
+        $this->assertSame('Anuken/Mindustry', $source['repo']);
+
+        $sit = $this->makeEgg('Stay In Tarkov', 'curl https://api.github.com/repos/${SIT_PACKAGE}/releases/latest', [
+            'SIT_PACKAGE' => 'stayintarkov/SIT.Aki-Server-Mod',
+            'SIT_VERSION' => 'latest',
+        ]);
+        $source = $this->resolver->resolve($sit);
+        $this->assertSame('stayintarkov/SIT.Aki-Server-Mod', $source['repo']);
+        $this->assertSame('SIT_VERSION', $source['variables']['version']);
+    }
+
+    public function testGithubDetectionNormalizesReposAndIgnoresHelpersAndComments(): void
+    {
+        $clone = $this->makeEgg('Bastion', 'git clone -q --depth 1 https://github.com/TheBastionBot/Bastion.git ./', []);
+        $source = $this->resolver->resolve($clone);
+        $this->assertSame('github', $source['provider']);
+        $this->assertSame('TheBastionBot/Bastion', $source['repo']);
+
+        $helper = $this->makeEgg('Sinusbot', "wget https://www.sinusbot.com/dl/sinusbot.current.tar.bz2\nwget https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp", []);
+        $this->assertSame('generic', $this->resolver->resolve($helper)['provider']);
+
+        $comment = $this->makeEgg('Forgejo', "# See https://github.com/parkervcp/eggs\ncurl https://codeberg.org/forgejo/forgejo/releases/latest", [
+            'VERSION' => 'latest',
+        ]);
+        $this->assertSame('generic', $this->resolver->resolve($comment)['provider']);
+
+        $emptyGit = $this->makeEgg('Generic C#', "git clone \${GIT_ADDRESS} .\ncurl https://github.com/Someone/Tool/releases/latest", [
+            'GIT_ADDRESS' => '',
+        ]);
+        $source = $this->resolver->resolve($emptyGit);
+        $this->assertSame('github', $source['provider']);
+        $this->assertNull($source['repo']);
+    }
+
+    public function testDetectsVersionVariableUsedByScript(): void
+    {
+        $egg = $this->makeEgg('TShock', "curl https://api.github.com/repos/Pryaxis/TShock/releases/latest\nif [ -z \"\$TSHOCK_VERSION\" ]; then", [
+            'TSHOCK_VERSION' => 'latest',
+            'MAX_PLAYERS' => '8',
+        ]);
+        $source = $this->resolver->resolve($egg);
+        $this->assertSame('github', $source['provider']);
+        $this->assertSame('Pryaxis/TShock', $source['repo']);
+        $this->assertSame('TSHOCK_VERSION', $source['variables']['version']);
     }
 
     private function makeEgg(string $name, string $script, array $variables): Egg

@@ -29,6 +29,7 @@ class SoftwareSourceResolver
         $egg->loadMissing('variables');
 
         $script = (string) ($egg->copy_script_install ?? $egg->script_install ?? '');
+        $script = preg_replace('/^[ \t]*#.*$/m', '', $script) ?? $script;
         $scriptLower = strtolower($script);
         $name = trim((string) $egg->name);
         $defaults = $egg->variables->pluck('default_value', 'env_variable')->all();
@@ -49,7 +50,11 @@ class SoftwareSourceResolver
             ]);
         }
 
-        if (str_contains($scriptLower, 'fill.papermc.io') || str_contains($scriptLower, 'api.papermc.io')) {
+        if (
+            str_contains($scriptLower, 'fill.papermc.io')
+            || str_contains($scriptLower, 'api.papermc.io')
+            || str_contains($scriptLower, 'papermc.io/api/')
+        ) {
             $project = $this->detectPaperProject($script, $name);
             $versionCandidates = in_array($project, ['velocity', 'waterfall', 'travertine'], true)
                 ? ['VELOCITY_VERSION', 'MINECRAFT_VERSION', 'MC_VERSION', 'VERSION']
@@ -134,11 +139,16 @@ class SoftwareSourceResolver
         }
 
         $repo = $this->detectGithubRepo($script, $merged, $defaults);
-        if ($repo !== null || str_contains($scriptLower, 'github.com') || isset($defaults['GITHUB_PACKAGE']) || isset($defaults['GIT_ADDRESS'])) {
+        if (
+            $repo !== null
+            || array_key_exists('GITHUB_PACKAGE', $defaults)
+            || array_key_exists('GIT_ADDRESS', $defaults)
+            || array_key_exists('GIT_REPO', $defaults)
+        ) {
             return $this->source('github', $name, [
                 'repo' => $repo,
                 'variables' => [
-                    'version' => $this->firstPresent($present, ['VERSION', 'GITHUB_VERSION', 'RELEASE_VERSION', 'TAG']),
+                    'version' => $this->detectGithubVersionVariable($present, $defaults, $script),
                     'build' => null,
                     'build_type' => null,
                 ],
@@ -248,26 +258,220 @@ class SoftwareSourceResolver
      */
     protected function detectGithubRepo(string $script, array $variables, array $defaults): ?string
     {
-        foreach (['GITHUB_PACKAGE', 'GITHUB_REPO', 'GIT_REPO'] as $key) {
-            $value = trim((string) ($variables[$key] ?? $defaults[$key] ?? ''));
-            if (preg_match('#^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$#', $value)) {
-                return $value;
+        if (array_key_exists('GIT_ADDRESS', $defaults) || array_key_exists('GIT_ADDRESS', $variables)) {
+            $git = trim((string) ($variables['GIT_ADDRESS'] ?? $defaults['GIT_ADDRESS'] ?? ''));
+
+            return $this->extractGithubRepo($git);
+        }
+
+        $packageKeys = ['GITHUB_PACKAGE', 'GITHUB_REPO', 'GIT_REPO', 'REPOSITORY'];
+        foreach ($packageKeys as $key) {
+            if (!array_key_exists($key, $defaults) && !array_key_exists($key, $variables)) {
+                continue;
+            }
+            $repo = $this->extractGithubRepo(trim((string) ($variables[$key] ?? $defaults[$key] ?? '')));
+            if ($repo !== null) {
+                return $repo;
             }
         }
 
-        $git = trim((string) ($variables['GIT_ADDRESS'] ?? $defaults['GIT_ADDRESS'] ?? ''));
-        if ($git !== '' && preg_match('#github\.com[/:]([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)(?:\.git)?#i', $git, $matches)) {
-            return preg_replace('/\.git$/i', '', $matches[1]);
+        foreach (array_keys($defaults + $variables) as $key) {
+            if (in_array($key, $packageKeys, true) || strcasecmp((string) $key, 'GIT_ADDRESS') === 0) {
+                continue;
+            }
+            if (!preg_match('/(?:PACKAGE|REPO|REPOSITORY)$/i', (string) $key)) {
+                continue;
+            }
+            $repo = $this->extractGithubRepo(trim((string) ($variables[$key] ?? $defaults[$key] ?? '')));
+            if ($repo !== null) {
+                return $repo;
+            }
         }
 
-        if (preg_match_all('#https?://(?:www\.)?github\.com/([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)#i', $script, $matches)) {
-            foreach ($matches[1] as $candidate) {
-                if (!str_starts_with(strtolower($candidate), 'pterodactyl/')) {
-                    return rtrim($candidate, '.');
-                }
+        $assignments = $this->scriptAssignments($script);
+        foreach ($assignments as $key => $value) {
+            if (!preg_match('/PACKAGE|REPO|GIT_ADDRESS/i', $key)) {
+                continue;
+            }
+            $repo = $this->extractGithubRepo($value);
+            if ($repo !== null) {
+                return $repo;
+            }
+        }
+
+        $expanded = $this->expandScriptVariables($script, array_merge($defaults, $variables, $assignments));
+        $repos = [];
+        if (preg_match_all('#api\.github\.com/repos/([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)#i', $expanded, $matches)) {
+            $repos = array_merge($repos, $matches[1]);
+        }
+        if (preg_match_all('#github\.com/([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)#i', $expanded, $matches)) {
+            $repos = array_merge($repos, $matches[1]);
+        }
+
+        foreach ($repos as $candidate) {
+            $repo = $this->normalizeGithubRepo($candidate);
+            if ($repo !== null && !$this->isHelperGithubRepo($repo)) {
+                return $repo;
             }
         }
 
         return null;
+    }
+
+    protected function extractGithubRepo(string $value): ?string
+    {
+        $value = trim($value, " \t\n\r\0\x0B\"'");
+        if ($value === '') {
+            return null;
+        }
+
+        if (preg_match('#(?:api\.)?github\.com/(?:repos/)?([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)#i', $value, $matches)) {
+            $value = $matches[1];
+        }
+
+        return $this->normalizeGithubRepo($value);
+    }
+
+    protected function normalizeGithubRepo(string $repo): ?string
+    {
+        $repo = trim($repo, " \t\n\r\0\x0B\"'");
+        $repo = preg_replace('/\.git$/i', '', $repo) ?? $repo;
+        if (!preg_match('#^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$#', $repo)) {
+            return null;
+        }
+
+        return $repo;
+    }
+
+    protected function isHelperGithubRepo(string $repo): bool
+    {
+        $repo = strtolower($repo);
+        foreach ([
+            'pterodactyl/',
+            'ptero-eggs/',
+            'parkervcp/eggs',
+            'sigma-production/ptero-eggs',
+            'citizenfx/cf-server-data',
+            'adoptium/',
+            'futrime/lip',
+            'yt-dlp/yt-dlp',
+            'powernukkitx/pnx-cli',
+            'pmmp/php-binaries',
+            'pdemonaco/factorio-mod-updater',
+        ] as $prefix) {
+            if (str_starts_with($repo, $prefix)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    protected function scriptAssignments(string $script): array
+    {
+        $assignments = [];
+        if (preg_match_all('/^[ \t]*(?:export[ \t]+)?([A-Za-z_][A-Za-z0-9_]*)[ \t]*=[ \t]*([^\r\n]*)$/m', $script, $matches, PREG_SET_ORDER)) {
+            foreach ($matches as $match) {
+                $value = trim($match[2]);
+                if ($value === '' || preg_match('/[`;]|\$\(/', $value)) {
+                    continue;
+                }
+                $value = trim($value, " \t\"'");
+                if ($value !== '' && !str_contains($value, ' ')) {
+                    $assignments[$match[1]] = $value;
+                }
+            }
+        }
+
+        return $assignments;
+    }
+
+    /**
+     * @param array<string, mixed> $context
+     */
+    protected function expandScriptVariables(string $script, array $context): string
+    {
+        $replacements = [];
+        foreach ($context as $key => $value) {
+            if (!is_string($key) || !is_scalar($value)) {
+                continue;
+            }
+            $stringValue = trim((string) $value, " \t\n\r\0\x0B\"'");
+            if ($stringValue === '') {
+                continue;
+            }
+            $replacements[$key] = $stringValue;
+        }
+        uksort($replacements, static fn ($a, $b) => strlen($b) <=> strlen($a));
+
+        foreach ($replacements as $key => $value) {
+            if (!preg_match('/^[A-Za-z_][A-Za-z0-9_]*$/', (string) $key)) {
+                continue;
+            }
+            $script = preg_replace('/\$\{' . preg_quote((string) $key, '/') . '\}/', $value, $script) ?? $script;
+            $script = preg_replace('/\$' . preg_quote((string) $key, '/') . '\b/', $value, $script) ?? $script;
+        }
+
+        return $script;
+    }
+
+    /**
+     * @param array<int, string> $present
+     * @param array<string, mixed> $defaults
+     */
+    protected function detectGithubVersionVariable(array $present, array $defaults, string $script): ?string
+    {
+        foreach ([
+            'VERSION',
+            'GITHUB_VERSION',
+            'RELEASE_VERSION',
+            'TAG',
+            'TAG_VERSION',
+            'TSHOCK_VERSION',
+            'TS_VERSION',
+            'SIT_VERSION',
+            'GRAFANA_VERSION',
+            'LOKI_VERSION',
+            'PROMETHEUS_VERSION',
+            'RABBITMQ_VERSION',
+            'LMP_VERSION',
+            'BDS_VERSION',
+            'SRB2_VERSION',
+        ] as $candidate) {
+            if (in_array($candidate, $present, true)) {
+                return $candidate;
+            }
+        }
+
+        $scores = [];
+        foreach ($present as $key) {
+            if (!preg_match('/(?:^|_)(?:VERSION|TAG)$/i', $key) || stripos($key, 'PLAYER_VERSION') !== false) {
+                continue;
+            }
+            if (!preg_match('/\$' . preg_quote($key, '/') . '\b|\$\{' . preg_quote($key, '/') . '\}/', $script)) {
+                continue;
+            }
+            $default = strtolower(trim((string) ($defaults[$key] ?? '')));
+            $score = 0;
+            if (str_ends_with(strtoupper($key), '_VERSION')) {
+                $score += 2;
+            }
+            if ($default === 'latest' || $default === '') {
+                $score += 5;
+            } elseif (preg_match('/^v?\d/', $default)) {
+                $score += 3;
+            }
+            $scores[$key] = $score;
+        }
+
+        if ($scores === []) {
+            return null;
+        }
+        arsort($scores);
+
+        return (string) array_key_first($scores);
     }
 }
