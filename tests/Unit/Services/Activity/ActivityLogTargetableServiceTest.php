@@ -33,6 +33,18 @@ class ActivityLogTargetableServiceTest extends TestCase
         $this->assertNull($this->service->apiKeyId());
     }
 
+    public function testMcpIsFalseByDefault()
+    {
+        $this->assertFalse($this->service->isMcp());
+    }
+
+    public function testSetAndGetMcp()
+    {
+        $this->service->setMcp(true);
+
+        $this->assertTrue($this->service->isMcp());
+    }
+
     public function testSetAndGetActor()
     {
         $user = User::factory()->make(['id' => 1]);
@@ -63,11 +75,13 @@ class ActivityLogTargetableServiceTest extends TestCase
         $this->service->setActor(User::factory()->make(['id' => 1]));
         $this->service->setSubject(Server::factory()->make(['id' => 2]));
         $this->service->setApiKeyId(10);
+        $this->service->setMcp(true);
 
         $this->service->reset();
 
         $this->assertNull($this->service->actor());
         $this->assertNull($this->service->subject());
         $this->assertNull($this->service->apiKeyId());
+        $this->assertFalse($this->service->isMcp());
     }
 }

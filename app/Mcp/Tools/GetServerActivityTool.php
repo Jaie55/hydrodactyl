@@ -49,6 +49,7 @@ class GetServerActivityTool extends ServerTool
                 'properties' => (object) ServerActivity::properties($log, $user),
                 'timestamp' => $log->timestamp->toAtomString(),
                 'is_api' => !is_null($log->api_key_id),
+                'is_mcp' => (bool) $log->is_mcp,
                 'actor' => $log->actor instanceof User ? [
                     'id' => $log->actor->id,
                     'username' => $log->actor->username,
@@ -91,6 +92,7 @@ class GetServerActivityTool extends ServerTool
                 'properties' => $schema->object(),
                 'timestamp' => $schema->string(),
                 'is_api' => $schema->boolean(),
+                'is_mcp' => $schema->boolean(),
                 'actor' => $schema->object([
                     'id' => $schema->integer(),
                     'username' => $schema->string(),

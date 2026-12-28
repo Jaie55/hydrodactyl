@@ -26,6 +26,7 @@ export interface ActivityLog extends Model<'actor'> {
     event: string;
     ip: string | null;
     isApi: boolean;
+    isMcp: boolean;
     description: string | null;
     properties: Record<string, string | unknown>;
     hasAdditionalMetadata: boolean;

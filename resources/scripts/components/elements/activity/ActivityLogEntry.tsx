@@ -1,5 +1,5 @@
 import type { ActivityLog } from '@definitions/user';
-import { TerminalLine } from '@gravity-ui/icons';
+import { Sparkles, TerminalLine } from '@gravity-ui/icons';
 // FIXME: replace with radix tooltip
 // import Tooltip from '@/components/elements/tooltip/Tooltip';
 import { formatDistanceToNowStrict } from 'date-fns';
@@ -48,11 +48,18 @@ const ActivityLogEntry = ({ activity, children }: Props) => {
                         {activity.event}
                     </Link>
                     <div className='ml-auto flex shrink-0 items-center gap-2'>
-                        {activity.isApi && (
+                        {activity.isMcp ? (
                             <span className='flex items-center gap-1 text-xs text-zinc-500'>
-                                <TerminalLine width={14} height={14} fill='currentColor' />
-                                API
+                                <Sparkles width={14} height={14} fill='currentColor' />
+                                MCP
                             </span>
+                        ) : (
+                            activity.isApi && (
+                                <span className='flex items-center gap-1 text-xs text-zinc-500'>
+                                    <TerminalLine width={14} height={14} fill='currentColor' />
+                                    API
+                                </span>
+                            )
                         )}
                         {children}
                     </div>

@@ -217,6 +217,7 @@ class ActivityLogService
             'batch_uuid' => $this->batch->uuid(),
             'properties' => Collection::make([]),
             'api_key_id' => $this->targetable->apiKeyId(),
+            'is_mcp' => $this->targetable->isMcp(),
         ]);
 
         if ($subject = $this->targetable->subject()) {

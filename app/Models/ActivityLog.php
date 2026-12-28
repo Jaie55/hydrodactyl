@@ -23,6 +23,7 @@ use Illuminate\Database\Eloquent\Model as IlluminateModel;
  * @property string|null $actor_type
  * @property int|null $actor_id
  * @property int|null $api_key_id
+ * @property bool $is_mcp
  * @property \Illuminate\Support\Collection|null $properties
  * @property Carbon $timestamp
  * @property IlluminateModel|\Eloquent $actor
@@ -70,6 +71,7 @@ class ActivityLog extends Model
     protected $casts = [
         'properties' => 'collection',
         'timestamp' => 'datetime',
+        'is_mcp' => 'boolean',
     ];
 
     public static array $validationRules = [

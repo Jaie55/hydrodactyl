@@ -5,6 +5,7 @@ namespace Pterodactyl\Tests\Integration\Mcp;
 use Pterodactyl\Models\User;
 use Pterodactyl\Models\ApiKey;
 use Pterodactyl\Facades\Activity;
+use Pterodactyl\Facades\LogTarget;
 use Pterodactyl\Models\Permission;
 use Illuminate\Testing\Fluent\AssertableJson;
 use Pterodactyl\Mcp\Tools\GetServerActivityTool;
@@ -112,6 +113,33 @@ class ActivityToolTest extends McpTestCase
         $response->assertOk()->assertStructuredContent(function (AssertableJson $json) {
             $json->where('total', 1)
                 ->where('entries.0.event', 'server:settings.rename')
+                ->etc();
+        });
+    }
+
+    public function testActivityLogRecordsMcpRequests(): void
+    {
+        /** @var User $owner */
+        $owner = User::factory()->create();
+        $server = $this->createServerModel(['owner_id' => $owner->id]);
+
+        LogTarget::setMcp(true);
+        $this->actingAs($owner);
+        Activity::event('server:test.mcp')->subject($server)->log();
+        LogTarget::setMcp(false);
+
+        $this->assertDatabaseHas('activity_logs', [
+            'event' => 'server:test.mcp',
+            'is_mcp' => true,
+        ]);
+
+        $response = $this->callMcpTool($owner, GetServerActivityTool::class, [
+            'server' => $server->uuid,
+        ]);
+
+        $response->assertOk()->assertStructuredContent(function (AssertableJson $json) {
+            $json->where('entries.0.event', 'server:test.mcp')
+                ->where('entries.0.is_mcp', true)
                 ->etc();
         });
     }

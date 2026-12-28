@@ -36,6 +36,7 @@ const toActivityLog = ({ attributes }: FractalResponseData): Models.ActivityLog 
         event: attributes.event,
         ip: attributes.ip,
         isApi: attributes.is_api,
+        isMcp: Boolean(attributes.is_mcp),
         description: attributes.description,
         properties: attributes.properties,
         hasAdditionalMetadata: attributes.has_additional_metadata ?? false,

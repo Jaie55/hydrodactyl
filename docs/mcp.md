@@ -302,7 +302,7 @@ The endpoint is checked against the official [`@modelcontextprotocol/conformance
 - **Structured output.** Tools that declare `outputSchema` return matching `structuredContent` and also serialize the JSON in a text block for older clients.
 - **Bounded results.** List tools paginate or cap their results, and file reads use the panel's edit-size limit.
 - **Safe retries.** Write tools accept `idempotency_key`; the main destructive tools accept `dry_run` for a preview.
-- **Auditability.** Server actions are written to the panel activity log, linked to the server so they appear in its activity page and trigger its webhooks, including the API key used. The server activity tools apply the panel's hidden-admin filter and mask other actors' IP properties.
+- **Auditability.** Server actions are written to the panel activity log, linked to the server so they appear in its activity page and trigger its webhooks, including the API key used. Entries created through `/mcp` are marked `is_mcp` and shown with the MCP badge in the activity UI, distinguishing them from regular API key usage. The server activity tools apply the panel's hidden-admin filter and mask other actors' IP properties.
 
 **Known deviation:** the MCP guidance recommends OAuth 2.1 for a shared remote server. Hydrodactyl currently uses account API keys as an interim while the OAuth flow is designed; the key is scoped, revocable, 2FA-protected and IP-restricted, but it is not a full OAuth resource server.
 

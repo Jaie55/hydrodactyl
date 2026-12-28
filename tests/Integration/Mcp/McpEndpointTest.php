@@ -262,6 +262,38 @@ class McpEndpointTest extends McpTestCase
         $this->assertContains('get-account', array_column($payload['tools'], 'name'));
     }
 
+    public function testToolsCalledThroughTheEndpointAreMarkedAsMcpActivity(): void
+    {
+        config()->set('pterodactyl.mcp.enabled', true);
+
+        /** @var User $user */
+        $user = User::factory()->create();
+        $server = $this->createServerModel(['owner_id' => $user->id]);
+        $token = $user->createToken('mcp-write', [], ['write'], true);
+        $headers = ['Authorization' => 'Bearer ' . $token->accessToken->identifier . $token->plainTextToken];
+
+        $this->withHeaders($headers)
+            ->modernRequest('tools/call', [
+                'name' => 'execute_tools',
+                'arguments' => [
+                    'calls' => [
+                        ['name' => 'rename-server', 'arguments' => [
+                            'server' => $server->uuid,
+                            'name' => 'MCP Renamed Server',
+                        ]],
+                    ],
+                ],
+            ], ['Mcp-Name' => 'execute_tools'])
+            ->assertOk();
+
+        $this->assertSame('MCP Renamed Server', $server->refresh()->name);
+        $this->assertDatabaseHas('activity_logs', [
+            'event' => 'server:settings.rename',
+            'api_key_id' => $token->accessToken->id,
+            'is_mcp' => true,
+        ]);
+    }
+
     public function testInitializeSucceedsWithAnAccountApiKey(): void
     {
         config()->set('pterodactyl.mcp.enabled', true);

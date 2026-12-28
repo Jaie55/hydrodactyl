@@ -12,6 +12,8 @@ class ActivityLogTargetableService
 
     protected ?int $apiKeyId = null;
 
+    protected bool $mcp = false;
+
     public function setActor(Model $actor): void
     {
         $this->actor = $actor;
@@ -25,6 +27,11 @@ class ActivityLogTargetableService
     public function setApiKeyId(?int $apiKeyId): void
     {
         $this->apiKeyId = $apiKeyId;
+    }
+
+    public function setMcp(bool $mcp): void
+    {
+        $this->mcp = $mcp;
     }
 
     public function actor(): ?Model
@@ -42,10 +49,16 @@ class ActivityLogTargetableService
         return $this->apiKeyId;
     }
 
+    public function isMcp(): bool
+    {
+        return $this->mcp;
+    }
+
     public function reset(): void
     {
         $this->actor = null;
         $this->subject = null;
         $this->apiKeyId = null;
+        $this->mcp = false;
     }
 }

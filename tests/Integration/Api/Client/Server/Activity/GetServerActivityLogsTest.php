@@ -69,10 +69,28 @@ class GetServerActivityLogsTest extends ClientApiIntegrationTestCase
         ];
     }
 
+    public function testServerActivityExposesMcpFlag(): void
+    {
+        [$user, $server] = $this->generateTestAccount([Permission::ACTION_ACTIVITY_READ]);
+        $this->createActivityLogs($server, ['server:power:start', 'server:file.write'], [
+            'is_mcp' => [false, true],
+        ]);
+
+        $response = $this->actingAs($user)->getJson($this->link($server, '/activity?sort=-timestamp'));
+
+        $response->assertOk();
+        $entries = collect($response->json('data'))->mapWithKeys(
+            fn (array $entry) => [$entry['attributes']['event'] => $entry['attributes']['is_mcp']],
+        )->all();
+
+        $this->assertFalse($entries['server:power:start']);
+        $this->assertTrue($entries['server:file.write']);
+    }
+
     /**
      * Creates activity logs attached (as subjects) to the given server.
      */
-    private function createActivityLogs(Server $server, array $events): void
+    private function createActivityLogs(Server $server, array $events, array $attributes = []): void
     {
         foreach ($events as $index => $event) {
             $log = ActivityLog::query()->create([
@@ -83,6 +101,7 @@ class GetServerActivityLogsTest extends ClientApiIntegrationTestCase
                 'actor_id' => null,
                 'actor_type' => null,
                 'properties' => [],
+                'is_mcp' => $attributes['is_mcp'][$index] ?? false,
             ]);
             $log->forceFill(['timestamp' => Carbon::now()->subMinutes(count($events) - $index)])->save();
 
