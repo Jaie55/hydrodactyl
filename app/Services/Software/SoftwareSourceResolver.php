@@ -374,7 +374,7 @@ class SoftwareSourceResolver
     protected function scriptAssignments(string $script): array
     {
         $assignments = [];
-        if (preg_match_all('/^[ \t]*(?:export[ \t]+)?([A-Za-z_][A-Za-z0-9_]*)[ \t]*=[ \t]*([^\r\n]*)$/m', $script, $matches, PREG_SET_ORDER)) {
+        if (preg_match_all('/^[ \t]*(?:export[ \t]+)?([A-Za-z_][A-Za-z0-9_]*)[ \t]*=[ \t]*([^\n]*)$/m', $script, $matches, PREG_SET_ORDER)) {
             foreach ($matches as $match) {
                 $value = trim($match[2]);
                 if ($value === '' || preg_match('/[`;]|\$\(/', $value)) {

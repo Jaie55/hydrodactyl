@@ -145,7 +145,7 @@ class SoftwareSourceResolverTest extends TestCase
         $this->assertSame('Impostor/Impostor', $source['repo']);
         $this->assertSame('VERSION', $source['variables']['version']);
 
-        $assignment = $this->makeEgg('Mindustry', "GITHUB_PACKAGE=Anuken/Mindustry\ncurl https://api.github.com/repos/\${GITHUB_PACKAGE}/releases/latest", [
+        $assignment = $this->makeEgg('Mindustry', "GITHUB_PACKAGE=Anuken/Mindustry\r\ncurl https://api.github.com/repos/\${GITHUB_PACKAGE}/releases/latest", [
             'VERSION' => 'latest',
         ]);
         $source = $this->resolver->resolve($assignment);
