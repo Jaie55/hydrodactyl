@@ -170,6 +170,16 @@ class SoftwareSourceResolverTest extends TestCase
         $helper = $this->makeEgg('Sinusbot', "wget https://www.sinusbot.com/dl/sinusbot.current.tar.bz2\nwget https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp", []);
         $this->assertSame('generic', $this->resolver->resolve($helper)['provider']);
 
+        $fiveM = $this->makeEgg('FiveM', "git clone https://github.com/citizenfx/cfx-server-data.git /tmp\ncurl https://changelogs-live.fivem.net/api/changelog/versions/linux/server", [
+            'FIVEM_VERSION' => 'recommended',
+        ]);
+        $this->assertSame('generic', $this->resolver->resolve($fiveM)['provider']);
+
+        $lip = $this->makeEgg('LeviLamina', "wget https://api.github.com/repos/futrime/lip/releases/latest\nwine lip.exe install github.com/LiteLDev/LeviLamina", [
+            'VERSION' => '',
+        ]);
+        $this->assertSame('LiteLDev/LeviLamina', $this->resolver->resolve($lip)['repo']);
+
         $comment = $this->makeEgg('Forgejo', "# See https://github.com/parkervcp/eggs\ncurl https://codeberg.org/forgejo/forgejo/releases/latest", [
             'VERSION' => 'latest',
         ]);

@@ -304,7 +304,7 @@ class SoftwareSourceResolver
         if (preg_match_all('#api\.github\.com/repos/([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)#i', $expanded, $matches)) {
             $repos = array_merge($repos, $matches[1]);
         }
-        if (preg_match_all('#github\.com/([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)#i', $expanded, $matches)) {
+        if (preg_match_all('#(?<!api\.)github\.com/(?!repos/)([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)#i', $expanded, $matches)) {
             $repos = array_merge($repos, $matches[1]);
         }
 
@@ -351,7 +351,8 @@ class SoftwareSourceResolver
             'ptero-eggs/',
             'parkervcp/eggs',
             'sigma-production/ptero-eggs',
-            'citizenfx/cf-server-data',
+            'citizenfx/cfx-server-data',
+            'freedoom/freedoom',
             'adoptium/',
             'futrime/lip',
             'yt-dlp/yt-dlp',
