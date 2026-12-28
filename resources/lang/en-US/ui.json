@@ -3905,7 +3905,8 @@
                 "password_mismatch": "Your new password does not match.",
                 "password_required": "A new password is required.",
                 "return_to_login": "Return to Login",
-                "submit": "Reset Password"
+                "submit": "Reset Password",
+                "title": "Reset Password"
             },
             "return_to_login": "Return to login",
             "two_factor": {

@@ -3798,7 +3798,8 @@
                 "password_mismatch": "La contrasenya nova no coincideix.",
                 "password_required": "Cal una contrasenya nova.",
                 "return_to_login": "Tornar a l'inici de sessió",
-                "submit": "Restableix la contrasenya"
+                "submit": "Restableix la contrasenya",
+                "title": "Restableix la contrasenya"
             },
             "return_to_login": "Tornar a l'inici de sessió",
             "two_factor": {

@@ -3798,7 +3798,8 @@
                 "password_mismatch": "Tessera nova non congruit.",
                 "password_required": "Tessera nova necessaria est.",
                 "return_to_login": "Redire ad ingressum",
-                "submit": "Restitue tesseram"
+                "submit": "Restitue tesseram",
+                "title": "Restitue tesseram"
             },
             "return_to_login": "Rede ad ingressum",
             "two_factor": {

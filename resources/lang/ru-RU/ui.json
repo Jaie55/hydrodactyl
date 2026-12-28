@@ -3798,7 +3798,8 @@
                 "password_mismatch": "Новый пароль не совпадает.",
                 "password_required": "A new password  обязательно.",
                 "return_to_login": "Вернуться к входу",
-                "submit": "Сбросить пароль"
+                "submit": "Сбросить пароль",
+                "title": "Сбросить пароль"
             },
             "return_to_login": "Вернуться к входу",
             "two_factor": {

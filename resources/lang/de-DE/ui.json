@@ -3798,7 +3798,8 @@
                 "password_mismatch": "Ihr neues Passwort stimmt nicht überein.",
                 "password_required": "Ein neues Passwort ist erforderlich.",
                 "return_to_login": "Zurück zur Anmeldung",
-                "submit": "Passwort zurücksetzen"
+                "submit": "Passwort zurücksetzen",
+                "title": "Passwort zurücksetzen"
             },
             "return_to_login": "Zurück zur Anmeldung",
             "two_factor": {

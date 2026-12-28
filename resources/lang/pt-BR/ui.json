@@ -3798,7 +3798,8 @@
                 "password_mismatch": "A confirmação da nova senha não corresponde.",
                 "password_required": "A nova senha é obrigatória.",
                 "return_to_login": "Voltar para o login",
-                "submit": "Redefinir senha"
+                "submit": "Redefinir senha",
+                "title": "Redefinir senha"
             },
             "return_to_login": "Voltar para o login",
             "two_factor": {

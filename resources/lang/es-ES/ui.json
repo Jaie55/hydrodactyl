@@ -3799,7 +3799,8 @@
                 "password_mismatch": "Tu nueva contraseña no coincide.",
                 "password_required": "Se requiere una nueva contraseña.",
                 "return_to_login": "Volver al inicio de sesión",
-                "submit": "Restablecer contraseña"
+                "submit": "Restablecer contraseña",
+                "title": "Restablecer contraseña"
             },
             "return_to_login": "Volver al inicio de sesión",
             "two_factor": {
