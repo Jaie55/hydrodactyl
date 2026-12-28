@@ -71,7 +71,7 @@ class CreateDatabaseTool extends ServerTool
                 ->default('%')
                 ->max(191),
             'idempotency_key' => $schema->string()
-                ->description('Optional unique key that makes retries safe.')
+                ->description('Accepted for schema consistency; this tool returns credentials and is not cached, so a retry repeats the operation.')
                 ->max(255),
         ];
     }

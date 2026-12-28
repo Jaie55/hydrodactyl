@@ -20,7 +20,7 @@ class AuthenticateApplicationUser
             throw new AccessDeniedHttpException(__('exceptions.middleware.application_api_forbidden'));
         }
 
-        /** @var \Laravel\Sanctum\PersonalAccessToken|\Pterodactyl\Models\ApiKey|\Laravel\Sanctum\TransientToken|null $token */
+        /** @var \Laravel\Sanctum\PersonalAccessToken|ApiKey|\Laravel\Sanctum\TransientToken|null $token */
         $token = $user->currentAccessToken();
         if ($token instanceof ApiKey && $token->mcp_only) {
             throw new AccessDeniedHttpException(__('exceptions.middleware.mcp_only_key_restricted'));
