@@ -122,6 +122,29 @@ class SoftwareInstalledVersionDetector
         return null;
     }
 
+    public function readJsonValue(Server $server, string $path, string $key): ?string
+    {
+        $contents = $this->readFile($server, $path, 65536);
+        if ($contents === null) {
+            return null;
+        }
+
+        $data = json_decode($contents, true);
+        $value = is_array($data) ? ($data[$key] ?? null) : null;
+
+        return is_scalar($value) && trim((string) $value) !== '' ? trim((string) $value) : null;
+    }
+
+    public function detectTeamspeakVersion(Server $server): ?string
+    {
+        $contents = $this->readFile($server, 'CHANGELOG', 65536);
+        if ($contents !== null && preg_match('/Server Release\s+v?([0-9]+(?:\.[0-9]+)+)/i', $contents, $matches)) {
+            return $matches[1];
+        }
+
+        return null;
+    }
+
     /**
      * Read the build id SteamCMD wrote for an app.
      */

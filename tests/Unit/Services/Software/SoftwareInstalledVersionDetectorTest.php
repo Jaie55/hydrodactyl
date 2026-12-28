@@ -63,6 +63,36 @@ class SoftwareInstalledVersionDetectorTest extends TestCase
         $this->assertNull($this->detector->parseGithubVersionFile('log.txt', 'random log'));
     }
 
+    public function testReadsGithubJsonAndTeamspeakVersionMarkers(): void
+    {
+        $node = new \Pterodactyl\Models\Node();
+        $node->daemonType = 'wings';
+        $server = new \Pterodactyl\Models\Server();
+        $server->setRelation('node', $node);
+
+        $repository = Mockery::mock(WingsFileRepository::class);
+        $repository->shouldReceive('setServer')->andReturnSelf();
+        $repository->shouldReceive('getContent')->andReturnUsing(function (string $path) {
+            if ($path === 'data/base/info.json') {
+                return json_encode(['version' => '2.1.20']);
+            }
+            if ($path === 'CHANGELOG') {
+                return "TeamSpeak 3 - Server Changelog\n\n## Server Release 3.13.9 9 November 2026\n";
+            }
+
+            throw new \RuntimeException('missing ' . $path);
+        });
+
+        $detector = new SoftwareInstalledVersionDetector(
+            $repository,
+            Mockery::mock(ElytraFileRepository::class),
+            Mockery::mock(CalagopusFileRepository::class),
+        );
+
+        $this->assertSame('2.1.20', $detector->readJsonValue($server, 'data/base/info.json', 'version'));
+        $this->assertSame('3.13.9', $detector->detectTeamspeakVersion($server));
+    }
+
     public function testReadsVersionHistoryFromPaperDotFolder(): void
     {
         $node = new \Pterodactyl\Models\Node();

@@ -101,6 +101,28 @@ class SoftwareSourceResolverTest extends TestCase
         $this->assertSame('vanilla', $this->resolver->resolve($vanilla)['provider']);
     }
 
+    public function testResolvesFactorioAltvAndTeamspeakEggs(): void
+    {
+        $factorio = $this->makeEgg('Factorio', 'curl https://factorio.com/api/latest-releases\ncurl https://github.com/tool/repo', [
+            'FACTORIO_VERSION' => 'latest',
+        ]);
+        $source = $this->resolver->resolve($factorio);
+        $this->assertSame('factorio', $source['provider']);
+        $this->assertSame('FACTORIO_VERSION', $source['variables']['version']);
+
+        $altv = $this->makeEgg('alt:V', 'curl https://cdn.alt-mp.com/server/${BUILD}/x64_linux/update.json', [
+            'BUILD' => 'release',
+        ]);
+        $this->assertSame('altv', $this->resolver->resolve($altv)['provider']);
+
+        $teamspeak = $this->makeEgg('Teamspeak3 Server', 'curl https://teamspeak.com/versions/server.json', [
+            'TS_VERSION' => 'latest',
+        ]);
+        $source = $this->resolver->resolve($teamspeak);
+        $this->assertSame('teamspeak', $source['provider']);
+        $this->assertSame('TS_VERSION', $source['variables']['version']);
+    }
+
     public function testResolvesSteamEggAndAppIdFromScriptOrVariable(): void
     {
         $egg = $this->makeEgg('Rust', './steamcmd.sh +app_update 258550', [

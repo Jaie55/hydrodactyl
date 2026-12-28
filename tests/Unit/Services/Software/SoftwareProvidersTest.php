@@ -7,12 +7,15 @@ use Illuminate\Support\Facades\Http;
 use Mockery;
 use Pterodactyl\Models\Egg;
 use Pterodactyl\Models\Server;
+use Pterodactyl\Services\Software\Providers\AltvProvider;
+use Pterodactyl\Services\Software\Providers\FactorioProvider;
 use Pterodactyl\Services\Software\Providers\ForgeProvider;
 use Pterodactyl\Services\Software\Providers\GenericProvider;
 use Pterodactyl\Services\Software\Providers\GithubProvider;
 use Pterodactyl\Services\Software\Providers\MojangProvider;
 use Pterodactyl\Services\Software\Providers\PaperMcProvider;
 use Pterodactyl\Services\Software\Providers\SteamProvider;
+use Pterodactyl\Services\Software\Providers\TeamspeakProvider;
 use Pterodactyl\Services\Software\SoftwareInstalledVersionDetector;
 use Pterodactyl\Tests\TestCase;
 
@@ -202,6 +205,109 @@ class SoftwareProvidersTest extends TestCase
         $this->assertSame('6.3.11.7', $result['installed_version']);
         $this->assertSame('7.0.0.12', $result['latest_version']);
         $this->assertTrue($result['update_available']);
+    }
+
+    public function testFactorioProviderComparesInstalledFileAgainstChannel(): void
+    {
+        Http::fake([
+            'https://factorio.com/api/latest-releases' => Http::response([
+                'stable' => ['headless' => '2.1.28'],
+                'experimental' => ['headless' => '2.1.30'],
+            ]),
+        ]);
+
+        $detector = Mockery::mock(SoftwareInstalledVersionDetector::class);
+        $detector->shouldReceive('readJsonValue')
+            ->twice()
+            ->with(Mockery::type(Server::class), 'data/base/info.json', 'version')
+            ->andReturn('2.1.20');
+
+        $source = [
+            'provider' => 'factorio',
+            'label' => 'Factorio',
+            'variables' => ['version' => 'FACTORIO_VERSION', 'build' => null, 'build_type' => null],
+        ];
+
+        $result = (new FactorioProvider())->check(
+            new Egg(),
+            new Server(),
+            $source,
+            ['FACTORIO_VERSION' => 'latest'],
+            $detector,
+        );
+
+        $this->assertSame('2.1.20', $result['installed_version']);
+        $this->assertSame('2.1.28', $result['latest_version']);
+        $this->assertTrue($result['update_available']);
+        $this->assertSame(['FACTORIO_VERSION' => 'latest'], $result['variables']);
+
+        $experimental = (new FactorioProvider())->check(
+            new Egg(),
+            new Server(),
+            $source,
+            ['FACTORIO_VERSION' => 'experimental'],
+            $detector,
+        );
+        $this->assertSame('2.1.30', $experimental['latest_version']);
+        $this->assertSame(['FACTORIO_VERSION' => 'experimental'], $experimental['variables']);
+    }
+
+    public function testAltvProviderComparesInstalledUpdateFile(): void
+    {
+        Http::fake([
+            'https://cdn.alt-mp.com/server/release/x64_linux/update.json' => Http::response([
+                'version' => '1.5.0',
+            ]),
+        ]);
+
+        $detector = Mockery::mock(SoftwareInstalledVersionDetector::class);
+        $detector->shouldReceive('readJsonValue')
+            ->once()
+            ->with(Mockery::type(Server::class), 'update.json', 'version')
+            ->andReturn('1.4.0');
+
+        $result = (new AltvProvider())->check(
+            new Egg(),
+            new Server(),
+            ['provider' => 'altv', 'label' => 'alt:V', 'variables' => []],
+            ['BUILD' => 'release'],
+            $detector,
+        );
+
+        $this->assertSame('1.4.0', $result['installed_version']);
+        $this->assertSame('1.5.0', $result['latest_version']);
+        $this->assertTrue($result['update_available']);
+    }
+
+    public function testTeamspeakProviderComparesInstalledChangelogVersion(): void
+    {
+        Http::fake([
+            'https://teamspeak.com/versions/server.json' => Http::response([
+                'linux' => ['x86_64' => ['version' => '3.13.9']],
+            ]),
+        ]);
+
+        $detector = Mockery::mock(SoftwareInstalledVersionDetector::class);
+        $detector->shouldReceive('detectTeamspeakVersion')
+            ->once()
+            ->andReturn('3.13.8');
+
+        $result = (new TeamspeakProvider())->check(
+            new Egg(),
+            new Server(),
+            [
+                'provider' => 'teamspeak',
+                'label' => 'Teamspeak3 Server',
+                'variables' => ['version' => 'TS_VERSION', 'build' => null, 'build_type' => null],
+            ],
+            ['TS_VERSION' => 'latest'],
+            $detector,
+        );
+
+        $this->assertSame('3.13.8', $result['installed_version']);
+        $this->assertSame('3.13.9', $result['latest_version']);
+        $this->assertTrue($result['update_available']);
+        $this->assertSame(['TS_VERSION' => '3.13.9'], $result['variables']);
     }
 
     public function testGenericProviderIsAlwaysUpdatableWithoutVersionComparison(): void

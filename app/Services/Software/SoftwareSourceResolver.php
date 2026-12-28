@@ -138,6 +138,30 @@ class SoftwareSourceResolver
             ]);
         }
 
+        if (str_contains($scriptLower, 'factorio.com/api/latest-releases')) {
+            return $this->source('factorio', $name, [
+                'variables' => [
+                    'version' => $this->firstPresent($present, ['FACTORIO_VERSION', 'VERSION']),
+                    'build' => null,
+                    'build_type' => null,
+                ],
+            ]);
+        }
+
+        if (str_contains($scriptLower, 'cdn.alt-mp.com/server/')) {
+            return $this->source('altv', $name);
+        }
+
+        if (str_contains($scriptLower, 'teamspeak.com/versions/server.json')) {
+            return $this->source('teamspeak', $name, [
+                'variables' => [
+                    'version' => $this->firstPresent($present, ['TS_VERSION', 'VERSION']),
+                    'build' => null,
+                    'build_type' => null,
+                ],
+            ]);
+        }
+
         $repo = $this->detectGithubRepo($script, $merged, $defaults);
         if (
             $repo !== null
