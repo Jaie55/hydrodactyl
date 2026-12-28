@@ -32,8 +32,10 @@ class ElytraJobAccess
      * Authorize an operation on a job using the permissions declared by its handler.
      *
      * @param array<string, mixed> $job
+     *
+     * @return array<int, string>
      */
-    public static function authorize(User $user, Server $server, array $job, Job $handler, string $operation): void
+    public static function authorize(User $user, Server $server, array $job, Job $handler, string $operation): array
     {
         $permissions = $handler->getRequiredPermissions($operation, (string) $job['type']);
 
@@ -46,5 +48,7 @@ class ElytraJobAccess
                 throw new DisplayException(__('exceptions.mcp.permission_denied', ['permission' => $permission]));
             }
         }
+
+        return $permissions;
     }
 }

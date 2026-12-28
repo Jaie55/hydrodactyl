@@ -10,6 +10,7 @@ use Pterodactyl\Models\Task;
 use Pterodactyl\Models\User;
 use Pterodactyl\Models\Server;
 use Laravel\Mcp\ResponseFactory;
+use Pterodactyl\Facades\Activity;
 use Illuminate\Support\Facades\Cache;
 use Pterodactyl\Mcp\Support\McpScopes;
 use Pterodactyl\Mcp\Support\ServerAccess;
@@ -54,10 +55,11 @@ abstract class ServerTool extends Tool
 
                 if (is_array($cached) && array_key_exists('content', $cached) && is_array($cached['content'])) {
                     $this->revalidateCache($request, $cached['checks'] ?? []);
+
                     return Response::structured($cached['content']);
                 }
 
-                if (!Cache::add($idempotency['lock'], true, 60)) {
+                if (!Cache::add($idempotency['lock'], true, 900)) {
                     throw new DisplayException(__('exceptions.mcp.idempotency_in_progress'));
                 }
 
@@ -66,6 +68,15 @@ abstract class ServerTool extends Tool
 
             $this->cacheChecks = [];
             $response = $this->execute($request);
+
+            if (
+                $this instanceof AdminTool
+                && !$this->hasAttribute(IsReadOnly::class)
+                && !$this->dryRun($request)
+                && $this->isSuccessful($response)
+            ) {
+                $this->logAdminMutation($request);
+            }
 
             if ($idempotency !== null && $this->isSuccessful($response)) {
                 $content = $response instanceof ResponseFactory ? $response->getStructuredContent() : null;
@@ -169,7 +180,12 @@ abstract class ServerTool extends Tool
                 continue;
             }
 
-            $server = $this->access->resolve($user, $check['server']);
+            $server = $this->resolveCachedServer($user, $check['server']);
+
+            if (is_null($server)) {
+                continue;
+            }
+
             $permission = $check['permission'] ?? null;
 
             if (is_string($permission) && $permission !== '') {
@@ -179,6 +195,76 @@ abstract class ServerTool extends Tool
             if (($check['require_available'] ?? false) === true) {
                 $this->access->ensureAvailable($server);
             }
+        }
+    }
+
+    protected function allowMissingCachedServer(): bool
+    {
+        return false;
+    }
+
+    private function logAdminMutation(Request $request): void
+    {
+        $arguments = $request->all();
+        unset($arguments['idempotency_key'], $arguments['dry_run']);
+
+        if (isset($arguments['values']) && is_array($arguments['values'])) {
+            foreach ($arguments['values'] as $index => $item) {
+                if (
+                    is_array($item)
+                    && is_string($item['key'] ?? null)
+                    && preg_match('/password|secret|token|api[_-]?key/i', $item['key'])
+                ) {
+                    $arguments['values'][$index]['value'] = '[redacted]';
+                }
+            }
+        }
+
+        $arguments = $this->redactArguments($arguments);
+        $event = Activity::event('admin:mcp.' . $this->name());
+
+        $uuid = $request->get('server');
+        if (is_string($uuid)) {
+            $server = Server::query()->where('uuid', $uuid)->first();
+            if ($server) {
+                $event->subject($server);
+            }
+        }
+
+        $event->property([
+            'tool' => $this->name(),
+            'arguments' => $arguments,
+        ])->log();
+    }
+
+    /**
+     * @param array<string, mixed> $arguments
+     *
+     * @return array<string, mixed>
+     */
+    private function redactArguments(array $arguments): array
+    {
+        foreach ($arguments as $key => $value) {
+            if (preg_match('/password|secret|token|api[_-]?key|logo_base64|content/i', (string) $key)) {
+                $arguments[$key] = '[redacted]';
+            } elseif (is_array($value)) {
+                $arguments[$key] = $this->redactArguments($value);
+            }
+        }
+
+        return $arguments;
+    }
+
+    private function resolveCachedServer(User $user, string $uuid): ?Server
+    {
+        try {
+            return $this->access->resolve($user, $uuid);
+        } catch (DisplayException $exception) {
+            if ($this->allowMissingCachedServer()) {
+                return null;
+            }
+
+            throw $exception;
         }
     }
 
@@ -225,7 +311,12 @@ abstract class ServerTool extends Tool
             return;
         }
 
-        McpScopes::ensure($user, $this->requiredScope());
+        McpScopes::ensure($user, $this->scopeForRequest($request));
+    }
+
+    protected function scopeForRequest(Request $request): string
+    {
+        return $this->requiredScope();
     }
 
     /**
@@ -312,12 +403,27 @@ abstract class ServerTool extends Tool
         return $server;
     }
 
+    protected function authorizePermission(User $user, Server $server, string $permission): void
+    {
+        $this->access->authorize($user, $server, $permission);
+        $this->recordPermissionCheck($server, $permission);
+    }
+
+    protected function recordPermissionCheck(Server $server, string $permission): void
+    {
+        $this->cacheChecks[] = [
+            'server' => $server->uuid,
+            'permission' => $permission,
+            'require_available' => false,
+        ];
+    }
+
     protected function authorizeAction(User $user, Server $server, string $action, ?string $payload = null): void
     {
         $permission = Task::permissionForAction($action, $payload);
 
-        if (!is_null($permission) && $user->cannot($permission, $server)) {
-            throw new DisplayException(__('exceptions.mcp.permission_denied', ['permission' => $permission]));
+        if (!is_null($permission)) {
+            $this->authorizePermission($user, $server, $permission);
         }
     }
 }

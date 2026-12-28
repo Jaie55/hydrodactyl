@@ -7,9 +7,9 @@ use Pterodactyl\Models\ApiKey;
 use Pterodactyl\Facades\Activity;
 use Pterodactyl\Facades\LogTarget;
 use Pterodactyl\Models\Permission;
+use Pterodactyl\Mcp\Tools\RenameServerTool;
 use Illuminate\Testing\Fluent\AssertableJson;
 use Pterodactyl\Mcp\Tools\GetServerActivityTool;
-use Pterodactyl\Mcp\Tools\RenameServerTool;
 
 class ActivityToolTest extends McpTestCase
 {

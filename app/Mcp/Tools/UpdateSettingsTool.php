@@ -224,7 +224,7 @@ class UpdateSettingsTool extends AdminTool
                     'value' => $schema->union(['string', 'integer', 'number', 'boolean', 'array', 'object', 'null'])
                         ->description('Setting value.')
                         ->required(),
-                ]))
+                ])->withoutAdditionalProperties())
                 ->min(1)
                 ->required(),
             'idempotency_key' => $schema->string()

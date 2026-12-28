@@ -24,18 +24,24 @@ class DeleteScheduleTool extends ServerTool
 
     protected function execute(Request $request): Response|ResponseFactory
     {
+        $user = $this->user($request);
         $server = $this->server($request, Permission::ACTION_SCHEDULE_DELETE, true);
         $schedule = $this->access->schedule($server, (int) $request->get('schedule_id'));
 
         $name = $schedule->name;
 
         if ($this->dryRun($request)) {
-            return $this->dryRunResponse([
+            $preview = [
                 'uuid' => $server->uuid,
                 'schedule_id' => (int) $request->get('schedule_id'),
-                'name' => $name,
                 'status' => 'would_delete',
-            ]);
+            ];
+
+            if ($user->can(Permission::ACTION_SCHEDULE_READ, $server)) {
+                $preview['name'] = $name;
+            }
+
+            return $this->dryRunResponse($preview);
         }
 
         $this->schedules->delete($schedule->id);

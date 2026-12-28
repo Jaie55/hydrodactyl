@@ -45,12 +45,17 @@ class CreateBackupTool extends ServerTool
         $locked = (bool) $request->get('is_locked', false)
             && $user->can(Permission::ACTION_BACKUP_DELETE, $server);
 
+        if ($locked) {
+            $this->recordPermissionCheck($server, Permission::ACTION_BACKUP_DELETE);
+        }
+
         if ($this->backups->isElytra($server)) {
             $result = $this->backups->submitElytra($server, 'backup_create', [
                 'operation' => 'create',
                 'adapter' => $server->node->backupDisk,
                 'ignored' => implode(PHP_EOL, $ignored),
                 'name' => $name,
+                'is_locked' => $locked,
             ], $user);
 
             Activity::event('backup:create')

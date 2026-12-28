@@ -37,9 +37,14 @@ abstract class ApplicationApiRequest extends FormRequest
             throw new PterodactylException(__('exceptions.api.acl_resource_required'));
         }
 
+        /** @var \Laravel\Sanctum\PersonalAccessToken|\Pterodactyl\Models\ApiKey|\Laravel\Sanctum\TransientToken|null $token */
         $token = $this->user()->currentAccessToken();
         if ($token instanceof TransientToken) {
             return true;
+        }
+
+        if ($token instanceof ApiKey && $token->mcp_only) {
+            return false;
         }
 
         if ($token->key_type === ApiKey::TYPE_ACCOUNT) {

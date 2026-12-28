@@ -5,13 +5,13 @@ namespace Pterodactyl\Mcp\Tools;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\ResponseFactory;
-use Pterodactyl\Facades\Activity;
 use Pterodactyl\Models\Database;
+use Pterodactyl\Facades\Activity;
 use Pterodactyl\Models\Permission;
+use Illuminate\Support\Facades\Validator;
 use Pterodactyl\Mcp\Support\ServerAccess;
 use Laravel\Mcp\Server\Attributes\Description;
 use Pterodactyl\Mcp\Support\DatabasePresenter;
-use Illuminate\Support\Facades\Validator;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Pterodactyl\Services\Databases\DeployServerDatabaseService;
 
@@ -50,6 +50,11 @@ class CreateDatabaseTool extends ServerTool
             'uuid' => $server->uuid,
             'database' => $this->presenter->present($user, $server, $database, true),
         ]);
+    }
+
+    protected function cacheable(): bool
+    {
+        return false;
     }
 
     public function schema(JsonSchema $schema): array

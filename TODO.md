@@ -130,7 +130,7 @@ A living roadmap of the features and improvements planned for Hydrodactyl. Check
 
 - [x] First-party MCP server at `/mcp`
   - [x] Scoped account API keys and MCP-only keys
-  - [x] 115 tools, resources and prompts
+  - [x] 116 tools, resources and prompts
   - [x] Admin MCP settings and account connection UI
   - [ ] OAuth 2.1 authorization (pending Nate's OAuth implementation)
 

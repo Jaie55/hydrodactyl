@@ -93,12 +93,18 @@ class BackupToolsTest extends McpTestCase
         $this->app->instance(ElytraJobService::class, $jobs);
         $jobs->shouldReceive('submitJob')
             ->once()
-            ->with(\Mockery::on(fn ($value) => $value->is($server)), 'backup_create', \Mockery::type('array'), \Mockery::on(fn ($value) => $value->is($user)))
+            ->with(
+                \Mockery::on(fn ($value) => $value->is($server)),
+                'backup_create',
+                \Mockery::on(fn ($data) => is_array($data) && ($data['is_locked'] ?? null) === true),
+                \Mockery::on(fn ($value) => $value->is($user)),
+            )
             ->andReturn(['job_id' => 'job-123', 'status' => 'submitted']);
 
         $response = $this->callMcpTool($user, CreateBackupTool::class, [
             'server' => $server->uuid,
             'name' => 'Nightly',
+            'is_locked' => true,
         ]);
 
         $response->assertOk()->assertStructuredContent(function (AssertableJson $json) {

@@ -11,6 +11,7 @@ use Laravel\Mcp\Server\Attributes\Description;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Pterodactyl\Services\Nodes\NodeUpdateService;
 use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
+use Pterodactyl\Exceptions\Service\Node\ConfigurationNotPersistedException;
 
 #[Description('Regenerate the daemon token for a node. Requires a root administrator.')]
 #[IsDestructive]
@@ -35,11 +36,23 @@ class ResetNodeTokenTool extends AdminTool
             ]);
         }
 
-        $node = $this->nodes->handle($node, [], true);
+        try {
+            $node = $this->nodes->handle($node, [], true);
+        } catch (ConfigurationNotPersistedException $exception) {
+            $node->refresh();
+
+            return Response::structured([
+                'node' => AdminPresenter::node($node),
+                'status' => 'reset_pending_daemon_sync',
+                'daemon_synced' => false,
+                'message' => $exception->getMessage(),
+            ]);
+        }
 
         return Response::structured([
             'node' => AdminPresenter::node($node),
             'status' => 'reset',
+            'daemon_synced' => true,
         ]);
     }
 

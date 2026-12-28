@@ -9,8 +9,8 @@ use Pterodactyl\Mcp\Support\ServerAccess;
 use Pterodactyl\Mcp\Support\AdminPresenter;
 use Laravel\Mcp\Server\Attributes\Description;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
-use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
 use Pterodactyl\Services\Servers\SuspensionService;
+use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
 
 #[Description('Suspend or unsuspend a server. Requires a root administrator.')]
 #[IsDestructive]

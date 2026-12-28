@@ -35,7 +35,7 @@ The endpoint is built on [`laravel/mcp`](https://github.com/laravel/mcp) and imp
 
 ## API key scopes
 
-Every account API key carries explicit **MCP scopes**. New keys default to `read`; legacy keys created before scopes existed are migrated to an empty list and have no MCP access. An explicit `mcp_scopes: null` is rejected when creating a key. A key can only use the tools, resources, prompts and completions its scopes cover:
+Every account API key carries explicit **MCP scopes**. Keys created through the API default to `read`; keys created in the account UI start with no MCP access until the MCP toggle is enabled. Legacy keys created before scopes existed are migrated to an empty list and have no MCP access. An explicit `mcp_scopes: null` is rejected when creating a key, and duplicate scopes are rejected. A key can only use the tools, resources, prompts and completions its scopes cover:
 
 | Scope         | Allows                                                                                      |
 | ------------- | ------------------------------------------------------------------------------------------- |
@@ -44,7 +44,7 @@ Every account API key carries explicit **MCP scopes**. New keys default to `read
 | `destructive` | `write` plus power actions, deletes, restores, reinstalls and `set-egg`.                    |
 | `admin`       | Everything, including root administrator tools.                                             |
 
-Scopes only affect `/mcp`; the same key continues to work normally against the client API unless it is marked **MCP only**. Enabling MCP marks the key as MCP only automatically. An MCP-only key is rejected by the client API and can only be used at `/mcp`. An empty scope list denies every MCP tool, resource, prompt and completion. `search_tools` only returns the tools the key can actually use, and administrative tools are only returned for root administrators.
+Scopes only affect `/mcp`; the same key continues to work normally against the client API unless it is marked **MCP only**. Enabling MCP marks the key as MCP only automatically. An MCP-only key is rejected by both the client API and the Application API and can only be used at `/mcp`. An empty scope list denies every MCP tool, resource, prompt and completion. `search_tools` only returns the tools the key can actually use, and administrative tools are only returned for root administrators.
 
 There are three separate access levels:
 
@@ -53,6 +53,8 @@ There are three separate access levels:
 - **Panel administrator**: a root administrator. They can use the server tools on any server, and the panel-wide tools when the key includes the `admin` scope.
 
 `admin` means **panel administration**, not server administration. It is only accepted for root administrator accounts. Non-root accounts can still use MCP, but they cannot create keys with the `admin` scope and never see the panel-wide tools.
+
+Scheduling a `command` or `power` task requires the `destructive` scope, and updating a schedule requires `destructive` because it can activate existing destructive tasks. Read-only and write-only keys can still inspect schedules and manage backup tasks.
 
 ## Connecting a client
 
@@ -91,7 +93,7 @@ The catalog contains the tools below. Their permission and scope requirements ar
 
 ### Retries and destructive actions
 
-- **`idempotency_key`** is available on every write tool. Send a unique value per logical action; retrying the same call with the same key and arguments returns the cached result instead of repeating the action. Before serving a cached response the tool rechecks the account's scope, the server authorization/permission and the server state, so revoking access prevents a cached result from being returned. A concurrent retry with the same key returns an "in progress" error. Tools that return signed URLs, such as `get-file-upload-url`, are never cached.
+- **`idempotency_key`** is available on every write tool. Send a unique value per logical action; retrying the same call with the same key and arguments returns the cached result instead of repeating the action. Before serving a cached response the tool rechecks the account's scope, the server authorization/permission and the server state, so revoking access prevents a cached result from being returned. A concurrent retry with the same key returns an "in progress" error. Tools that return signed URLs or credentials, such as `get-file-upload-url`, `create-database` and `rotate-database-password`, are never cached.
 - **`dry_run`** is available on the main destructive tools: `delete-files`, `delete-server`, `restore-backup`, `transfer-server`, `set-server-suspension`, `delete-backup`, `delete-database`, `reinstall-server`, `send-power-action` and `reset-node-token`. Set it to `true` to receive a preview with `dry_run: true` and a `would_*` status. No changes are made.
 
 ### Discovery and server information
@@ -290,19 +292,19 @@ Prompts require the `read` scope and the matching server read permission for the
 
 ## Conformance
 
-The endpoint is checked against the official [`@modelcontextprotocol/conformance`](https://github.com/modelcontextprotocol/conformance) suite for revision `2026-07-28`. The protocol scenarios for stateless discovery, caching hints, HTTP headers, DNS rebinding protection, tools/resources/prompts listings and resource-not-found errors pass. Scenarios that call the suite's own diagnostic fixture tools (`test_missing_capability`, `test_streaming_elicitation`, `test_logging_tool`, `json_schema_2020_12_tool`) are not applicable to a production server that does not expose those fixtures.
+The protocol behavior targets the [`@modelcontextprotocol/conformance`](https://github.com/modelcontextprotocol/conformance) suite for revision `2026-07-28` and was checked against it during development; the conformance harness itself is not bundled or run in this repository's CI. The scenarios covering stateless discovery, caching hints, HTTP headers, DNS rebinding protection, tools/resources/prompts listings and resource-not-found errors were exercised. Scenarios that call the suite's own diagnostic fixture tools (`test_missing_capability`, `test_streaming_elicitation`, `test_logging_tool`, `json_schema_2020_12_tool`) are not applicable to a production server that does not expose those fixtures.
 
 ## Best practices
 
 - **Stateless HTTP.** The endpoint is Streamable HTTP without protocol sessions, session IDs or connection-bound state.
 - **Authentication and least privilege.** Account API keys inherit the panel's 2FA, IP allowlist, revocation and scopes. Server permissions are checked per tool; panel-wide tools require root administration and the `admin` scope.
-- **Input validation.** Every catalog tool is validated against its `inputSchema` before execution, including required fields, types, enums, ranges and unknown arguments. Input schemas are closed with `additionalProperties: false`.
+- **Input validation.** Every catalog tool is validated against its `inputSchema` before execution, including required fields, types, enums, ranges and unknown arguments. Input schemas and closed nested objects declare `additionalProperties: false`; intentionally open key/value maps such as `environment` are the documented exception.
 - **Actionable failures.** Validation and business-rule failures return `isError: true` results that name the invalid field and the valid values. Unknown tools called directly remain JSON-RPC protocol errors.
 - **Tool definitions.** Names follow one kebab-case style, descriptions say what each tool does, read-only tools carry `readOnlyHint`, destructive tools carry `destructiveHint`, and `search_tools` returns the title, input schema, output schema and annotations.
 - **Structured output.** Tools that declare `outputSchema` return matching `structuredContent` and also serialize the JSON in a text block for older clients.
 - **Bounded results.** List tools paginate or cap their results, and file reads use the panel's edit-size limit.
 - **Safe retries.** Write tools accept `idempotency_key`; the main destructive tools accept `dry_run` for a preview.
-- **Auditability.** Server actions are written to the panel activity log, linked to the server so they appear in its activity page and trigger its webhooks, including the API key used. Entries created through `/mcp` are marked `is_mcp` and shown with the MCP badge in the activity UI, distinguishing them from regular API key usage. The server activity tools apply the panel's hidden-admin filter and mask other actors' IP properties.
+- **Auditability.** Server actions are written to the panel activity log, linked to the server so they appear in its activity page and trigger its webhooks, including the API key used. Admin mutations through MCP are recorded as `admin:mcp.*` account activity entries with redacted arguments. Entries created through `/mcp` are marked `is_mcp` and shown with the MCP badge in the activity UI, distinguishing them from regular API key usage. The server activity tools apply the panel's hidden-admin filter and mask other actors' IP properties.
 
 **Known deviation:** the MCP guidance recommends OAuth 2.1 for a shared remote server. Hydrodactyl currently uses account API keys as an interim while the OAuth flow is designed; the key is scoped, revocable, 2FA-protected and IP-restricted, but it is not a full OAuth resource server.
 
@@ -311,7 +313,7 @@ The endpoint is checked against the official [`@modelcontextprotocol/conformance
 - MCP authorization is optional. The 2026-07-28 architecture explicitly supports bearer tokens, API keys and custom headers; OAuth is recommended but not required. Hydrodactyl uses the panel's account API keys so MCP access inherits the panel's permissions, 2FA, IP allowlist and revocation.
 - Account API keys only. Application API keys and session-authenticated requests are rejected.
 - The panel's 2FA requirement, API key IP allowlist and client API rate limit apply to `/mcp`.
-- **MCP scopes only apply to `/mcp`.** Enabling MCP marks the key as **MCP only** automatically, making it unusable on the client API; otherwise the same account API key remains valid there with the account's normal permissions. Keep the key out of source control, restrict it with an IP allowlist when possible, and revoke it when no longer needed.
+- **MCP scopes only apply to `/mcp`.** Enabling MCP marks the key as **MCP only** automatically, making it unusable on the client and Application APIs; otherwise the same account API key remains valid there with the account's normal permissions. Keep the key out of source control, restrict it with an IP allowlist when possible, and revoke it when no longer needed.
 - **`admin` is powerful.** Tools such as `update-settings` can change panel security settings (2FA, captcha, passkeys and mail). Grant `admin` only to agents you trust, and confirm settings changes explicitly.
 - **Tool output is untrusted.** File contents, logs, server metadata and activity entries can contain prompt-injection text. Use least-privilege keys, avoid destructive scopes on inspection agents, and confirm destructive actions.
 - Server actions are recorded in the activity log.

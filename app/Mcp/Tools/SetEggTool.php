@@ -10,8 +10,8 @@ use Pterodactyl\Models\Permission;
 use Pterodactyl\Mcp\Support\ServerAccess;
 use Laravel\Mcp\Server\Attributes\Description;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
-use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
 use Pterodactyl\Services\Servers\EggAssignmentService;
+use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
 
 #[Description('Change the egg and nest used by a server.')]
 #[IsDestructive]

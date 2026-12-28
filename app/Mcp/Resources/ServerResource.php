@@ -11,9 +11,9 @@ use Laravel\Mcp\Support\UriTemplate;
 use Laravel\Mcp\Server\Attributes\MimeType;
 use Laravel\Mcp\Server\Contracts\Completable;
 use Pterodactyl\Mcp\Support\CompletesServers;
-use Pterodactyl\Mcp\Support\RequiresReadScope;
 use Illuminate\Validation\ValidationException;
 use Laravel\Mcp\Server\Attributes\Description;
+use Pterodactyl\Mcp\Support\RequiresReadScope;
 use Laravel\Mcp\Server\Contracts\HasUriTemplate;
 
 #[Description('A single game server, addressed by UUID.')]

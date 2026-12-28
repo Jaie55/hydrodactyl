@@ -71,7 +71,9 @@ class UpdateNodeTool extends AdminTool
         }
 
         if (array_key_exists('internal_fqdn', $data) || array_key_exists('scheme', $data)) {
-            $internalFqdn = $data['internal_fqdn'] ?? $node->internal_fqdn;
+            $internalFqdn = array_key_exists('internal_fqdn', $data)
+                ? $data['internal_fqdn']
+                : $node->internal_fqdn;
 
             if (array_key_exists('internal_fqdn', $data) || !empty($internalFqdn)) {
                 $validationData['internal_fqdn'] = $internalFqdn;

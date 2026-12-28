@@ -44,6 +44,11 @@ class RotateDatabasePasswordTool extends ServerTool
         ]);
     }
 
+    protected function cacheable(): bool
+    {
+        return false;
+    }
+
     public function schema(JsonSchema $schema): array
     {
         return [

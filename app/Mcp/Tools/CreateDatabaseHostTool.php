@@ -5,8 +5,8 @@ namespace Pterodactyl\Mcp\Tools;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\ResponseFactory;
-use Pterodactyl\Models\DatabaseHost;
 use Illuminate\Support\Facades\Log;
+use Pterodactyl\Models\DatabaseHost;
 use Illuminate\Support\Facades\Validator;
 use Pterodactyl\Mcp\Support\ServerAccess;
 use Pterodactyl\Mcp\Support\AdminPresenter;
@@ -47,10 +47,7 @@ class CreateDatabaseHostTool extends AdminTool
             throw $exception;
         } catch (\Throwable $exception) {
             if ($exception instanceof \PDOException || $exception->getPrevious() instanceof \PDOException) {
-                throw new DisplayException(
-                    __('exceptions.databases.connection_error', ['error' => $exception->getMessage()]),
-                    $exception,
-                );
+                throw new DisplayException(__('exceptions.databases.connection_error', ['error' => $exception->getMessage()]), $exception);
             }
 
             Log::error('Failed to create a database host from MCP.', ['error' => $exception->getMessage()]);

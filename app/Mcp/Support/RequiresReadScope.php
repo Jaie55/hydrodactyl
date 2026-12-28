@@ -21,9 +21,7 @@ trait RequiresReadScope
     protected function ensureReadScope(User $user): void
     {
         if (!McpScopes::allows($user, 'read')) {
-            throw ValidationException::withMessages([
-                'scope' => __('exceptions.mcp.scope_denied', ['scope' => 'read']),
-            ]);
+            throw ValidationException::withMessages(['scope' => __('exceptions.mcp.scope_denied', ['scope' => 'read'])]);
         }
     }
 }

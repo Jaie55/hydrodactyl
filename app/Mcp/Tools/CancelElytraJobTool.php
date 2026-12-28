@@ -6,9 +6,9 @@ use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\ResponseFactory;
 use Pterodactyl\Facades\Activity;
+use Illuminate\Support\Facades\Log;
 use Pterodactyl\Mcp\Support\ServerAccess;
 use Pterodactyl\Exceptions\DisplayException;
-use Illuminate\Support\Facades\Log;
 use Pterodactyl\Mcp\Support\ElytraJobAccess;
 use Laravel\Mcp\Server\Attributes\Description;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -27,7 +27,7 @@ class CancelElytraJobTool extends ServerTool
     protected function execute(Request $request): Response|ResponseFactory
     {
         $user = $this->user($request);
-        $server = $this->server($request);
+        $server = $this->server($request, null, true);
 
         ElytraJobAccess::ensureElytra($server);
 
@@ -47,7 +47,11 @@ class CancelElytraJobTool extends ServerTool
         }
 
         $handler = ElytraJobAccess::handler($this->jobs, (string) $job['type']);
-        ElytraJobAccess::authorize($user, $server, $job, $handler, 'cancel');
+        $permissions = ElytraJobAccess::authorize($user, $server, $job, $handler, 'cancel');
+
+        foreach ($permissions as $permission) {
+            $this->recordPermissionCheck($server, $permission);
+        }
 
         try {
             $result = $this->jobs->cancelJob($server, $jobId);

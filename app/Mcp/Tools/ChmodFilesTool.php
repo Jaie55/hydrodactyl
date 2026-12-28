@@ -5,6 +5,7 @@ namespace Pterodactyl\Mcp\Tools;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\ResponseFactory;
+use Pterodactyl\Facades\Activity;
 use Pterodactyl\Models\Permission;
 use Pterodactyl\Mcp\Support\ServerAccess;
 use Pterodactyl\Mcp\Support\DaemonGateway;
@@ -36,6 +37,12 @@ class ChmodFilesTool extends ServerTool
 
         $this->daemon->files($server)->setServer($server)->chmodFiles($root, $files);
 
+        Activity::event('server:file.chmod')
+            ->subject($server)
+            ->property('directory', $root)
+            ->property('files', $files)
+            ->log();
+
         return Response::structured([
             'uuid' => $server->uuid,
             'directory' => $root,
@@ -58,7 +65,7 @@ class ChmodFilesTool extends ServerTool
                 ->items($schema->object([
                     'file' => $schema->string()->description('File name.')->required(),
                     'mode' => $schema->string()->description('Octal mode, for example 644.')->required(),
-                ]))
+                ])->withoutAdditionalProperties())
                 ->min(1)
                 ->required(),
             'idempotency_key' => $schema->string()

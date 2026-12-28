@@ -6,14 +6,14 @@ use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Pterodactyl\Models\User;
 use Laravel\Mcp\Server\Prompt;
-use Laravel\Mcp\Server\Prompts\Argument;
 use Pterodactyl\Models\Permission;
+use Laravel\Mcp\Server\Prompts\Argument;
 use Pterodactyl\Mcp\Support\ServerAccess;
 use Pterodactyl\Exceptions\DisplayException;
-use Pterodactyl\Mcp\Support\RequiresReadScope;
 use Laravel\Mcp\Server\Contracts\Completable;
 use Illuminate\Validation\ValidationException;
 use Laravel\Mcp\Server\Attributes\Description;
+use Pterodactyl\Mcp\Support\RequiresReadScope;
 use Pterodactyl\Mcp\Support\CompletesServerArguments;
 
 #[Description('Review or change a single task inside a server schedule.')]

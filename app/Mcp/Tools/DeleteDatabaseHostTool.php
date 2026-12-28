@@ -28,6 +28,10 @@ class DeleteDatabaseHostTool extends AdminTool
         $host = $this->findDatabaseHost($request->get('database_host'));
 
         if ($this->dryRun($request)) {
+            if (\Pterodactyl\Models\Database::query()->where('database_host_id', $host->id)->exists()) {
+                throw new \Pterodactyl\Exceptions\DisplayException(__('exceptions.databases.delete_has_databases'));
+            }
+
             return $this->dryRunResponse([
                 'database_host_id' => $host->id,
                 'status' => 'would_delete',

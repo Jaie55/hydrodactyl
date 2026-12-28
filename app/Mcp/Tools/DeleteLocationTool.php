@@ -28,6 +28,10 @@ class DeleteLocationTool extends AdminTool
         $location = $this->findLocation($request->get('location'));
 
         if ($this->dryRun($request)) {
+            if (\Pterodactyl\Models\Node::query()->where('location_id', $location->id)->exists()) {
+                throw new \Pterodactyl\Exceptions\DisplayException(__('exceptions.locations.has_nodes'));
+            }
+
             return $this->dryRunResponse([
                 'location_id' => $location->id,
                 'status' => 'would_delete',

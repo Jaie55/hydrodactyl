@@ -52,11 +52,14 @@ class TransferServerTool extends AdminTool
         }
 
         if ($this->dryRun($request)) {
+            $additional = array_map('intval', $validated['allocation_additional'] ?? []);
+            $this->transfers->validate($server, (int) $validated['node_id'], (int) $validated['allocation_id'], $additional);
+
             return $this->dryRunResponse([
                 'server_uuid' => $server->uuid,
                 'node_id' => (int) $validated['node_id'],
                 'allocation_id' => (int) $validated['allocation_id'],
-                'allocation_additional' => array_map('intval', $validated['allocation_additional'] ?? []),
+                'allocation_additional' => $additional,
                 'status' => 'would_transfer',
             ]);
         }

@@ -15,6 +15,11 @@ use Pterodactyl\Services\Servers\ServerDeletionService;
 #[IsDestructive]
 class DeleteServerTool extends AdminTool
 {
+    protected function allowMissingCachedServer(): bool
+    {
+        return true;
+    }
+
     public function __construct(
         ServerAccess $access,
         private ServerDeletionService $servers,

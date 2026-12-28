@@ -4,12 +4,12 @@ namespace Pterodactyl\Tests\Unit\Services\Nests;
 
 use Mockery\MockInterface;
 use Pterodactyl\Tests\TestCase;
-use Pterodactyl\Contracts\Repository\EggRepositoryInterface;
-use Pterodactyl\Contracts\Repository\NestRepositoryInterface;
-use Pterodactyl\Contracts\Repository\ServerRepositoryInterface;
 use Pterodactyl\Services\Nests\NestDeletionService;
 use Pterodactyl\Exceptions\Service\Nest\HasEggsException;
+use Pterodactyl\Contracts\Repository\EggRepositoryInterface;
+use Pterodactyl\Contracts\Repository\NestRepositoryInterface;
 use Pterodactyl\Exceptions\Service\HasActiveServersException;
+use Pterodactyl\Contracts\Repository\ServerRepositoryInterface;
 
 class NestDeletionServiceTest extends TestCase
 {

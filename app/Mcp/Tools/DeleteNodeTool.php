@@ -28,6 +28,10 @@ class DeleteNodeTool extends AdminTool
         $node = $this->findNode($request->get('node'));
 
         if ($this->dryRun($request)) {
+            if (\Pterodactyl\Models\Server::query()->where('node_id', $node->id)->exists()) {
+                throw new \Pterodactyl\Exceptions\DisplayException(__('exceptions.node.servers_attached'));
+            }
+
             return $this->dryRunResponse([
                 'node_id' => $node->id,
                 'status' => 'would_delete',

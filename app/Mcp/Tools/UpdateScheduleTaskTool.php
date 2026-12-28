@@ -106,4 +106,11 @@ class UpdateScheduleTaskTool extends ServerTool
                 ->max(255),
         ];
     }
+
+    protected function scopeForRequest(Request $request): string
+    {
+        return in_array($request->get('action'), ['command', 'power'], true)
+            ? 'destructive'
+            : parent::scopeForRequest($request);
+    }
 }

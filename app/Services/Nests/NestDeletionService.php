@@ -2,9 +2,9 @@
 
 namespace Pterodactyl\Services\Nests;
 
+use Pterodactyl\Exceptions\Service\Nest\HasEggsException;
 use Pterodactyl\Contracts\Repository\EggRepositoryInterface;
 use Pterodactyl\Contracts\Repository\NestRepositoryInterface;
-use Pterodactyl\Exceptions\Service\Nest\HasEggsException;
 use Pterodactyl\Exceptions\Service\HasActiveServersException;
 use Pterodactyl\Contracts\Repository\ServerRepositoryInterface;
 

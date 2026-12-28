@@ -24,18 +24,24 @@ class DeleteDatabaseTool extends ServerTool
 
     protected function execute(Request $request): Response|ResponseFactory
     {
+        $user = $this->user($request);
         $server = $this->server($request, Permission::ACTION_DATABASE_DELETE, true);
         $database = $this->access->database($server, (int) $request->get('database_id'));
 
         $name = $database->database;
 
         if ($this->dryRun($request)) {
-            return $this->dryRunResponse([
+            $preview = [
                 'uuid' => $server->uuid,
                 'database_id' => (int) $request->get('database_id'),
-                'database' => $name,
                 'status' => 'would_delete',
-            ]);
+            ];
+
+            if ($user->can(Permission::ACTION_DATABASE_READ, $server)) {
+                $preview['database'] = $name;
+            }
+
+            return $this->dryRunResponse($preview);
         }
 
         $this->databases->delete($database);

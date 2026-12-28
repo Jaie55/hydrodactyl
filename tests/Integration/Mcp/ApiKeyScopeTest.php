@@ -268,6 +268,73 @@ class ApiKeyScopeTest extends McpTestCase
             ->assertJsonPath('errors.0.detail', __('exceptions.middleware.mcp_only_key_restricted'));
     }
 
+    public function testMcpOnlyRootAdminKeyIsRejectedByTheApplicationApi(): void
+    {
+        /** @var User $user */
+        $user = User::factory()->create(['root_admin' => true]);
+        $token = $user->createToken('mcp-only-admin', [], ['read'], true);
+
+        $this->withHeaders([
+            'Accept' => 'application/vnd.pterodactyl.v1+json',
+            'Authorization' => 'Bearer ' . $token->accessToken->identifier . $token->plainTextToken,
+        ])->getJson('/api/application/users?per_page=1')
+            ->assertForbidden()
+            ->assertJsonPath('errors.0.detail', __('exceptions.middleware.mcp_only_key_restricted'));
+    }
+
+    public function testWriteScopeCannotScheduleDestructiveTaskActions(): void
+    {
+        /** @var User $user */
+        $user = User::factory()->create();
+        $server = $this->createServerModel(['owner_id' => $user->id]);
+        $schedule = \Pterodactyl\Models\Schedule::factory()->create(['server_id' => $server->id]);
+        $user->withAccessToken($this->keyFor($user, ['write']));
+
+        $response = $this->callMcpTool($user, \Pterodactyl\Mcp\Tools\CreateScheduleTaskTool::class, [
+            'server' => $server->uuid,
+            'schedule_id' => $schedule->id,
+            'action' => 'command',
+            'payload' => 'say hello',
+            'time_offset' => 0,
+        ]);
+
+        $response->assertHasErrors(['destructive']);
+        $this->assertSame(0, $schedule->tasks()->count());
+    }
+
+    public function testWriteScopeCannotSchedulePowerTaskActions(): void
+    {
+        /** @var User $user */
+        $user = User::factory()->create();
+        $server = $this->createServerModel(['owner_id' => $user->id]);
+        $schedule = \Pterodactyl\Models\Schedule::factory()->create(['server_id' => $server->id]);
+        $user->withAccessToken($this->keyFor($user, ['write']));
+
+        $response = $this->callMcpTool($user, \Pterodactyl\Mcp\Tools\CreateScheduleTaskTool::class, [
+            'server' => $server->uuid,
+            'schedule_id' => $schedule->id,
+            'action' => 'power',
+            'payload' => 'start',
+            'time_offset' => 0,
+        ]);
+
+        $response->assertHasErrors(['destructive']);
+        $this->assertSame(0, $schedule->tasks()->count());
+    }
+
+    public function testCredentialReturningToolsDisableIdempotencyCaching(): void
+    {
+        foreach ([
+            \Pterodactyl\Mcp\Tools\CreateDatabaseTool::class,
+            \Pterodactyl\Mcp\Tools\RotateDatabasePasswordTool::class,
+        ] as $class) {
+            $method = new \ReflectionMethod($class, 'cacheable');
+            $method->setAccessible(true);
+
+            $this->assertFalse($method->invoke($this->app->make($class)), $class);
+        }
+    }
+
     public function testMcpOnlyKeyCanUseMcpTools(): void
     {
         /** @var User $user */

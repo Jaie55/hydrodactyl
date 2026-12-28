@@ -28,6 +28,18 @@ class DeleteEggTool extends AdminTool
         $egg = $this->findEgg($request->get('egg'));
 
         if ($this->dryRun($request)) {
+            if (\Pterodactyl\Models\Server::query()->where('egg_id', $egg->id)->exists()) {
+                throw new \Pterodactyl\Exceptions\DisplayException(__('exceptions.nest.egg.delete_has_servers'));
+            }
+
+            if (\Pterodactyl\Models\Egg::query()->where('config_from', $egg->id)->exists()) {
+                throw new \Pterodactyl\Exceptions\DisplayException(__('exceptions.nest.egg.has_children'));
+            }
+
+            if (\Pterodactyl\Models\Egg::query()->where('copy_script_from', $egg->id)->exists()) {
+                throw new \Pterodactyl\Exceptions\DisplayException(__('exceptions.nest.egg.has_script_children'));
+            }
+
             return $this->dryRunResponse([
                 'egg_id' => $egg->id,
                 'status' => 'would_delete',

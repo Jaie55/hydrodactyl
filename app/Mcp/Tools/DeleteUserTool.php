@@ -33,6 +33,10 @@ class DeleteUserTool extends AdminTool
         }
 
         if ($this->dryRun($request)) {
+            if ($user->servers()->exists()) {
+                throw new DisplayException(__('admin.user.exceptions.user_has_servers'));
+            }
+
             return $this->dryRunResponse([
                 'user_id' => $user->id,
                 'status' => 'would_delete',

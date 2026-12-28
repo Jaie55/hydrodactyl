@@ -8,9 +8,9 @@ use Laravel\Mcp\ResponseFactory;
 use Pterodactyl\Facades\Activity;
 use Pterodactyl\Models\Permission;
 use Illuminate\Support\Facades\Log;
-use Pterodactyl\Exceptions\DisplayException;
 use Pterodactyl\Mcp\Support\ServerAccess;
 use Pterodactyl\Mcp\Support\DaemonGateway;
+use Pterodactyl\Exceptions\DisplayException;
 use Pterodactyl\Mcp\Support\SubuserPresenter;
 use Laravel\Mcp\Server\Attributes\Description;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -50,6 +50,11 @@ class UpdateSubuserTool extends ServerTool
         $requested = $validated['permissions'];
         SubuserPermissions::ensureAssignable($user, $server, $requested);
         $permissions = SubuserPermissions::clean($requested);
+
+        foreach ($permissions as $permission) {
+            $this->recordPermissionCheck($server, $permission);
+        }
+
         $current = $subuser->permissions;
 
         sort($permissions);

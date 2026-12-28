@@ -35,6 +35,45 @@ class ServerTransferService
      */
     public function handle(Server $server, int $nodeId, int $allocationId, array $additional = []): ServerTransfer
     {
+        $this->validate($server, $nodeId, $allocationId, $additional);
+
+        return $this->connection->transaction(function () use ($server, $nodeId, $allocationId, $additional) {
+            $transfer = new ServerTransfer();
+            $transfer->server_id = $server->id;
+            $transfer->old_node = $server->node_id;
+            $transfer->new_node = $nodeId;
+            $transfer->old_allocation = $server->allocation_id;
+            $transfer->new_allocation = $allocationId;
+            $transfer->old_additional_allocations = $server->allocations
+                ->where('id', '!=', $server->allocation_id)
+                ->pluck('id')
+                ->all();
+            $transfer->new_additional_allocations = $additional;
+            $transfer->save();
+
+            $this->assignAllocationsToServer($server, $nodeId, $allocationId, $additional);
+
+            $token = $this->nodeJWTService
+                ->setExpiresAt(CarbonImmutable::now()->addMinutes(15))
+                ->setSubject($server->uuid)
+                ->setScopes(JwtScope::ServerTransfer)
+                ->handle($transfer->newNode, $server->uuid, 'sha256');
+
+            $this->daemonTransferRepository->setServer($server)->notify($transfer->newNode, $token);
+
+            return $transfer;
+        });
+    }
+
+    /**
+     * Validate that a server can be transferred to the target node and allocations.
+     *
+     * @param array<int, int> $additional
+     *
+     * @throws DisplayException
+     */
+    public function validate(Server $server, int $nodeId, int $allocationId, array $additional = []): void
+    {
         if ((int) $server->node_id === $nodeId) {
             throw new DisplayException(__('admin.server.exceptions.transfer_same_node'));
         }
@@ -61,32 +100,6 @@ class ServerTransferService
         } catch (ServerStateConflictException $exception) {
             throw new DisplayException($exception->getMessage(), $exception);
         }
-
-        return $this->connection->transaction(function () use ($server, $nodeId, $allocationId, $additional) {
-            $transfer = new ServerTransfer();
-            $transfer->server_id = $server->id;
-            $transfer->old_node = $server->node_id;
-            $transfer->new_node = $nodeId;
-            $transfer->old_allocation = $server->allocation_id;
-            $transfer->new_allocation = $allocationId;
-            $transfer->old_additional_allocations = $server->allocations
-                ->where('id', '!=', $server->allocation_id)
-                ->pluck('id');
-            $transfer->new_additional_allocations = $additional;
-            $transfer->save();
-
-            $this->assignAllocationsToServer($server, $nodeId, $allocationId, $additional);
-
-            $token = $this->nodeJWTService
-                ->setExpiresAt(CarbonImmutable::now()->addMinutes(15))
-                ->setSubject($server->uuid)
-                ->setScopes(JwtScope::ServerTransfer)
-                ->handle($transfer->newNode, $server->uuid, 'sha256');
-
-            $this->daemonTransferRepository->setServer($server)->notify($transfer->newNode, $token);
-
-            return $transfer;
-        });
     }
 
     /**

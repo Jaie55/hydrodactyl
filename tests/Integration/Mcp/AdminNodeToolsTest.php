@@ -11,8 +11,8 @@ use Pterodactyl\Mcp\Tools\ListNodesTool;
 use Pterodactyl\Mcp\Tools\CreateNodeTool;
 use Pterodactyl\Mcp\Tools\DeleteNodeTool;
 use Pterodactyl\Mcp\Tools\UpdateNodeTool;
-use Pterodactyl\Mcp\Tools\ResetNodeTokenTool;
 use Illuminate\Testing\Fluent\AssertableJson;
+use Pterodactyl\Mcp\Tools\ResetNodeTokenTool;
 use Pterodactyl\Services\Nodes\NodeUpdateService;
 
 class AdminNodeToolsTest extends McpTestCase

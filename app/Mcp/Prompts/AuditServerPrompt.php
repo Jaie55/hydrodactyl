@@ -10,9 +10,9 @@ use Pterodactyl\Models\Server;
 use Laravel\Mcp\Server\Prompts\Argument;
 use Laravel\Mcp\Server\Contracts\Completable;
 use Pterodactyl\Mcp\Support\CompletesServers;
-use Pterodactyl\Mcp\Support\RequiresReadScope;
 use Illuminate\Validation\ValidationException;
 use Laravel\Mcp\Server\Attributes\Description;
+use Pterodactyl\Mcp\Support\RequiresReadScope;
 
 #[Description('Review a game server for backups, schedules, permissions and resource risks.')]
 class AuditServerPrompt extends Prompt implements Completable

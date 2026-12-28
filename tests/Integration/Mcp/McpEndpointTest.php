@@ -33,6 +33,8 @@ class McpEndpointTest extends McpTestCase
         config()->set('pterodactyl.mcp.enabled', false);
 
         $this->postJson('/mcp', $this->initializePayload())->assertNotFound();
+        $this->getJson('/mcp')->assertNotFound();
+        $this->deleteJson('/mcp')->assertNotFound();
     }
 
     public function testEndpointRequiresAuthentication(): void

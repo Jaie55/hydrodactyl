@@ -7,11 +7,11 @@ use Laravel\Mcp\Response;
 use Pterodactyl\Models\User;
 use Pterodactyl\Models\Server;
 use Laravel\Mcp\Server\Resource;
-use Pterodactyl\Mcp\Support\RequiresReadScope;
 use Laravel\Mcp\Server\Attributes\Uri;
 use Laravel\Mcp\Server\Attributes\MimeType;
 use Illuminate\Validation\ValidationException;
 use Laravel\Mcp\Server\Attributes\Description;
+use Pterodactyl\Mcp\Support\RequiresReadScope;
 
 #[Description('Every game server the authenticated account can access.')]
 #[Uri('hydrodactyl://servers')]

@@ -28,6 +28,10 @@ class DeleteNestTool extends AdminTool
         $nest = $this->findNest($request->get('nest'));
 
         if ($this->dryRun($request)) {
+            if ($nest->eggs()->exists()) {
+                throw new \Pterodactyl\Exceptions\DisplayException(__('exceptions.nest.delete_has_eggs'));
+            }
+
             return $this->dryRunResponse([
                 'nest_id' => $nest->id,
                 'status' => 'would_delete',

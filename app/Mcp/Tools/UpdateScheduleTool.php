@@ -12,9 +12,11 @@ use Pterodactyl\Mcp\Support\SchedulePayload;
 use Laravel\Mcp\Server\Attributes\Description;
 use Pterodactyl\Mcp\Support\SchedulePresenter;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
+use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
 use Pterodactyl\Repositories\Eloquent\ScheduleRepository;
 
 #[Description('Update a cron schedule for a server.')]
+#[IsDestructive]
 class UpdateScheduleTool extends ServerTool
 {
     public function __construct(ServerAccess $access, private ScheduleRepository $schedules)

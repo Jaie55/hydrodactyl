@@ -4,14 +4,14 @@ namespace Pterodactyl\Mcp\Tools;
 
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
-use Laravel\Mcp\ResponseFactory;
 use Pterodactyl\Rules\Username;
+use Laravel\Mcp\ResponseFactory;
 use Pterodactyl\Facades\Activity;
 use Pterodactyl\Models\Permission;
+use Illuminate\Support\Facades\Validator;
 use Pterodactyl\Mcp\Support\ServerAccess;
 use Pterodactyl\Mcp\Support\SubuserPresenter;
 use Laravel\Mcp\Server\Attributes\Description;
-use Illuminate\Support\Facades\Validator;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Pterodactyl\Mcp\Support\SubuserPermissions;
 use Pterodactyl\Services\Subusers\SubuserCreationService;
@@ -43,6 +43,10 @@ class CreateSubuserTool extends ServerTool
         $requested = (array) $request->get('permissions', []);
         SubuserPermissions::ensureAssignable($user, $server, $requested);
         $permissions = SubuserPermissions::clean($requested);
+
+        foreach ($permissions as $permission) {
+            $this->recordPermissionCheck($server, $permission);
+        }
 
         $subuser = $this->subusers->handle($server, $email, $permissions);
 

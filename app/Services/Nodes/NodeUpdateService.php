@@ -37,8 +37,8 @@ class NodeUpdateService
             $data['daemon_token_id'] = Str::random(Node::DAEMON_TOKEN_ID_LENGTH);
         }
 
-        // Automatically set use_separate_fqdns based on whether internal_fqdn is provided
-        if (isset($data['internal_fqdn'])) {
+        // Automatically set use_separate_fqdns based on whether internal_fqdn is provided.
+        if (array_key_exists('internal_fqdn', $data)) {
             $data['use_separate_fqdns'] = !empty($data['internal_fqdn']);
         }
 
@@ -58,13 +58,13 @@ class NodeUpdateService
                 // @see https://github.com/pterodactyl/panel/issues/1931
 
                 // Update the node's internal FQDN fields if they were changed
-                if (isset($data['fqdn'])) {
+                if (array_key_exists('fqdn', $data)) {
                     $node->fqdn = $updated->fqdn;
                 }
-                if (isset($data['internal_fqdn'])) {
+                if (array_key_exists('internal_fqdn', $data)) {
                     $node->internal_fqdn = $updated->internal_fqdn;
                 }
-                if (isset($data['use_separate_fqdns'])) {
+                if (array_key_exists('use_separate_fqdns', $data)) {
                     $node->use_separate_fqdns = $updated->use_separate_fqdns;
                 }
 

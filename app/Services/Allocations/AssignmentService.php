@@ -41,29 +41,34 @@ class AssignmentService
      */
     public function handle(Node $node, array $data): array
     {
-        $explode = explode('/', $data['allocation_ip']);
-        if (count($explode) !== 1) {
-            if (!ctype_digit($explode[1]) || ($explode[1] > self::CIDR_MIN_BITS || $explode[1] < self::CIDR_MAX_BITS)) {
+        $input = (string) $data['allocation_ip'];
+        $parts = explode('/', $input);
+        $prefix = null;
+
+        if (count($parts) > 2) {
+            throw new CidrOutOfRangeException();
+        }
+
+        if (count($parts) === 2) {
+            $prefix = $parts[1];
+            if (!ctype_digit($prefix) || (int) $prefix > self::CIDR_MIN_BITS || (int) $prefix < self::CIDR_MAX_BITS) {
                 throw new CidrOutOfRangeException();
             }
         }
 
+        $host = $parts[0];
+        $underlying = filter_var($host, FILTER_VALIDATE_IP)
+            ? $host
+            : gethostbyname($host);
+
+        if (!filter_var($underlying, FILTER_VALIDATE_IP)) {
+            throw new DisplayException(__('exceptions.allocations.invalid_ip_resolved', ['ip' => $underlying, 'input' => $input]));
+        }
+
         try {
-            // TODO: how should we approach supporting IPv6 with this?
-            // gethostbyname only supports IPv4, but the alternative (dns_get_record) returns
-            // an array of records, which is not ideal for this use case, we need a SINGLE
-            // IP to use, not multiple.
-            $underlying = gethostbyname($data['allocation_ip']);
-            
-            // Validate that gethostbyname returned a valid IP
-            if (!filter_var($underlying, FILTER_VALIDATE_IP)) {
-                throw new DisplayException(__('exceptions.allocations.invalid_ip_resolved', ['ip' => $underlying, 'input' => $data['allocation_ip']]));
-            }
-            
-            $parsed = Network::parse($underlying);
+            $parsed = Network::parse(is_null($prefix) ? $underlying : $underlying . '/' . $prefix);
         } catch (\Exception $exception) {
-            /* @noinspection PhpUndefinedVariableInspection */
-            throw new DisplayException(__('exceptions.allocations.parse_failed', ['ip' => $underlying, 'error' => $exception->getMessage()]), $exception);
+            throw new DisplayException(__('exceptions.allocations.parse_failed', ['ip' => $input, 'error' => $exception->getMessage()]), $exception);
         }
 
         return $this->connection->transaction(function () use ($parsed, $data, $node) {
@@ -90,12 +95,12 @@ class AssignmentService
 
                         foreach ($block as $unit) {
                             $ipString = $ip->__toString();
-                            
+
                             // Validate the IP string before insertion
                             if (!filter_var($ipString, FILTER_VALIDATE_IP)) {
                                 throw new DisplayException(__('exceptions.allocations.invalid_ip_generated', ['ip' => $ipString]));
                             }
-                            
+
                             $insertData[] = [
                                 'node_id' => $node->id,
                                 'ip' => $ipString,
@@ -110,12 +115,12 @@ class AssignmentService
                         }
 
                         $ipString = $ip->__toString();
-                        
+
                         // Validate the IP string before insertion
                         if (!filter_var($ipString, FILTER_VALIDATE_IP)) {
                             throw new DisplayException(__('exceptions.allocations.invalid_ip_generated', ['ip' => $ipString]));
                         }
-                        
+
                         $insertData[] = [
                             'node_id' => $node->id,
                             'ip' => $ipString,

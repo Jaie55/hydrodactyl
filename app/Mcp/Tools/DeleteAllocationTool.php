@@ -19,6 +19,7 @@ class DeleteAllocationTool extends ServerTool
 {
     protected function execute(Request $request): Response|ResponseFactory
     {
+        $user = $this->user($request);
         $server = $this->server($request, Permission::ACTION_ALLOCATION_DELETE, true);
         $allocation = $this->access->allocation($server, (int) $request->get('allocation_id'));
 
@@ -34,12 +35,17 @@ class DeleteAllocationTool extends ServerTool
         $id = $allocation->id;
 
         if ($this->dryRun($request)) {
-            return $this->dryRunResponse([
+            $preview = [
                 'uuid' => $server->uuid,
                 'allocation_id' => $id,
-                'allocation' => $address,
                 'status' => 'would_delete',
-            ]);
+            ];
+
+            if ($user->can(Permission::ACTION_ALLOCATION_READ, $server)) {
+                $preview['allocation'] = $address;
+            }
+
+            return $this->dryRunResponse($preview);
         }
 
         Allocation::query()->whereKey($id)->update([
