@@ -77,16 +77,6 @@ See the [Installation Guide](https://hydrodactyl.dev/docs/hydrodactyl/installati
 > [!NOTE]
 > Windows is supported for **local development only**.
 
-## MCP server
-
-Hydrodactyl includes an optional, disabled-by-default Model Context Protocol endpoint at `/mcp` so AI assistants can inspect servers, manage files, backups, schedules, databases, network allocations, subusers, and panel resources with the same permissions as the authenticated account.
-
-- Enable it in **Admin → Settings → MCP**.
-- Connect with an account API key as a Bearer token. Keys created in the panel with MCP enabled are **MCP-only** and rejected by the client and Application APIs.
-- Choose explicit scopes: `read`, `write`, `destructive`, or `admin`. Panel-wide administration requires a root administrator key with the `admin` scope.
-- Server permissions for owners and subusers, two-factor authentication, API key IP allowlists, and the client API rate limit still apply.
-- Read the full setup, tool catalog, security notes, and limitations in [docs/mcp.md](docs/mcp.md).
-
 ## License
 
 Hydrodactyl is open-source software licensed under the **Apache License 2.0**.
