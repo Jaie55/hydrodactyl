@@ -2,13 +2,19 @@ import { ArrowRotateRight, CircleInfo } from '@gravity-ui/icons';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { httpErrorToHuman } from '@/api/http';
-import { dismissSoftwareUpdate, getSoftwareUpdateStatus, updateSoftware } from '@/api/server/softwareUpdate';
+import {
+    changeSoftwareChannel,
+    dismissSoftwareUpdate,
+    getSoftwareUpdateStatus,
+    updateSoftware,
+} from '@/api/server/softwareUpdate';
 import useSoftwareUpdateStatus from '@/api/swr/getSoftwareUpdateStatus';
 import Spinner from '@/components/elements/Spinner';
 import { Button } from '@/components/ui/button';
 import { useTranslation } from '@/i18n/I18nProvider';
 import { cn } from '@/lib/utils';
 import SoftwareCard from './SoftwareCard';
+import SoftwareChannelModal from './SoftwareChannelModal';
 import SoftwareUpdateModal from './SoftwareUpdateModal';
 
 interface Props {
@@ -18,6 +24,7 @@ interface Props {
     canUpdate: boolean;
     canCreateBackup: boolean;
     backupLimit: number | null;
+    softwareEnabled?: boolean;
     onUpdateStarted: (operationId: string) => void;
 }
 
@@ -34,6 +41,7 @@ const SoftwareUpdateNotice = ({
     canUpdate,
     canCreateBackup,
     backupLimit,
+    softwareEnabled = true,
     onUpdateStarted,
 }: Props) => {
     const { t } = useTranslation();
@@ -44,6 +52,9 @@ const SoftwareUpdateNotice = ({
     const [checking, setChecking] = useState(false);
     const [rateLimitSeconds, setRateLimitSeconds] = useState(0);
     const [shouldBackup, setShouldBackup] = useState(false);
+    const [channelTarget, setChannelTarget] = useState<string | null>(null);
+    const [channelSubmitting, setChannelSubmitting] = useState(false);
+    const [channelShouldBackup, setChannelShouldBackup] = useState(false);
     const canBackup = canCreateBackup && backupLimit !== 0;
 
     useEffect(() => {
@@ -63,6 +74,27 @@ const SoftwareUpdateNotice = ({
     const latestDisplay = status ? joinVersion(status.latest_version, status.latest_build) : null;
     const updateAvailable = status?.update_available === true;
     const upToDate = status?.update_available === false;
+    const channel = status?.channel ?? null;
+    const channelOptionLabel = (label: string) => {
+        const labels: Record<string, string> = {
+            stable: t('ui.server.software.channel.options.stable'),
+            experimental: t('ui.server.software.channel.options.experimental'),
+            snapshot: t('ui.server.software.channel.options.snapshot'),
+            recommended: t('ui.server.software.channel.options.recommended'),
+            latest: t('ui.server.software.channel.options.latest'),
+        };
+
+        return labels[label] ?? label;
+    };
+    const channelCurrentLabel = channel
+        ? channel.current
+            ? channelOptionLabel(channel.current)
+            : channel.current_value
+              ? t('ui.server.software.channel.current_custom', { version: channel.current_value })
+              : channelOptionLabel(channel.options[0]?.label ?? 'stable')
+        : '';
+    const channelTargetOption = channel?.options.find((option) => option.value === channelTarget) ?? null;
+    const channelTargetLabel = channelTargetOption ? channelOptionLabel(channelTargetOption.label) : '';
 
     const handleCheck = async () => {
         if (rateLimitSeconds > 0) {
@@ -114,6 +146,25 @@ const SoftwareUpdateNotice = ({
             toast.error(httpErrorToHuman(error as Error));
         } finally {
             setSubmitting(false);
+        }
+    };
+
+    const handleChannelConfirm = async () => {
+        if (!channelTarget) return;
+        setChannelSubmitting(true);
+        try {
+            const response = await changeSoftwareChannel(uuid, channelTarget, {
+                should_backup: channelShouldBackup,
+            });
+            setChannelTarget(null);
+            setChannelShouldBackup(false);
+            toast.success(response.message || t('ui.server.software.channel.queued'));
+            onUpdateStarted(response.operation_id);
+        } catch (error) {
+            console.error('Failed to queue software channel change:', error);
+            toast.error(httpErrorToHuman(error as Error));
+        } finally {
+            setChannelSubmitting(false);
         }
     };
 
@@ -217,6 +268,56 @@ const SoftwareUpdateNotice = ({
                 ) : null}
             </SoftwareCard>
 
+            {status && channel && channel.options.length > 1 && softwareEnabled && (
+                <SoftwareCard title={t('ui.server.software.channel.title')}>
+                    <div className='flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4'>
+                        <div className='flex items-center gap-3 sm:gap-4 min-w-0 flex-1'>
+                            <div className='w-10 h-10 sm:w-12 sm:h-12 bg-mocha-400 rounded-lg flex items-center justify-center flex-shrink-0'>
+                                <CircleInfo
+                                    width={22}
+                                    height={22}
+                                    fill='currentColor'
+                                    className='w-5 h-5 sm:w-6 sm:h-6 text-cream-400'
+                                />
+                            </div>
+                            <div className='min-w-0'>
+                                <p className='text-cream-100 font-medium text-sm sm:text-base'>
+                                    {t('ui.server.software.channel.current')}:{' '}
+                                    <span className='text-brand'>{channelCurrentLabel}</span>
+                                </p>
+                                <p className='mt-1 text-xs sm:text-sm text-cream-400/80'>
+                                    {t('ui.server.software.channel.description')}
+                                </p>
+                            </div>
+                        </div>
+                        <div className='flex flex-col sm:flex-row gap-2 flex-shrink-0 w-full sm:w-auto'>
+                            {channel.options.map((option) => {
+                                const isCurrent = channel.current === option.value;
+                                return (
+                                    <Button
+                                        key={option.value}
+                                        variant={isCurrent ? 'default' : 'secondary'}
+                                        className='w-full sm:w-auto'
+                                        disabled={isCurrent || !canUpdate || channelSubmitting}
+                                        onClick={() => {
+                                            setChannelShouldBackup(false);
+                                            setChannelTarget(option.value);
+                                        }}
+                                    >
+                                        {channelOptionLabel(option.label)}
+                                    </Button>
+                                );
+                            })}
+                        </div>
+                    </div>
+                    {!canUpdate && (
+                        <p className='mt-3 text-xs text-cream-400/70'>
+                            {t('ui.server.software.update.missing_permissions')}
+                        </p>
+                    )}
+                </SoftwareCard>
+            )}
+
             {status && (
                 <SoftwareUpdateModal
                     visible={confirmOpen}
@@ -230,6 +331,25 @@ const SoftwareUpdateNotice = ({
                     onBackupChange={setShouldBackup}
                     onDismissed={() => setConfirmOpen(false)}
                     onConfirm={handleConfirm}
+                />
+            )}
+
+            {channel && channelTarget && (
+                <SoftwareChannelModal
+                    visible={!!channelTarget}
+                    submitting={channelSubmitting}
+                    currentEggName={currentEggName}
+                    currentLabel={channelCurrentLabel}
+                    targetLabel={channelTargetLabel}
+                    canBackup={canBackup}
+                    shouldBackup={channelShouldBackup}
+                    onBackupChange={setChannelShouldBackup}
+                    onDismissed={() => {
+                        if (channelSubmitting) return;
+                        setChannelTarget(null);
+                        setChannelShouldBackup(false);
+                    }}
+                    onConfirm={handleChannelConfirm}
                 />
             )}
         </>

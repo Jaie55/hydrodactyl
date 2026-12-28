@@ -452,6 +452,7 @@ const SoftwareContainer = () => {
                                         canUpdate={canUpdateStartup && canReinstall}
                                         canCreateBackup={canCreateBackups}
                                         backupLimit={backupLimit ?? null}
+                                        softwareEnabled={serverData?.softwareEnabled !== false}
                                         onUpdateStarted={(operationId) => {
                                             setCurrentOperationId(operationId);
                                             setShowOperationModal(true);

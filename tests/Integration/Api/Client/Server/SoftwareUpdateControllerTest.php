@@ -98,4 +98,30 @@ class SoftwareUpdateControllerTest extends ClientApiIntegrationTestCase
             ->assertStatus(Response::HTTP_ACCEPTED)
             ->assertJsonPath('operation_id', 'operation-123');
     }
+
+    public function testChannelChangeQueuesChannelSwitch(): void
+    {
+        [$user, $server] = $this->generateTestAccount([Permission::ACTION_STARTUP_SOFTWARE]);
+
+        $this->mock(SoftwareUpdateService::class, function ($mock) use ($server, $user) {
+            $mock->shouldReceive('changeChannel')
+                ->once()
+                ->with(
+                    Mockery::on(fn (Server $value) => $value->id === $server->id),
+                    Mockery::on(fn ($value) => $value->id === $user->id),
+                    'snapshot',
+                    false,
+                )
+                ->andReturn([
+                    'message' => 'queued',
+                    'operation_id' => 'channel-123',
+                    'status' => 'pending',
+                ]);
+        });
+
+        $this->actingAs($user)
+            ->postJson("/api/client/servers/{$server->uuid}/software/channel", ['channel' => 'snapshot'])
+            ->assertStatus(Response::HTTP_ACCEPTED)
+            ->assertJsonPath('operation_id', 'channel-123');
+    }
 }

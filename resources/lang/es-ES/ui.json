@@ -4717,6 +4717,26 @@
             "software": {
                 "backup_name": "Copia de seguridad por cambio de software",
                 "clear_search": "Borrar búsqueda",
+                "channel": {
+                    "change_button": "Cambiar a {channel}",
+                    "confirm_button": "Cambiar canal",
+                    "confirm_title": "¿Cambiar canal de versiones?",
+                    "current": "Canal actual",
+                    "current_custom": "Versión personalizada: {version}",
+                    "description": "Cambia entre la versión estable y la experimental o snapshot. El servidor se reinstalará manteniendo tus datos.",
+                    "invalid": "El canal seleccionado no es válido para este software.",
+                    "modal_warning": "El servidor se detendrá y se reinstalará con el canal de versión seleccionado.",
+                    "options": {
+                        "experimental": "Experimental",
+                        "latest": "Última",
+                        "recommended": "Recomendada",
+                        "snapshot": "Snapshot",
+                        "stable": "Estable"
+                    },
+                    "queued": "Cambio de canal en cola correctamente.",
+                    "title": "Canal de versiones",
+                    "unsupported": "Este software no admite canales de versión."
+                },
                 "configuration": {
                     "back_to_software": "Volver a software",
                     "backup_auto": "Crear automáticamente una copia de seguridad antes de aplicar los cambios",

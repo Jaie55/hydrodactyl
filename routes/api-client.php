@@ -135,6 +135,9 @@ Route::group([
         Route::post('/update', [Client\Servers\SoftwareUpdateController::class, 'update'])
             ->middleware('server.operation.rate-limit')
             ->name('api.client.servers.software.update.apply');
+        Route::post('/channel', [Client\Servers\SoftwareUpdateController::class, 'channel'])
+            ->middleware('server.operation.rate-limit')
+            ->name('api.client.servers.software.update.channel');
     });
 });
 

@@ -1,5 +1,17 @@
 import http from '@/api/http';
 
+export interface SoftwareUpdateChannelOption {
+    value: string;
+    label: string;
+}
+
+export interface SoftwareUpdateChannel {
+    variable: string;
+    current: string | null;
+    current_value: string;
+    options: SoftwareUpdateChannelOption[];
+}
+
 export interface SoftwareUpdateStatus {
     provider: string;
     label: string;
@@ -11,6 +23,7 @@ export interface SoftwareUpdateStatus {
     can_update: boolean;
     dismissed: boolean;
     message: string | null;
+    channel?: SoftwareUpdateChannel | null;
     checked_at: string;
 }
 
@@ -39,6 +52,19 @@ export const updateSoftware = async (
     options: { should_backup?: boolean } = {},
 ): Promise<SoftwareUpdateQueued> => {
     const { data } = await http.post(`/api/client/servers/${uuid}/software/update`, options);
+
+    return data as SoftwareUpdateQueued;
+};
+
+export const changeSoftwareChannel = async (
+    uuid: string,
+    channel: string,
+    options: { should_backup?: boolean } = {},
+): Promise<SoftwareUpdateQueued> => {
+    const { data } = await http.post(`/api/client/servers/${uuid}/software/channel`, {
+        channel,
+        ...options,
+    });
 
     return data as SoftwareUpdateQueued;
 };

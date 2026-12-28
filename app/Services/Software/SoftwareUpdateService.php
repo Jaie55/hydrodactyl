@@ -4,6 +4,7 @@ namespace Pterodactyl\Services\Software;
 
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Validation\ValidationException;
 use Pterodactyl\Jobs\Server\ApplyEggChangeJob;
 use Pterodactyl\Models\Permission;
 use Pterodactyl\Models\Server;
@@ -18,6 +19,7 @@ class SoftwareUpdateService
         private SoftwareSourceResolver $resolver,
         private SoftwareProviderRegistry $providers,
         private SoftwareInstalledVersionDetector $detector,
+        private SoftwareChannelResolver $channels,
         private ServerOperationService $operations,
         private ServerStateValidationService $stateValidation,
     ) {
@@ -28,7 +30,10 @@ class SoftwareUpdateService
      */
     public function status(Server $server, bool $refresh = false): array
     {
-        return $this->publicStatus($server, $this->evaluate($server, $refresh)['result']);
+        $evaluation = $this->evaluate($server, $refresh);
+        $channel = $this->channels->resolve($evaluation['source'], $evaluation['variables']);
+
+        return $this->publicStatus($server, $evaluation['result'], $channel);
     }
 
     /**
@@ -41,10 +46,11 @@ class SoftwareUpdateService
     {
         $evaluation = $this->evaluate($server);
         $key = $this->dismissalKey($evaluation['result']);
+        $channel = $this->channels->resolve($evaluation['source'], $evaluation['variables']);
 
         $server->forceFill(['software_update_dismissed_key' => $key])->save();
 
-        return $this->publicStatus($server->fresh(), $evaluation['result']);
+        return $this->publicStatus($server->fresh(), $evaluation['result'], $channel);
     }
 
     /**
@@ -59,10 +65,85 @@ class SoftwareUpdateService
         $this->stateValidation->validateCanAcceptOperation($server, 'software_update');
 
         $evaluation = $this->evaluate($server);
-        /** @var \Pterodactyl\Models\Egg $egg */
-        $egg = $server->egg;
         $environment = $this->environmentForUpdate($server, $evaluation['result']['variables']);
 
+        $this->authorizeChange($server, $user, $environment, $shouldBackup);
+        if ($shouldBackup && (int) $server->backup_limit === 0) {
+            $shouldBackup = false;
+        }
+
+        return $this->queueReinstall(
+            $server,
+            $user,
+            $environment,
+            $shouldBackup,
+            [
+                'software_update' => true,
+                'provider' => $evaluation['result']['provider'],
+                'egg_id' => $server->egg_id,
+                'variables' => array_keys($evaluation['result']['variables']),
+            ],
+            __('ui.server.software.update.operation_queued'),
+        );
+    }
+
+    /**
+     * Switch a server to another version channel (stable/snapshot/experimental)
+     * by changing its version variable and reinstalling the same egg.
+     *
+     * @return array{message: string, operation_id: string, status: string}
+     */
+    public function changeChannel(Server $server, User $user, string $channelValue, bool $shouldBackup = false): array
+    {
+        if ($server->software_enabled === false) {
+            throw new AuthorizationException(__('ui.server.software.overview.disabled_by_admin'));
+        }
+
+        $this->stateValidation->validateCanAcceptOperation($server, 'software_update');
+
+        $context = $this->resolveContext($server);
+        $channel = $this->channels->resolve($context['source'], $context['variables']);
+        if ($channel === null) {
+            throw ValidationException::withMessages([
+                'channel' => [__('ui.server.software.channel.unsupported')],
+            ]);
+        }
+
+        $option = $this->channels->option($channel, $channelValue);
+        if ($option === null) {
+            throw ValidationException::withMessages([
+                'channel' => [__('ui.server.software.channel.invalid')],
+            ]);
+        }
+
+        $environment = $this->environmentForUpdate($server, [$channel['variable'] => $option['value']]);
+        $this->authorizeChange($server, $user, $environment, $shouldBackup);
+        if ($shouldBackup && (int) $server->backup_limit === 0) {
+            $shouldBackup = false;
+        }
+
+        return $this->queueReinstall(
+            $server,
+            $user,
+            $environment,
+            $shouldBackup,
+            [
+                'software_update' => true,
+                'software_channel' => true,
+                'channel' => $option['value'],
+                'provider' => $context['source']['provider'],
+                'egg_id' => $server->egg_id,
+                'variables' => [$channel['variable']],
+            ],
+            __('ui.server.software.channel.queued'),
+        );
+    }
+
+    /**
+     * @param array<string, string> $environment
+     */
+    protected function authorizeChange(Server $server, User $user, array $environment, bool $shouldBackup): void
+    {
         if (!$user->can(Permission::ACTION_SETTINGS_REINSTALL, $server)) {
             throw new AuthorizationException();
         }
@@ -72,9 +153,25 @@ class SoftwareUpdateService
         if ($shouldBackup && !$user->can(Permission::ACTION_BACKUP_CREATE, $server)) {
             throw new AuthorizationException();
         }
-        if ($shouldBackup && (int) $server->backup_limit === 0) {
-            $shouldBackup = false;
-        }
+    }
+
+    /**
+     * @param array<string, string> $environment
+     * @param array<string, mixed> $metadata
+     *
+     * @return array{message: string, operation_id: string, status: string}
+     */
+    protected function queueReinstall(
+        Server $server,
+        User $user,
+        array $environment,
+        bool $shouldBackup,
+        array $metadata,
+        string $message,
+    ): array {
+        $server->loadMissing('egg');
+        /** @var \Pterodactyl\Models\Egg $egg */
+        $egg = $server->egg;
 
         if ($server->software_update_dismissed_key !== null) {
             $server->forceFill(['software_update_dismissed_key' => null])->save();
@@ -84,12 +181,7 @@ class SoftwareUpdateService
             $server,
             $user,
             ServerOperation::TYPE_EGG_CHANGE,
-            [
-                'software_update' => true,
-                'provider' => $evaluation['result']['provider'],
-                'egg_id' => $egg->id,
-                'variables' => array_keys($evaluation['result']['variables']),
-            ],
+            $metadata,
             __('exceptions.server_operations.operation_queued'),
         );
 
@@ -119,9 +211,26 @@ class SoftwareUpdateService
         }
 
         return [
-            'message' => __('ui.server.software.update.operation_queued'),
+            'message' => $message,
             'operation_id' => $operation->operation_id,
             'status' => 'pending',
+        ];
+    }
+
+    /**
+     * @return array{source: array<string, mixed>, variables: array<string, string>}
+     */
+    protected function resolveContext(Server $server): array
+    {
+        $server->loadMissing(['egg.variables', 'node']);
+
+        /** @var \Pterodactyl\Models\Egg $egg */
+        $egg = $server->egg;
+        $variables = $this->serverVariables($server);
+
+        return [
+            'source' => $this->resolver->resolve($egg, $variables),
+            'variables' => $variables,
         ];
     }
 
@@ -194,10 +303,11 @@ class SoftwareUpdateService
      *
      * @return array<string, mixed>
      */
-    protected function publicStatus(Server $server, array $result): array
+    protected function publicStatus(Server $server, array $result, ?array $channel = null): array
     {
         $result['dismissed'] = is_string($server->software_update_dismissed_key)
             && $server->software_update_dismissed_key === $this->dismissalKey($result);
+        $result['channel'] = $channel;
         unset($result['variables']);
         $result['checked_at'] = now()->toIso8601String();
 

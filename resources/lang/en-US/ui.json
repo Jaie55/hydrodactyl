@@ -4823,6 +4823,26 @@
             "software": {
                 "backup_name": "Software Change Backup",
                 "clear_search": "Clear search",
+                "channel": {
+                    "change_button": "Switch to {channel}",
+                    "confirm_button": "Switch channel",
+                    "confirm_title": "Switch version channel?",
+                    "current": "Current channel",
+                    "current_custom": "Custom version: {version}",
+                    "description": "Switch between the stable and experimental or snapshot version. The server will be reinstalled while keeping your data.",
+                    "invalid": "The selected channel is not valid for this software.",
+                    "modal_warning": "Your server will be stopped and reinstalled with the selected version channel.",
+                    "options": {
+                        "experimental": "Experimental",
+                        "latest": "Latest",
+                        "recommended": "Recommended",
+                        "snapshot": "Snapshot",
+                        "stable": "Stable"
+                    },
+                    "queued": "Channel switch queued successfully.",
+                    "title": "Version Channel",
+                    "unsupported": "This software does not support version channels."
+                },
                 "configuration": {
                     "back_to_software": "Back to Software",
                     "backup_auto": "Automatically create a backup before applying changes",

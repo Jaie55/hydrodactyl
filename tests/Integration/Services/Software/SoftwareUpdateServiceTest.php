@@ -127,9 +127,41 @@ class SoftwareUpdateServiceTest extends ClientApiIntegrationTestCase
                 && $job->nestId === $egg->nest_id
                 && $job->dockerImage === 'ghcr.io/test/java21'
                 && $job->startupCommand === 'java -custom -jar server.jar'
-                && $job->environment['VANILLA_VERSION'] === '1.21.4'
+                && $job->environment['VANILLA_VERSION'] === 'latest'
                 && $job->shouldWipe === false;
         });
+    }
+
+    public function testChannelChangeQueuesReinstallWithSelectedChannelAndBlocksWhenDisabled(): void
+    {
+        Queue::fake();
+
+        [$user, $server, $egg] = $this->createMinecraftServer(
+            'Vanilla Minecraft',
+            'curl https://launchermeta.mojang.com/mc/game/version_manifest.json',
+            ['VANILLA_VERSION' => '1.21.3'],
+        );
+
+        $service = app(SoftwareUpdateService::class);
+        $result = $service->changeChannel($server->fresh(), $user, 'snapshot', false);
+
+        $this->assertSame('pending', $result['status']);
+        $this->assertDatabaseHas('server_operations', [
+            'operation_id' => $result['operation_id'],
+            'server_id' => $server->id,
+            'type' => ServerOperation::TYPE_EGG_CHANGE,
+        ]);
+
+        Queue::assertPushed(ApplyEggChangeJob::class, function (ApplyEggChangeJob $job) use ($server, $egg) {
+            return $job->server->id === $server->id
+                && $job->eggId === $egg->id
+                && $job->environment['VANILLA_VERSION'] === 'snapshot'
+                && $job->shouldWipe === false;
+        });
+
+        $server->forceFill(['software_enabled' => false])->save();
+        $this->expectException(\Illuminate\Auth\Access\AuthorizationException::class);
+        $service->changeChannel($server->fresh(), $user, 'latest', false);
     }
 
     public function testUnknownEggFallsBackToGenericReinstallableUpdate(): void

@@ -16,20 +16,28 @@ class MojangProvider extends AbstractSoftwareProvider
         SoftwareInstalledVersionDetector $detector,
     ): array {
         $manifest = $this->getJson('https://launchermeta.mojang.com/mc/game/version_manifest.json', 600);
-        $latestVersion = is_string($manifest['latest']['release'] ?? null) ? $manifest['latest']['release'] : null;
+        $versionVariable = $source['variables']['version'] ?? null;
+        $snapshot = $versionVariable
+            && strtolower(trim((string) ($variables[$versionVariable] ?? ''))) === 'snapshot';
+        $latestVersion = is_string($manifest['latest'][$snapshot ? 'snapshot' : 'release'] ?? null)
+            ? $manifest['latest'][$snapshot ? 'snapshot' : 'release']
+            : null;
 
         $installed = $detector->detectMinecraft($server, $source, $variables);
         $installedVersion = $installed['version'];
 
         $updateAvailable = null;
         if ($installedVersion !== null && $latestVersion !== null) {
-            $updateAvailable = $this->compareVersions($installedVersion, $latestVersion) < 0;
+            if ($this->isSnapshot($installedVersion) || $this->isSnapshot($latestVersion)) {
+                $updateAvailable = strcasecmp($installedVersion, $latestVersion) !== 0;
+            } else {
+                $updateAvailable = $this->compareVersions($installedVersion, $latestVersion) < 0;
+            }
         }
 
         $overrides = [];
-        $versionVariable = $source['variables']['version'] ?? null;
         if ($versionVariable && $latestVersion !== null) {
-            $overrides[$versionVariable] = $latestVersion;
+            $overrides[$versionVariable] = $snapshot ? 'snapshot' : 'latest';
         }
 
         return $this->result($source, [
@@ -41,5 +49,10 @@ class MojangProvider extends AbstractSoftwareProvider
             'can_update' => true,
             'variables' => $overrides,
         ]);
+    }
+
+    protected function isSnapshot(string $version): bool
+    {
+        return (bool) preg_match('/^\d{2}w\d{2}[a-z]$/i', trim($version));
     }
 }
