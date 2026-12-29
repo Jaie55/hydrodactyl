@@ -4824,7 +4824,7 @@
                 "backup_name": "Software Change Backup",
                 "clear_search": "Clear search",
                 "channel": {
-                    "change_button": "Switch to {channel}",
+                    "apply_button": "Switch",
                     "confirm_button": "Switch channel",
                     "confirm_title": "Switch version channel?",
                     "current": "Current channel",

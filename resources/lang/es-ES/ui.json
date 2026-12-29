@@ -4718,7 +4718,7 @@
                 "backup_name": "Copia de seguridad por cambio de software",
                 "clear_search": "Borrar búsqueda",
                 "channel": {
-                    "change_button": "Cambiar a {channel}",
+                    "apply_button": "Cambiar",
                     "confirm_button": "Cambiar canal",
                     "confirm_title": "¿Cambiar canal de versiones?",
                     "current": "Canal actual",

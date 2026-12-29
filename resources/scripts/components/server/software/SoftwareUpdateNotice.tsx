@@ -10,6 +10,7 @@ import {
     updateSoftware,
 } from '@/api/server/softwareUpdate';
 import useSoftwareUpdateStatus from '@/api/swr/getSoftwareUpdateStatus';
+import Dropdown from '@/components/elements/Dropdown';
 import Spinner from '@/components/elements/Spinner';
 import { Button } from '@/components/ui/button';
 import { useTranslation } from '@/i18n/I18nProvider';
@@ -102,7 +103,8 @@ const SoftwareUpdateNotice = ({
     const channelTargetLabel = channelTargetOption ? channelOptionText(channelTargetOption) : '';
     const channelSelectValue = channelSelection ?? channel?.current ?? '__current__';
     const channelSelectedOption = channel?.options.find((option) => option.value === channelSelectValue) ?? null;
-    const channelSelectedLabel = channelSelectedOption ? channelOptionText(channelSelectedOption) : '';
+    const channelDropdownValue =
+        channelSelectValue === '__current__' ? '' : channelSelectValue === '' ? '__public__' : channelSelectValue;
     const canApplyChannel =
         !!channelSelectedOption && channelSelectedOption.value !== channel?.current && canUpdate && !channelSubmitting;
 
@@ -300,26 +302,22 @@ const SoftwareUpdateNotice = ({
                                 </p>
                             </div>
                         </div>
-                        <div className='flex flex-col sm:flex-row gap-2 flex-shrink-0 w-full sm:w-auto'>
-                            <select
-                                value={channelSelectValue}
-                                onChange={(event) => setChannelSelection(event.target.value)}
-                                disabled={!canUpdate || channelSubmitting}
-                                className='h-10 w-full rounded-lg border border-mocha-300 bg-mocha-400 px-3 text-sm text-cream-100 sm:min-w-56 sm:max-w-80'
-                            >
-                                {channel.current === null && (
-                                    <option value='__current__' disabled>
-                                        {channelCurrentLabel}
-                                    </option>
-                                )}
-                                {channel.options.map((option) => (
-                                    <option key={option.value} value={option.value}>
-                                        {channelOptionText(option)}
-                                    </option>
-                                ))}
-                            </select>
+                        <div className='flex flex-col sm:flex-row sm:items-center gap-2 flex-shrink-0 w-full sm:w-auto'>
+                            <div className='w-full sm:w-72'>
+                                <Dropdown
+                                    value={channelDropdownValue}
+                                    onChange={(value) => setChannelSelection(value === '__public__' ? '' : value)}
+                                    disabled={!canUpdate || channelSubmitting}
+                                    placeholder={channelCurrentLabel}
+                                    searchable={channel.options.length > 8}
+                                    options={channel.options.map((option) => ({
+                                        value: option.value === '' ? '__public__' : option.value,
+                                        label: channelOptionText(option),
+                                    }))}
+                                />
+                            </div>
                             <Button
-                                className='w-full max-w-full truncate sm:w-auto sm:max-w-80'
+                                className='w-full sm:w-auto shrink-0'
                                 disabled={!canApplyChannel}
                                 onClick={() => {
                                     if (!channelSelectedOption) return;
@@ -327,11 +325,7 @@ const SoftwareUpdateNotice = ({
                                     setChannelTarget(channelSelectedOption.value);
                                 }}
                             >
-                                {channelSelectedOption
-                                    ? t('ui.server.software.channel.change_button', {
-                                          channel: channelSelectedLabel,
-                                      })
-                                    : t('ui.server.software.channel.confirm_button')}
+                                {t('ui.server.software.channel.apply_button')}
                             </Button>
                         </div>
                     </div>
