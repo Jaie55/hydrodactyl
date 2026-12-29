@@ -95,6 +95,15 @@ class SoftwareSourceResolverTest extends TestCase
         $this->assertSame('forge', $source['provider']);
         $this->assertSame('FORGE_VERSION', $source['variables']['build']);
 
+        $neoforge = $this->makeEgg('Neoforge', 'curl https://maven.neoforged.net/api/maven/versions/releases/net/neoforged/neoforge', [
+            'MC_VERSION' => 'latest',
+            'BUILD_TYPE' => 'recommended',
+            'NEOFORGE_VERSION' => '',
+        ]);
+        $source = $this->resolver->resolve($neoforge);
+        $this->assertSame('neoforge', $source['provider']);
+        $this->assertSame('BUILD_TYPE', $source['variables']['build_type']);
+
         $vanilla = $this->makeEgg('Vanilla Minecraft', 'curl https://launchermeta.mojang.com/mc/game/version_manifest.json', [
             'VANILLA_VERSION' => 'latest',
         ]);

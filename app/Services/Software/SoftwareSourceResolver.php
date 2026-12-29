@@ -107,7 +107,7 @@ class SoftwareSourceResolver
                 'variables' => [
                     'version' => $this->firstPresent($present, ['MC_VERSION', 'MINECRAFT_VERSION']),
                     'build' => $this->firstPresent($present, ['NEOFORGE_VERSION']),
-                    'build_type' => null,
+                    'build_type' => $this->firstPresent($present, ['BUILD_TYPE']),
                 ],
             ]);
         }
