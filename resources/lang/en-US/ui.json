@@ -4824,6 +4824,7 @@
                 "backup_name": "Software Change Backup",
                 "clear_search": "Clear search",
                 "channel": {
+                    "apply_button": "Switch",
                     "change_button": "Switch to {channel}",
                     "confirm_button": "Switch channel",
                     "confirm_title": "Switch version channel?",
@@ -4975,6 +4976,7 @@
                     "operation_queued": "Software update queued successfully.",
                     "retry": "Try again",
                     "software_label": "Software",
+                    "steam_branch_unavailable": "Could not read Steam branch information for :branch.",
                     "steam_check_unavailable": "Steam does not provide update information for this app. You can reinstall the egg to update it.",
                     "steam_unknown_build": "Could not read the installed Steam build. You can reinstall the egg to update.",
                     "steam_update_available": "A newer Steam build is available.",

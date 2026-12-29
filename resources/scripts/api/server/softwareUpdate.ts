@@ -3,6 +3,7 @@ import http from '@/api/http';
 export interface SoftwareUpdateChannelOption {
     value: string;
     label: string;
+    display?: string | null;
 }
 
 export interface SoftwareUpdateChannel {

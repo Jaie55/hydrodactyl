@@ -174,6 +174,7 @@ class SoftwareProvidersTest extends TestCase
     public function testSteamProviderUsesAppManifestBuildAndUpToDateCheck(): void
     {
         Http::fake([
+            'https://api.steamcmd.net/v1/info/258550' => Http::response(['data' => []]),
             'https://api.steampowered.com/ISteamApps/UpToDateCheck/v1/*' => Http::response([
                 'response' => ['success' => true, 'up_to_date' => false],
             ]),
@@ -207,6 +208,7 @@ class SoftwareProvidersTest extends TestCase
     public function testSteamProviderReportsWhenSteamCannotCheckAnApp(): void
     {
         Http::fake([
+            'https://api.steamcmd.net/v1/info/380870' => Http::response(['data' => []]),
             'https://api.steampowered.com/ISteamApps/UpToDateCheck/v1/*' => Http::response([
                 'response' => ['success' => false, 'error' => "Couldn't get app info for the app specified."],
             ]),
@@ -232,6 +234,71 @@ class SoftwareProvidersTest extends TestCase
         $this->assertNull($result['update_available']);
         $this->assertSame(__('ui.server.software.update.steam_check_unavailable'), $result['message']);
         $this->assertTrue($result['can_update']);
+    }
+
+    public function testSteamProviderUsesSteamCmdBranchesAndBuildsChannelOptions(): void
+    {
+        Http::fake([
+            'https://api.steamcmd.net/v1/info/380870' => Http::response([
+                'data' => [
+                    '380870' => [
+                        'depots' => [
+                            'branches' => [
+                                'pre-release' => [
+                                    'buildid' => '27293642',
+                                    'description' => 'Pre-release testing',
+                                ],
+                                'public' => [
+                                    'buildid' => '27379959',
+                                ],
+                            ],
+                        ],
+                    ],
+                ],
+            ]),
+        ]);
+
+        $detector = Mockery::mock(SoftwareInstalledVersionDetector::class);
+        $detector->shouldReceive('detectSteamBuild')->twice()->andReturn('10105838');
+
+        $source = [
+            'provider' => 'steam',
+            'label' => 'Project Zomboid',
+            'app_id' => 380870,
+            'variables' => [
+                'version' => null,
+                'build' => null,
+                'build_type' => null,
+                'app_id' => 'SRCDS_APPID',
+                'branch' => 'SRCDS_BETAID',
+            ],
+        ];
+
+        $result = (new SteamProvider())->check(
+            new Egg(),
+            new Server(),
+            $source,
+            ['SRCDS_APPID' => '380870', 'SRCDS_BETAID' => ''],
+            $detector,
+        );
+
+        $this->assertSame('10105838', $result['installed_version']);
+        $this->assertSame('27379959', $result['latest_version']);
+        $this->assertTrue($result['update_available']);
+        $this->assertSame('SRCDS_BETAID', $result['channel']['variable']);
+        $this->assertSame('', $result['channel']['current']);
+        $this->assertSame(['', 'pre-release'], array_column($result['channel']['options'], 'value'));
+        $this->assertSame('pre-release · Pre-release testing', $result['channel']['options'][1]['display']);
+
+        $preRelease = (new SteamProvider())->check(
+            new Egg(),
+            new Server(),
+            $source,
+            ['SRCDS_APPID' => '380870', 'SRCDS_BETAID' => 'pre-release'],
+            $detector,
+        );
+        $this->assertSame('27293642', $preRelease['latest_version']);
+        $this->assertSame('pre-release', $preRelease['channel']['current']);
     }
 
     public function testGithubProviderFallsBackToDetectedFileVersion(): void

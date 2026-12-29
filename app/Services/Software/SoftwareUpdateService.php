@@ -31,7 +31,8 @@ class SoftwareUpdateService
     public function status(Server $server, bool $refresh = false): array
     {
         $evaluation = $this->evaluate($server, $refresh);
-        $channel = $this->channels->resolve($evaluation['source'], $evaluation['variables']);
+        $channel = $evaluation['result']['channel']
+            ?? $this->channels->resolve($evaluation['source'], $evaluation['variables']);
 
         return $this->publicStatus($server, $evaluation['result'], $channel);
     }
@@ -46,7 +47,8 @@ class SoftwareUpdateService
     {
         $evaluation = $this->evaluate($server);
         $key = $this->dismissalKey($evaluation['result']);
-        $channel = $this->channels->resolve($evaluation['source'], $evaluation['variables']);
+        $channel = $evaluation['result']['channel']
+            ?? $this->channels->resolve($evaluation['source'], $evaluation['variables']);
 
         $server->forceFill(['software_update_dismissed_key' => $key])->save();
 
@@ -101,8 +103,9 @@ class SoftwareUpdateService
 
         $this->stateValidation->validateCanAcceptOperation($server, 'software_update');
 
-        $context = $this->resolveContext($server);
-        $channel = $this->channels->resolve($context['source'], $context['variables']);
+        $evaluation = $this->evaluate($server);
+        $channel = $evaluation['result']['channel']
+            ?? $this->channels->resolve($evaluation['source'], $evaluation['variables']);
         if ($channel === null) {
             throw ValidationException::withMessages([
                 'channel' => [__('ui.server.software.channel.unsupported')],
@@ -131,7 +134,7 @@ class SoftwareUpdateService
                 'software_update' => true,
                 'software_channel' => true,
                 'channel' => $option['value'],
-                'provider' => $context['source']['provider'],
+                'provider' => $evaluation['source']['provider'],
                 'egg_id' => $server->egg_id,
                 'variables' => [$channel['variable']],
             ],
@@ -214,23 +217,6 @@ class SoftwareUpdateService
             'message' => $message,
             'operation_id' => $operation->operation_id,
             'status' => 'pending',
-        ];
-    }
-
-    /**
-     * @return array{source: array<string, mixed>, variables: array<string, string>}
-     */
-    protected function resolveContext(Server $server): array
-    {
-        $server->loadMissing(['egg.variables', 'node']);
-
-        /** @var \Pterodactyl\Models\Egg $egg */
-        $egg = $server->egg;
-        $variables = $this->serverVariables($server);
-
-        return [
-            'source' => $this->resolver->resolve($egg, $variables),
-            'variables' => $variables,
         ];
     }
 

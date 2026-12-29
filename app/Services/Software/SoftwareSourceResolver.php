@@ -46,6 +46,7 @@ class SoftwareSourceResolver
                     'build' => null,
                     'build_type' => null,
                     'app_id' => $this->firstPresent($present, ['SRCDS_APPID', 'STEAMCMD_APPID', 'APPID']),
+                    'branch' => $this->firstPresent($present, ['SRCDS_BETAID', 'STEAMCMD_BETAID', 'BETAID']),
                 ],
             ]);
         }
@@ -205,6 +206,7 @@ class SoftwareSourceResolver
                 'build' => null,
                 'build_type' => null,
                 'app_id' => null,
+                'branch' => null,
             ],
         ], $extra);
     }

@@ -6,6 +6,7 @@ import {
     changeSoftwareChannel,
     dismissSoftwareUpdate,
     getSoftwareUpdateStatus,
+    type SoftwareUpdateChannelOption,
     updateSoftware,
 } from '@/api/server/softwareUpdate';
 import useSoftwareUpdateStatus from '@/api/swr/getSoftwareUpdateStatus';
@@ -75,6 +76,7 @@ const SoftwareUpdateNotice = ({
     const updateAvailable = status?.update_available === true;
     const upToDate = status?.update_available === false;
     const channel = status?.channel ?? null;
+    const [channelSelection, setChannelSelection] = useState<string | null>(null);
     const channelOptionLabel = (label: string) => {
         const labels: Record<string, string> = {
             stable: t('ui.server.software.channel.options.stable'),
@@ -86,15 +88,19 @@ const SoftwareUpdateNotice = ({
 
         return labels[label] ?? label;
     };
+    const channelOptionText = (option: SoftwareUpdateChannelOption) =>
+        option.display || channelOptionLabel(option.label);
+    const channelCurrentOption = channel?.options.find((option) => option.value === channel.current) ?? null;
     const channelCurrentLabel = channel
-        ? channel.current
-            ? channelOptionLabel(channel.current)
+        ? channelCurrentOption
+            ? channelOptionText(channelCurrentOption)
             : channel.current_value
               ? t('ui.server.software.channel.current_custom', { version: channel.current_value })
-              : channelOptionLabel(channel.options[0]?.label ?? 'stable')
+              : channelOptionText(channel.options[0] ?? { value: '', label: 'stable' })
         : '';
     const channelTargetOption = channel?.options.find((option) => option.value === channelTarget) ?? null;
-    const channelTargetLabel = channelTargetOption ? channelOptionLabel(channelTargetOption.label) : '';
+    const channelTargetLabel = channelTargetOption ? channelOptionText(channelTargetOption) : '';
+    const channelSelectionOption = channel?.options.find((option) => option.value === channelSelection) ?? null;
 
     const handleCheck = async () => {
         if (rateLimitSeconds > 0) {
@@ -291,23 +297,62 @@ const SoftwareUpdateNotice = ({
                             </div>
                         </div>
                         <div className='flex flex-col sm:flex-row gap-2 flex-shrink-0 w-full sm:w-auto'>
-                            {channel.options.map((option) => {
-                                const isCurrent = channel.current === option.value;
-                                return (
+                            {channel.options.length > 4 ? (
+                                <>
+                                    <select
+                                        value={channelSelection ?? channel.current ?? '__current__'}
+                                        onChange={(event) => setChannelSelection(event.target.value)}
+                                        disabled={!canUpdate || channelSubmitting}
+                                        className='h-10 rounded-lg border border-mocha-300 bg-mocha-400 px-3 text-sm text-cream-100'
+                                    >
+                                        {channel.current === null && (
+                                            <option value='__current__' disabled>
+                                                {channelCurrentLabel}
+                                            </option>
+                                        )}
+                                        {channel.options.map((option) => (
+                                            <option key={option.value} value={option.value}>
+                                                {channelOptionText(option)}
+                                            </option>
+                                        ))}
+                                    </select>
                                     <Button
-                                        key={option.value}
-                                        variant={isCurrent ? 'default' : 'secondary'}
+                                        variant='secondary'
                                         className='w-full sm:w-auto'
-                                        disabled={isCurrent || !canUpdate || channelSubmitting}
+                                        disabled={
+                                            !canUpdate ||
+                                            channelSubmitting ||
+                                            !channelSelectionOption ||
+                                            channelSelection === channel.current
+                                        }
                                         onClick={() => {
+                                            if (channelSelection === null) return;
                                             setChannelShouldBackup(false);
-                                            setChannelTarget(option.value);
+                                            setChannelTarget(channelSelection);
                                         }}
                                     >
-                                        {channelOptionLabel(option.label)}
+                                        {t('ui.server.software.channel.apply_button')}
                                     </Button>
-                                );
-                            })}
+                                </>
+                            ) : (
+                                channel.options.map((option) => {
+                                    const isCurrent = channel.current === option.value;
+                                    return (
+                                        <Button
+                                            key={option.value}
+                                            variant={isCurrent ? 'default' : 'secondary'}
+                                            className='w-full sm:w-auto'
+                                            disabled={isCurrent || !canUpdate || channelSubmitting}
+                                            onClick={() => {
+                                                setChannelShouldBackup(false);
+                                                setChannelTarget(option.value);
+                                            }}
+                                        >
+                                            {channelOptionText(option)}
+                                        </Button>
+                                    );
+                                })
+                            )}
                         </div>
                     </div>
                     {!canUpdate && (
