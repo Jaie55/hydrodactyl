@@ -204,6 +204,36 @@ class SoftwareProvidersTest extends TestCase
         $this->assertSame([], $result['variables']);
     }
 
+    public function testSteamProviderReportsWhenSteamCannotCheckAnApp(): void
+    {
+        Http::fake([
+            'https://api.steampowered.com/ISteamApps/UpToDateCheck/v1/*' => Http::response([
+                'response' => ['success' => false, 'error' => "Couldn't get app info for the app specified."],
+            ]),
+        ]);
+
+        $detector = Mockery::mock(SoftwareInstalledVersionDetector::class);
+        $detector->shouldReceive('detectSteamBuild')->once()->andReturn('10105838');
+
+        $result = (new SteamProvider())->check(
+            new Egg(),
+            new Server(),
+            [
+                'provider' => 'steam',
+                'label' => 'Project Zomboid',
+                'app_id' => 380870,
+                'variables' => ['version' => null, 'build' => null, 'build_type' => null, 'app_id' => 'SRCDS_APPID'],
+            ],
+            ['SRCDS_APPID' => '380870'],
+            $detector,
+        );
+
+        $this->assertSame('10105838', $result['installed_version']);
+        $this->assertNull($result['update_available']);
+        $this->assertSame(__('ui.server.software.update.steam_check_unavailable'), $result['message']);
+        $this->assertTrue($result['can_update']);
+    }
+
     public function testGithubProviderFallsBackToDetectedFileVersion(): void
     {
         Http::fake([

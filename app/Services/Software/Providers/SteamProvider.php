@@ -46,17 +46,26 @@ class SteamProvider extends AbstractSoftwareProvider
         if (!is_bool($upToDate)) {
             return $this->result($source, [
                 'installed_version' => $build,
+                'installed_build' => null,
+                'latest_version' => null,
+                'latest_build' => null,
+                'update_available' => null,
                 'can_update' => true,
-                'message' => __('ui.server.software.update.steam_unknown_build'),
+                'message' => __('ui.server.software.update.steam_check_unavailable'),
+                'variables' => [],
             ]);
         }
 
         $updateAvailable = !$upToDate;
+        $requiredVersion = $response['required_version'] ?? null;
+        $latestVersion = is_scalar($requiredVersion) && (string) $requiredVersion !== ''
+            ? (string) $requiredVersion
+            : null;
 
         return $this->result($source, [
             'installed_version' => $build,
             'installed_build' => null,
-            'latest_version' => null,
+            'latest_version' => $latestVersion,
             'latest_build' => null,
             'update_available' => $updateAvailable,
             'can_update' => true,
