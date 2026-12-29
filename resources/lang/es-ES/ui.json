@@ -4718,13 +4718,12 @@
                 "backup_name": "Copia de seguridad por cambio de software",
                 "clear_search": "Borrar búsqueda",
                 "channel": {
-                    "apply_button": "Cambiar",
                     "change_button": "Cambiar a {channel}",
                     "confirm_button": "Cambiar canal",
                     "confirm_title": "¿Cambiar canal de versiones?",
                     "current": "Canal actual",
                     "current_custom": "Versión personalizada: {version}",
-                    "description": "Cambia entre la versión estable y la experimental o snapshot. El servidor se reinstalará manteniendo tus datos.",
+                    "description": "Cambia entre los canales o ramas de versión disponibles. El servidor se reinstalará manteniendo tus datos.",
                     "invalid": "El canal seleccionado no es válido para este software.",
                     "modal_warning": "El servidor se detendrá y se reinstalará con el canal de versión seleccionado.",
                     "options": {
