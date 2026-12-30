@@ -135,6 +135,36 @@ class SoftwareProvidersTest extends TestCase
         $this->assertSame(['VANILLA_VERSION' => 'snapshot'], $result['variables']);
     }
 
+    public function testMojangProviderInfersSnapshotChannelFromExactSnapshotVersion(): void
+    {
+        Http::fake([
+            'https://launchermeta.mojang.com/mc/game/version_manifest.json' => Http::response([
+                'latest' => ['release' => '1.21.4', 'snapshot' => '26w02a'],
+            ]),
+        ]);
+
+        $detector = Mockery::mock(SoftwareInstalledVersionDetector::class);
+        $detector->shouldReceive('detectMinecraft')
+            ->once()
+            ->andReturn(['version' => '26w01a', 'build' => null]);
+
+        $result = (new MojangProvider())->check(
+            new Egg(),
+            new Server(),
+            [
+                'provider' => 'vanilla',
+                'label' => 'Vanilla Minecraft',
+                'variables' => ['version' => 'VANILLA_VERSION', 'build' => null, 'build_type' => null],
+            ],
+            ['VANILLA_VERSION' => '26w01a'],
+            $detector,
+        );
+
+        $this->assertSame('26w02a', $result['latest_version']);
+        $this->assertTrue($result['update_available']);
+        $this->assertSame(['VANILLA_VERSION' => 'snapshot'], $result['variables']);
+    }
+
     public function testForgeProviderResolvesPromotedBuildAndPreservesMcPrefix(): void
     {
         Http::fake([

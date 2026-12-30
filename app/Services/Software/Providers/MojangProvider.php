@@ -4,6 +4,7 @@ namespace Pterodactyl\Services\Software\Providers;
 
 use Pterodactyl\Models\Egg;
 use Pterodactyl\Models\Server;
+use Pterodactyl\Services\Software\SoftwareChannelResolver;
 use Pterodactyl\Services\Software\SoftwareInstalledVersionDetector;
 
 class MojangProvider extends AbstractSoftwareProvider
@@ -17,8 +18,8 @@ class MojangProvider extends AbstractSoftwareProvider
     ): array {
         $manifest = $this->getJson('https://launchermeta.mojang.com/mc/game/version_manifest.json', 600);
         $versionVariable = $source['variables']['version'] ?? null;
-        $snapshot = $versionVariable
-            && strtolower(trim((string) ($variables[$versionVariable] ?? ''))) === 'snapshot';
+        $rawVersion = $versionVariable ? trim((string) ($variables[$versionVariable] ?? '')) : '';
+        $snapshot = SoftwareChannelResolver::minecraftChannel($rawVersion) === 'snapshot';
         $latestVersion = is_string($manifest['latest'][$snapshot ? 'snapshot' : 'release'] ?? null)
             ? $manifest['latest'][$snapshot ? 'snapshot' : 'release']
             : null;
@@ -53,6 +54,6 @@ class MojangProvider extends AbstractSoftwareProvider
 
     protected function isSnapshot(string $version): bool
     {
-        return (bool) preg_match('/^\d{2}w\d{2}[a-z]$/i', trim($version));
+        return SoftwareChannelResolver::minecraftChannel($version) === 'snapshot';
     }
 }

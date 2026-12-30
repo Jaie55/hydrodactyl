@@ -27,11 +27,25 @@ class SoftwareChannelResolverTest extends TestCase
         ], ['VANILLA_VERSION' => '1.21.4']);
 
         $this->assertNotNull($vanilla);
-        $this->assertNull($vanilla['current']);
+        $this->assertSame('latest', $vanilla['current']);
         $this->assertSame('1.21.4', $vanilla['current_value']);
         $this->assertSame('snapshot', $resolver->option($vanilla, 'snapshot')['value']);
         $this->assertNotNull($resolver->option(['options' => [['value' => '', 'label' => 'stable']]], ''));
         $this->assertNull($resolver->option($vanilla, 'not-a-channel'));
+
+        $snapshot = $resolver->resolve([
+            'provider' => 'vanilla',
+            'variables' => ['version' => 'VANILLA_VERSION'],
+        ], ['VANILLA_VERSION' => '26.4.1-rc-4']);
+        $this->assertNotNull($snapshot);
+        $this->assertSame('snapshot', $snapshot['current']);
+
+        $unknown = $resolver->resolve([
+            'provider' => 'vanilla',
+            'variables' => ['version' => 'VANILLA_VERSION'],
+        ], ['VANILLA_VERSION' => 'not-a-version']);
+        $this->assertNotNull($unknown);
+        $this->assertNull($unknown['current']);
 
         $this->assertNull($resolver->resolve([
             'provider' => 'papermc',

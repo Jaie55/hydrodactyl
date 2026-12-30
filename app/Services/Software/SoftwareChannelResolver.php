@@ -64,6 +64,8 @@ class SoftwareChannelResolver
         }
         if ($raw === '') {
             $current = $options[0]['value'];
+        } elseif ($current === null && in_array($provider, ['vanilla', 'fabric', 'quilt'], true)) {
+            $current = self::minecraftChannel($raw);
         }
 
         return [
@@ -72,6 +74,37 @@ class SoftwareChannelResolver
             'current_value' => $raw,
             'options' => $options,
         ];
+    }
+
+    /**
+     * Resolve the Minecraft release channel represented by a version value.
+     * Concrete releases belong to the stable channel and concrete snapshots
+     * (weekly snapshots, pre-releases and release candidates) to snapshot.
+     */
+    public static function minecraftChannel(string $value): ?string
+    {
+        $value = strtolower(trim($value));
+        if ($value === '') {
+            return null;
+        }
+        if ($value === 'latest') {
+            return 'latest';
+        }
+        if ($value === 'snapshot') {
+            return 'snapshot';
+        }
+        if (preg_match('/^\d+(?:\.\d+)*$/', $value)) {
+            return 'latest';
+        }
+        if (
+            preg_match('/^\d{2}w\d{2}[a-z]+$/', $value)
+            || preg_match('/^[ab]\d+(?:\.\d+)+[a-z]?$/', $value)
+            || preg_match('/^\d+(?:\.\d+)*-(?:pre|rc|snapshot)(?:-?\d+)?$/', $value)
+        ) {
+            return 'snapshot';
+        }
+
+        return null;
     }
 
     /**

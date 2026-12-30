@@ -57,6 +57,7 @@ class SoftwareUpdateServiceTest extends ClientApiIntegrationTestCase
         $this->assertTrue($status['update_available']);
         $this->assertTrue($status['can_update']);
         $this->assertFalse($status['dismissed']);
+        $this->assertSame('latest', $status['channel']['current'] ?? null);
     }
 
     public function testDismissHidesTheCurrentUpdateUntilNewerVersionAppears(): void

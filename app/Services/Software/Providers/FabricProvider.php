@@ -4,6 +4,7 @@ namespace Pterodactyl\Services\Software\Providers;
 
 use Pterodactyl\Models\Egg;
 use Pterodactyl\Models\Server;
+use Pterodactyl\Services\Software\SoftwareChannelResolver;
 use Pterodactyl\Services\Software\SoftwareInstalledVersionDetector;
 
 /**
@@ -26,8 +27,8 @@ class FabricProvider extends AbstractSoftwareProvider
         $loaderData = $this->getJson($base . '/versions/loader', 600);
 
         $versionVariable = $source['variables']['version'] ?? null;
-        $snapshot = $versionVariable
-            && strtolower(trim((string) ($variables[$versionVariable] ?? ''))) === 'snapshot';
+        $rawVersion = $versionVariable ? trim((string) ($variables[$versionVariable] ?? '')) : '';
+        $snapshot = SoftwareChannelResolver::minecraftChannel($rawVersion) === 'snapshot';
         $latestGame = $this->firstGame($gameData, $snapshot);
         $latestLoader = $this->firstStable($loaderData);
 
