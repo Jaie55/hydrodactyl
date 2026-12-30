@@ -337,6 +337,7 @@ class SoftwareUpdateService
     {
         $variables = [];
         foreach ($server->variables()->get() as $variable) {
+            /** @var \Pterodactyl\Models\EggVariable $variable */
             $value = $variable->server_value ?? $variable->default_value ?? '';
             $variables[$variable->env_variable] = (string) $value;
         }
@@ -354,7 +355,7 @@ class SoftwareUpdateService
         $environment = $this->serverVariables($server);
 
         foreach ($providerVariables as $key => $value) {
-            if (!is_string($key) || !is_scalar($value)) {
+            if (!is_scalar($value)) {
                 continue;
             }
             if (!array_key_exists($key, $environment)) {

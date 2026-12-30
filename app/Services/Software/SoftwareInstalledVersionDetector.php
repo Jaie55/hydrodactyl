@@ -305,7 +305,11 @@ class SoftwareInstalledVersionDetector
 
     protected function repository(Server $server): WingsFileRepository|ElytraFileRepository|CalagopusFileRepository
     {
-        return match (strtolower((string) ($server->node?->daemonType ?? 'wings'))) {
+        /** @var \Pterodactyl\Models\Node|null $node */
+        $node = $server->node;
+        $type = $node ? strtolower((string) $node->daemonType) : 'wings';
+
+        return match ($type) {
             'elytra' => $this->elytra,
             'calagopus' => $this->calagopus,
             default => $this->wings,

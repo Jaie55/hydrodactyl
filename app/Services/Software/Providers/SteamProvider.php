@@ -40,11 +40,11 @@ class SteamProvider extends AbstractSoftwareProvider
         $branches = $this->branches($appId);
         $branch = null;
         if ($branches !== []) {
-            if (is_array($branches[$selectedBranch] ?? null)) {
+            if (isset($branches[$selectedBranch])) {
                 $branch = $branches[$selectedBranch];
             } else {
                 foreach ($branches as $key => $info) {
-                    if (strcasecmp((string) $key, $selectedBranch) === 0 && is_array($info)) {
+                    if (strcasecmp((string) $key, $selectedBranch) === 0) {
                         $branch = $info;
                         $selectedBranch = (string) $key;
                         break;
@@ -213,9 +213,7 @@ class SteamProvider extends AbstractSoftwareProvider
 
         $result = [];
         foreach ($branches as $key => $info) {
-            if (is_array($info)) {
-                $result[(string) $key] = $info;
-            }
+            $result[(string) $key] = $info;
         }
 
         return $result;
@@ -233,7 +231,7 @@ class SteamProvider extends AbstractSoftwareProvider
 
         foreach ($branches as $key => $info) {
             $key = (string) $key;
-            if (!is_array($info) || !is_scalar($info['buildid'] ?? null)) {
+            if (!is_scalar($info['buildid'] ?? null)) {
                 continue;
             }
             if (!preg_match('/^[A-Za-z0-9_.-]+$/', $key)) {

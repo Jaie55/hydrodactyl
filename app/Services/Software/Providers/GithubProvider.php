@@ -76,9 +76,12 @@ class GithubProvider extends AbstractSoftwareProvider
             // Repository may only publish tags, fall through.
         }
 
-        $tags = $this->getJson('https://api.github.com/repos/' . $repo . '/tags?per_page=1', 1800);
-        $first = is_array($tags) ? ($tags[0] ?? null) : null;
-        $name = is_array($first) ? ($first['name'] ?? null) : null;
+        $tags = array_values($this->getJson('https://api.github.com/repos/' . $repo . '/tags?per_page=1', 1800));
+        $first = $tags[0] ?? null;
+        if (!is_array($first)) {
+            return null;
+        }
+        $name = $first['name'] ?? null;
 
         return is_string($name) && $name !== '' ? $name : null;
     }

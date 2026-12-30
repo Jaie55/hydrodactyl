@@ -427,7 +427,7 @@ class SoftwareSourceResolver
     {
         $replacements = [];
         foreach ($context as $key => $value) {
-            if (!is_string($key) || !is_scalar($value)) {
+            if (!is_scalar($value)) {
                 continue;
             }
             $stringValue = trim((string) $value, " \t\n\r\0\x0B\"'");
