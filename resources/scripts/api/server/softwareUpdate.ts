@@ -32,8 +32,9 @@ export interface SoftwareUpdateStatus {
 
 export interface SoftwareUpdateQueued {
     message: string;
-    operation_id: string;
+    operation_id: string | null;
     status: string;
+    reinstalled?: boolean;
 }
 
 export const getSoftwareUpdateStatus = async (uuid: string, refresh = false): Promise<SoftwareUpdateStatus> => {

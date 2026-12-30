@@ -156,7 +156,11 @@ const SoftwareUpdateNotice = ({
             setConfirmOpen(false);
             setShouldBackup(false);
             toast.success(response.message || t('ui.server.software.update.operation_queued'));
-            onUpdateStarted(response.operation_id);
+            if (response.operation_id) {
+                onUpdateStarted(response.operation_id);
+            } else {
+                await mutate();
+            }
         } catch (error) {
             console.error('Failed to queue software update:', error);
             toast.error(httpErrorToHuman(error as Error));
@@ -173,9 +177,14 @@ const SoftwareUpdateNotice = ({
                 should_backup: channelShouldBackup,
             });
             setChannelTarget(null);
+            setChannelSelection(null);
             setChannelShouldBackup(false);
             toast.success(response.message || t('ui.server.software.channel.queued'));
-            onUpdateStarted(response.operation_id);
+            if (response.operation_id) {
+                onUpdateStarted(response.operation_id);
+            } else {
+                await mutate();
+            }
         } catch (error) {
             console.error('Failed to queue software channel change:', error);
             toast.error(httpErrorToHuman(error as Error));
