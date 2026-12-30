@@ -237,7 +237,7 @@ const SoftwareUpdateNotice = ({
                             <div className='flex flex-col sm:flex-row gap-2 flex-shrink-0 w-full sm:w-auto'>
                                 {!upToDate && status.can_update && canUpdate && (
                                     <Button
-                                        className='w-full sm:w-auto gap-2'
+                                        className='w-full sm:w-56 gap-2'
                                         onClick={() => setConfirmOpen(true)}
                                         disabled={submitting}
                                     >
@@ -248,7 +248,7 @@ const SoftwareUpdateNotice = ({
                                 <Button
                                     variant='secondary'
                                     className={cn(
-                                        'w-full sm:w-auto gap-2 border-cream-400/25 text-cream-100',
+                                        'w-full sm:w-56 gap-2 border-cream-400/25 text-cream-100',
                                         rateLimitSeconds > 0 && 'cursor-not-allowed opacity-60',
                                     )}
                                     aria-disabled={rateLimitSeconds > 0 || checking}
@@ -267,7 +267,7 @@ const SoftwareUpdateNotice = ({
                                 {!upToDate && !status.dismissed && (
                                     <Button
                                         variant='destructive'
-                                        className='w-full sm:w-auto gap-2'
+                                        className='w-full sm:w-56 gap-2'
                                         onClick={handleDismiss}
                                         disabled={dismissing}
                                     >
