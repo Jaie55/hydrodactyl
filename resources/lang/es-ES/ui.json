@@ -4872,7 +4872,6 @@
                     "steam_branch_unavailable": "No se pudo leer la información de la rama de Steam :branch.",
                     "steam_check_unavailable": "Steam no ofrece información de actualización para esta aplicación. Puedes reinstalar el huevo para actualizarla.",
                     "steam_unknown_build": "No se pudo leer la build instalada de Steam. Puedes reinstalar el huevo para actualizarlo.",
-                    "steam_update_available": "Hay una build nueva de Steam disponible.",
                     "title": "Actualizaciones de software",
                     "unknown_source": "No se pudo determinar desde dónde descarga el software este huevo. Aun así puedes reinstalarlo para actualizarlo.",
                     "unknown_version": "Desconocida",

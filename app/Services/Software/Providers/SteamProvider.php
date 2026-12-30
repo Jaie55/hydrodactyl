@@ -81,7 +81,7 @@ class SteamProvider extends AbstractSoftwareProvider
                 'latest_build' => null,
                 'update_available' => $updateAvailable,
                 'can_update' => true,
-                'message' => $updateAvailable ? __('ui.server.software.update.steam_update_available') : null,
+                'message' => null,
                 'variables' => [],
                 'channel' => $channel,
             ]);
@@ -162,7 +162,7 @@ class SteamProvider extends AbstractSoftwareProvider
             'latest_build' => null,
             'update_available' => $updateAvailable,
             'can_update' => true,
-            'message' => $updateAvailable ? __('ui.server.software.update.steam_update_available') : null,
+            'message' => null,
             'variables' => [],
             'channel' => $channel,
         ]);

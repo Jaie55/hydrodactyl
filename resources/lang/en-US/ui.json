@@ -4978,7 +4978,6 @@
                     "steam_branch_unavailable": "Could not read Steam branch information for :branch.",
                     "steam_check_unavailable": "Steam does not provide update information for this app. You can reinstall the egg to update it.",
                     "steam_unknown_build": "Could not read the installed Steam build. You can reinstall the egg to update.",
-                    "steam_update_available": "A newer Steam build is available.",
                     "title": "Software Updates",
                     "unknown_source": "Could not determine where this egg downloads its software from. You can still reinstall it to update.",
                     "unknown_version": "Unknown",
