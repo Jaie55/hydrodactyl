@@ -1,4 +1,4 @@
-import { ArrowRotateRight, CircleArrowUp, CircleInfo, Magnifier, Xmark } from '@gravity-ui/icons';
+import { ArrowRotateRight, CircleArrowUp, CircleInfo, Xmark } from '@gravity-ui/icons';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { httpErrorToHuman } from '@/api/http';
@@ -248,14 +248,18 @@ const SoftwareUpdateNotice = ({
                                 <Button
                                     variant='secondary'
                                     className={cn(
-                                        'w-full sm:w-auto gap-2',
+                                        'w-full sm:w-auto gap-2 border-cream-400/25 text-cream-100',
                                         rateLimitSeconds > 0 && 'cursor-not-allowed opacity-60',
                                     )}
                                     aria-disabled={rateLimitSeconds > 0 || checking}
                                     onClick={handleCheck}
                                     disabled={checking}
                                 >
-                                    <Magnifier width={16} height={16} fill='currentColor' />
+                                    {checking ? (
+                                        <Spinner size='small' />
+                                    ) : (
+                                        <ArrowRotateRight width={16} height={16} fill='currentColor' />
+                                    )}
                                     {checking
                                         ? t('ui.server.software.update.checking')
                                         : t('ui.server.software.update.check_button')}
