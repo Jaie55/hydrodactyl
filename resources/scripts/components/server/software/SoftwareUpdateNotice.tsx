@@ -1,4 +1,4 @@
-import { ArrowRotateRight, CircleInfo } from '@gravity-ui/icons';
+import { ArrowRotateRight, CircleArrowUp, CircleInfo, Magnifier, Xmark } from '@gravity-ui/icons';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { httpErrorToHuman } from '@/api/http';
@@ -237,23 +237,25 @@ const SoftwareUpdateNotice = ({
                             <div className='flex flex-col sm:flex-row gap-2 flex-shrink-0 w-full sm:w-auto'>
                                 {!upToDate && status.can_update && canUpdate && (
                                     <Button
-                                        className='w-full sm:w-auto'
+                                        className='w-full sm:w-auto gap-2'
                                         onClick={() => setConfirmOpen(true)}
                                         disabled={submitting}
                                     >
+                                        <CircleArrowUp width={16} height={16} fill='currentColor' />
                                         {t('ui.server.software.update.update_button')}
                                     </Button>
                                 )}
                                 <Button
                                     variant='secondary'
                                     className={cn(
-                                        'w-full sm:w-auto',
+                                        'w-full sm:w-auto gap-2',
                                         rateLimitSeconds > 0 && 'cursor-not-allowed opacity-60',
                                     )}
                                     aria-disabled={rateLimitSeconds > 0 || checking}
                                     onClick={handleCheck}
                                     disabled={checking}
                                 >
+                                    <Magnifier width={16} height={16} fill='currentColor' />
                                     {checking
                                         ? t('ui.server.software.update.checking')
                                         : t('ui.server.software.update.check_button')}
@@ -261,11 +263,15 @@ const SoftwareUpdateNotice = ({
                                 {!upToDate && !status.dismissed && (
                                     <Button
                                         variant='destructive'
-                                        className='w-full sm:w-auto'
+                                        className='w-full sm:w-auto gap-2'
                                         onClick={handleDismiss}
                                         disabled={dismissing}
                                     >
-                                        {dismissing && <Spinner size='small' />}
+                                        {dismissing ? (
+                                            <Spinner size='small' />
+                                        ) : (
+                                            <Xmark width={16} height={16} fill='currentColor' />
+                                        )}
                                         {t('ui.server.software.update.dismiss_button')}
                                     </Button>
                                 )}
