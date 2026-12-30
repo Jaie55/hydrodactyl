@@ -178,7 +178,7 @@ class SoftwareInstalledVersionDetectorTest extends TestCase
         $installed = $detector->detectMinecraft($server, [
             'provider' => 'fabric',
             'variables' => ['version' => 'MC_VERSION', 'build' => 'LOADER_VERSION'],
-        ], ['MC_VERSION' => 'latest', 'LOADER_VERSION' => '0.16.10']);
+        ], ['MC_VERSION' => '26.1', 'LOADER_VERSION' => '0.16.10']);
 
         $this->assertSame('26.2', $installed['version']);
         $this->assertSame('0.16.10', $installed['build']);
@@ -220,7 +220,7 @@ class SoftwareInstalledVersionDetectorTest extends TestCase
             'provider' => 'vanilla',
             'variables' => ['version' => 'VANILLA_VERSION', 'build' => null],
         ];
-        $variables = ['VANILLA_VERSION' => 'latest', 'SERVER_JARFILE' => 'server.jar'];
+        $variables = ['VANILLA_VERSION' => '26.3', 'SERVER_JARFILE' => 'server.jar'];
 
         $installed = $detector->detectMinecraft($server, $source, $variables);
         $this->assertSame('26.4.1', $installed['version']);

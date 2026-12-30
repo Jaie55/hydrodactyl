@@ -36,24 +36,21 @@ class SoftwareInstalledVersionDetector
         $versionVar = $source['variables']['version'] ?? null;
         $buildVar = $source['variables']['build'] ?? null;
 
-        $version = $versionVar ? $this->concrete($variables[$versionVar] ?? null) : null;
-        $build = $buildVar ? $this->concrete($variables[$buildVar] ?? null) : null;
+        $markers = $this->readMinecraftMarkers($server);
+        $version = $markers['version'];
+        $build = $markers['build'];
+
+        $provider = (string) ($source['provider'] ?? '');
+        if ($version === null && in_array($provider, ['vanilla', 'fabric', 'quilt', 'papermc', 'purpur'], true)) {
+            $version = $this->detectMinecraftVersionFromFiles($server, $variables);
+        }
+
+        $version ??= $versionVar ? $this->concrete($variables[$versionVar] ?? null) : null;
+        $build ??= $buildVar ? $this->concrete($variables[$buildVar] ?? null) : null;
 
         // Forge variables sometimes carry the full artifact version (1.20.1-47.4.22).
-        if ($build !== null && preg_match('/^(\d+\.\d+(?:\.\d+)?)-(.+)$/', $build, $matches)) {
-            if ($version === null) {
-                $version = $matches[1];
-            }
-        }
-
-        if ($version === null || $build === null) {
-            $markers = $this->readMinecraftMarkers($server);
-            $version ??= $markers['version'];
-            $build ??= $markers['build'];
-        }
-
-        if ($version === null) {
-            $version = $this->detectMinecraftVersionFromFiles($server, $variables);
+        if ($version === null && $build !== null && preg_match('/^(\d+\.\d+(?:\.\d+)?)-(.+)$/', $build, $matches)) {
+            $version = $matches[1];
         }
 
         return [
