@@ -76,6 +76,7 @@ const SoftwareUpdateNotice = ({
     const latestDisplay = status ? joinVersion(status.latest_version, status.latest_build) : null;
     const updateAvailable = status?.update_available === true;
     const upToDate = status?.update_available === false;
+    const canApplyUpdate = status?.can_apply !== false;
     const UpdateStatusIcon = updateAvailable ? CircleArrowUp : upToDate ? CircleCheck : CircleInfo;
     const hasVersionInfo = installedDisplay !== null || latestDisplay !== null;
     const channel = status?.channel ?? null;
@@ -240,7 +241,7 @@ const SoftwareUpdateNotice = ({
                                 </div>
                             </div>
                             <div className='flex flex-col sm:flex-row gap-2 flex-shrink-0 w-full sm:w-auto'>
-                                {!upToDate && status.can_update && canUpdate && (
+                                {!upToDate && status.can_update && canApplyUpdate && canUpdate && (
                                     <Button
                                         className='w-full sm:w-56 gap-2'
                                         onClick={() => setConfirmOpen(true)}

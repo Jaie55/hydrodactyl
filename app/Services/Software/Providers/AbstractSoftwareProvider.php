@@ -175,6 +175,8 @@ abstract class AbstractSoftwareProvider implements SoftwareUpdateProvider
             'latest_build' => null,
             'update_available' => null,
             'can_update' => true,
+            'can_apply' => true,
+            'target_image' => null,
             'message' => null,
             'variables' => [],
         ], $fields);

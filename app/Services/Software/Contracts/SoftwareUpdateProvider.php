@@ -13,7 +13,8 @@ interface SoftwareUpdateProvider
      *
      * Implementations return a normalized array with the following keys:
      * provider, label, installed_version, installed_build, latest_version,
-     * latest_build, update_available (?bool), can_update (bool), message (?string),
+     * latest_build, update_available (?bool), can_update (bool), can_apply (bool),
+     * target_image (?string), message (?string),
      * variables (array<string, string> of environment overrides to apply).
      *
      * @param array<string, mixed> $source

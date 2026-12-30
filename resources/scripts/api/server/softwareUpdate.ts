@@ -22,6 +22,8 @@ export interface SoftwareUpdateStatus {
     latest_build: string | null;
     update_available: boolean | null;
     can_update: boolean;
+    can_apply?: boolean;
+    target_image?: string | null;
     dismissed: boolean;
     message: string | null;
     channel?: SoftwareUpdateChannel | null;

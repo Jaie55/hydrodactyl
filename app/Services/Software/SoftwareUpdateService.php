@@ -67,7 +67,23 @@ class SoftwareUpdateService
         $this->stateValidation->validateCanAcceptOperation($server, 'software_update');
 
         $evaluation = $this->evaluate($server);
-        $environment = $this->environmentForUpdate($server, $evaluation['result']['variables']);
+        $result = $evaluation['result'];
+        if (($result['can_apply'] ?? true) === false) {
+            throw ValidationException::withMessages([
+                'software' => [
+                    is_string($result['message'] ?? null) && $result['message'] !== ''
+                        ? $result['message']
+                        : __('ui.server.software.update.image_unavailable', [
+                            'version' => is_scalar($result['latest_version'] ?? null) ? (string) $result['latest_version'] : '',
+                        ]),
+                ],
+            ]);
+        }
+
+        $environment = $this->environmentForUpdate($server, $result['variables']);
+        $targetImage = is_string($result['target_image'] ?? null) && $result['target_image'] !== ''
+            ? $result['target_image']
+            : null;
 
         $this->authorizeChange($server, $user, $environment, $shouldBackup);
         if ($shouldBackup && (int) $server->backup_limit === 0) {
@@ -81,11 +97,14 @@ class SoftwareUpdateService
             $shouldBackup,
             [
                 'software_update' => true,
-                'provider' => $evaluation['result']['provider'],
+                'provider' => $result['provider'],
+                'strategy' => $evaluation['source']['update_strategy'] ?? 'reinstall',
+                'target_image' => $targetImage,
                 'egg_id' => $server->egg_id,
-                'variables' => array_keys($evaluation['result']['variables']),
+                'variables' => array_keys($result['variables']),
             ],
             __('ui.server.software.update.operation_queued'),
+            $targetImage,
         );
     }
 
@@ -135,6 +154,7 @@ class SoftwareUpdateService
                 'software_channel' => true,
                 'channel' => $option['value'],
                 'provider' => $evaluation['source']['provider'],
+                'strategy' => $evaluation['source']['update_strategy'] ?? 'reinstall',
                 'egg_id' => $server->egg_id,
                 'variables' => [$channel['variable']],
             ],
@@ -171,6 +191,7 @@ class SoftwareUpdateService
         bool $shouldBackup,
         array $metadata,
         string $message,
+        ?string $dockerImage = null,
     ): array {
         $server->loadMissing('egg');
         /** @var \Pterodactyl\Models\Egg $egg */
@@ -194,7 +215,7 @@ class SoftwareUpdateService
                 $user,
                 $egg->id,
                 $egg->nest_id,
-                $server->image,
+                $dockerImage ?: $server->image,
                 $server->startup ?: $egg->startup,
                 $environment,
                 $shouldBackup,

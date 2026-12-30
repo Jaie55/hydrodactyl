@@ -359,6 +359,90 @@ class SoftwareProvidersTest extends TestCase
         $this->assertSame('pre-release', $preRelease['channel']['current']);
     }
 
+    public function testGithubProviderResolvesImageUpdateFromCurrentTagAndAvailableTargetImage(): void
+    {
+        Http::fake([
+            'https://api.github.com/repos/acme/image-app/releases/latest' => Http::response([
+                'tag_name' => 'v1.3.0',
+            ]),
+        ]);
+
+        $egg = new Egg();
+        $egg->docker_images = [
+            'Image App 1.2.0' => 'acme/image-app:1.2.0',
+            'Image App 1.3.0' => 'acme/image-app:1.3.0',
+            'Official 1.3.0' => 'registry.example.com/acme/image-app:1.3.0',
+        ];
+        $server = new Server();
+        $server->image = 'acme/image-app:1.2.0';
+
+        $source = [
+            'provider' => 'github',
+            'label' => 'Image App',
+            'repo' => 'acme/image-app',
+            'update_strategy' => 'image',
+            'variables' => ['version' => 'SOFTWARE_VERSION', 'build' => null, 'build_type' => null],
+        ];
+
+        $result = (new GithubProvider())->check(
+            $egg,
+            $server,
+            $source,
+            ['SOFTWARE_VERSION' => '1.2.0'],
+            Mockery::mock(SoftwareInstalledVersionDetector::class),
+        );
+
+        $this->assertSame('1.2.0', $result['installed_version']);
+        $this->assertSame('1.3.0', $result['latest_version']);
+        $this->assertTrue($result['update_available']);
+        $this->assertTrue($result['can_apply']);
+        $this->assertSame('acme/image-app:1.3.0', $result['target_image']);
+        $this->assertSame(['SOFTWARE_VERSION' => '1.3.0'], $result['variables']);
+        $this->assertNull($result['message']);
+    }
+
+    public function testGithubProviderBlocksImageUpdateWhenTargetImageIsMissing(): void
+    {
+        Http::fake([
+            'https://api.github.com/repos/acme/image-app/releases/latest' => Http::response([
+                'tag_name' => 'v1.3.0',
+            ]),
+        ]);
+
+        $egg = new Egg();
+        $egg->docker_images = [
+            'Image App 1.2.0' => 'acme/image-app:1.2.0',
+        ];
+        $server = new Server();
+        $server->image = 'acme/image-app:latest';
+
+        $source = [
+            'provider' => 'github',
+            'label' => 'Image App',
+            'repo' => 'acme/image-app',
+            'update_strategy' => 'image',
+            'variables' => ['version' => 'SOFTWARE_VERSION', 'build' => null, 'build_type' => null],
+        ];
+
+        $result = (new GithubProvider())->check(
+            $egg,
+            $server,
+            $source,
+            ['SOFTWARE_VERSION' => '1.2.0'],
+            Mockery::mock(SoftwareInstalledVersionDetector::class),
+        );
+
+        $this->assertSame('1.2.0', $result['installed_version']);
+        $this->assertSame('1.3.0', $result['latest_version']);
+        $this->assertTrue($result['update_available']);
+        $this->assertFalse($result['can_apply']);
+        $this->assertNull($result['target_image']);
+        $this->assertSame(
+            __('ui.server.software.update.image_unavailable', ['version' => '1.3.0']),
+            $result['message'],
+        );
+    }
+
     public function testGithubProviderFallsBackToDetectedFileVersion(): void
     {
         Http::fake([

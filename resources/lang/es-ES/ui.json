@@ -4849,6 +4849,7 @@
                     "check_failed": "No se pudo comprobar si hay actualizaciones. Aun así puedes reinstalar el huevo para actualizarlo.",
                     "unknown_status": "No se pudo comprobar automáticamente",
                     "check_rate_limited": "Estás buscando actualizaciones demasiado a menudo. Inténtalo de nuevo en :seconds segundos.",
+                    "image_unavailable": "La versión :version está disponible, pero este huevo todavía no tiene una imagen Docker para ella. Créala y añádela a las imágenes del huevo para poder actualizarla automáticamente.",
                     "check_rate_limited_toast": "Estás buscando actualizaciones demasiado rápido. Espera {seconds} segundos.",
                     "checking": "Buscando...",
                     "confirm_button": "Actualizar",

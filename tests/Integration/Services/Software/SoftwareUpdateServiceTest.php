@@ -165,6 +165,53 @@ class SoftwareUpdateServiceTest extends ClientApiIntegrationTestCase
         $service->changeChannel($server->fresh(), $user, 'latest', false);
     }
 
+    public function testImageBasedSoftwareUpdateQueuesTargetImageAndVersionVariable(): void
+    {
+        Cache::flush();
+        Queue::fake();
+        Http::fake([
+            'https://api.github.com/repos/acme/image-app/releases/latest' => Http::response([
+                'tag_name' => 'v1.3.0',
+            ]),
+        ]);
+
+        [$user, $server] = $this->createMinecraftServer(
+            'Image Based App',
+            "#!/bin/sh\necho 'runs from image'\n",
+            [
+                'SOFTWARE_PROVIDER' => 'github',
+                'SOFTWARE_REPO' => 'acme/image-app',
+                'SOFTWARE_UPDATE_STRATEGY' => 'image',
+                'SOFTWARE_VERSION' => '1.2.0',
+            ],
+            [
+                'docker_images' => [
+                    'Image App 1.2.0' => 'acme/image-app:1.2.0',
+                    'Image App 1.3.0' => 'acme/image-app:1.3.0',
+                ],
+            ],
+        );
+        $server->update(['image' => 'acme/image-app:1.2.0']);
+
+        $service = app(SoftwareUpdateService::class);
+        $status = $service->status($server->fresh());
+        $this->assertSame('1.2.0', $status['installed_version']);
+        $this->assertSame('1.3.0', $status['latest_version']);
+        $this->assertTrue($status['update_available']);
+        $this->assertTrue($status['can_apply']);
+        $this->assertSame('acme/image-app:1.3.0', $status['target_image']);
+
+        $result = $service->update($server->fresh(), $user, false);
+        $this->assertSame('pending', $result['status']);
+
+        Queue::assertPushed(ApplyEggChangeJob::class, function (ApplyEggChangeJob $job) use ($server) {
+            return $job->server->id === $server->id
+                && $job->dockerImage === 'acme/image-app:1.3.0'
+                && $job->environment['SOFTWARE_VERSION'] === '1.3.0'
+                && $job->shouldWipe === false;
+        });
+    }
+
     public function testUnknownEggFallsBackToGenericReinstallableUpdate(): void
     {
         [, $server] = $this->createMinecraftServer(
@@ -184,12 +231,12 @@ class SoftwareUpdateServiceTest extends ClientApiIntegrationTestCase
     /**
      * @return array{0: User, 1: Server, 2: Egg}
      */
-    private function createMinecraftServer(string $eggName, string $script, array $variables): array
+    private function createMinecraftServer(string $eggName, string $script, array $variables, array $eggOverrides = []): array
     {
         $nest = Nest::factory()->create();
         $this->nestIds[] = $nest->id;
 
-        $egg = Egg::factory()->for($nest)->create([
+        $egg = Egg::factory()->for($nest)->create(array_merge([
             'name' => $eggName,
             'author' => 'admin@example.com',
             'startup' => 'java -jar server.jar',
@@ -201,7 +248,7 @@ class SoftwareUpdateServiceTest extends ClientApiIntegrationTestCase
             'script_install' => $script,
             'script_entry' => 'bash',
             'script_container' => 'alpine',
-        ]);
+        ], $eggOverrides));
         $this->eggIds[] = $egg->id;
 
         $variablesByName = [];

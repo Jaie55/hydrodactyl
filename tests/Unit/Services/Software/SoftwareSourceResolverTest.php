@@ -229,6 +229,27 @@ class SoftwareSourceResolverTest extends TestCase
         $this->assertSame('Someone/Tool', $source['repo']);
     }
 
+    public function testResolvesExplicitSoftwareMetadataForImageBasedEggs(): void
+    {
+        $egg = $this->makeEgg(
+            'Image Based App',
+            "#!/bin/sh\necho 'runs from image'\n",
+            [
+                'SOFTWARE_PROVIDER' => 'github',
+                'SOFTWARE_REPO' => 'acme/image-app',
+                'SOFTWARE_UPDATE_STRATEGY' => 'image',
+                'SOFTWARE_VERSION' => '1.2.0',
+            ],
+        );
+
+        $source = $this->resolver->resolve($egg);
+
+        $this->assertSame('github', $source['provider']);
+        $this->assertSame('acme/image-app', $source['repo']);
+        $this->assertSame('image', $source['update_strategy']);
+        $this->assertSame('SOFTWARE_VERSION', $source['variables']['version']);
+    }
+
     public function testDetectsVersionVariableUsedByScript(): void
     {
         $egg = $this->makeEgg('TShock', "curl https://api.github.com/repos/Pryaxis/TShock/releases/latest\nif [ -z \"\$TSHOCK_VERSION\" ]; then", [

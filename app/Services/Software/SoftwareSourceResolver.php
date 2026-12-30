@@ -21,6 +21,7 @@ class SoftwareSourceResolver
      *     project: string|null,
      *     repo: string|null,
      *     app_id: int|null,
+     *     update_strategy: string,
      *     variables: array{version: string|null, build: string|null, build_type: string|null}
      * }
      */
@@ -35,6 +36,27 @@ class SoftwareSourceResolver
         $defaults = $egg->variables->pluck('default_value', 'env_variable')->all();
         $merged = array_merge($defaults, $serverVariables);
         $present = array_keys($defaults);
+
+        $explicitProvider = strtolower(trim((string) ($merged['SOFTWARE_PROVIDER'] ?? '')));
+        $explicitRepo = trim((string) ($merged['SOFTWARE_REPO'] ?? ''));
+        $explicitStrategy = strtolower(trim((string) ($merged['SOFTWARE_UPDATE_STRATEGY'] ?? '')));
+        if ($explicitProvider === '' && $explicitRepo !== '') {
+            $explicitProvider = 'github';
+        }
+        if ($explicitProvider !== '') {
+            $hasVersionVariable = array_key_exists('SOFTWARE_VERSION', $defaults)
+                || array_key_exists('SOFTWARE_VERSION', $serverVariables);
+
+            return $this->source($explicitProvider, $name, [
+                'repo' => $explicitProvider === 'github' ? $this->extractGithubRepo($explicitRepo) : null,
+                'update_strategy' => $explicitStrategy === 'image' ? 'image' : 'reinstall',
+                'variables' => [
+                    'version' => $hasVersionVariable ? 'SOFTWARE_VERSION' : null,
+                    'build' => null,
+                    'build_type' => null,
+                ],
+            ]);
+        }
 
         if ($this->looksLikeSteam($scriptLower, $defaults)) {
             $appId = $this->detectSteamAppId($script, $defaults, $merged);
@@ -192,6 +214,7 @@ class SoftwareSourceResolver
      *     project: string|null,
      *     repo: string|null,
      *     app_id: int|null,
+     *     update_strategy: string,
      *     variables: array{version: string|null, build: string|null, build_type: string|null, app_id: string|null}
      * }
      */
@@ -203,6 +226,7 @@ class SoftwareSourceResolver
             'project' => null,
             'repo' => null,
             'app_id' => null,
+            'update_strategy' => 'reinstall',
             'variables' => [
                 'version' => null,
                 'build' => null,
