@@ -41,7 +41,10 @@ class NeoForgeProvider extends AbstractSoftwareProvider
         if ($buildType !== 'latest') {
             $stable = array_values(array_filter(
                 $matching,
-                static fn (string $version): bool => !str_contains($version, '-beta'),
+                static fn (string $version): bool => !preg_match(
+                    '/-(?:alpha|beta|rc|pre|preview|snapshot|dev|nightly)(?:[-_.\d]|$)/i',
+                    $version,
+                ),
             ));
             if ($stable !== []) {
                 $matching = $stable;

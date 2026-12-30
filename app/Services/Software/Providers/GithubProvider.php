@@ -223,21 +223,51 @@ class GithubProvider extends AbstractSoftwareProvider
     {
         try {
             $release = $this->getJson('https://api.github.com/repos/' . $repo . '/releases/latest', 1800);
-            $tag = $release['tag_name'] ?? $release['name'] ?? null;
-            if (is_string($tag) && $tag !== '') {
-                return $tag;
+            if (is_array($release) && empty($release['draft']) && empty($release['prerelease'])) {
+                $tag = $release['tag_name'] ?? $release['name'] ?? null;
+                if (is_string($tag) && $tag !== '' && !$this->isPrereleaseVersion($tag)) {
+                    return $tag;
+                }
             }
         } catch (RuntimeException) {
             // Repository may only publish tags, fall through.
         }
 
-        $tags = array_values($this->getJson('https://api.github.com/repos/' . $repo . '/tags?per_page=1', 1800));
-        $first = $tags[0] ?? null;
-        if (!is_array($first)) {
+        try {
+            $releases = $this->getJson('https://api.github.com/repos/' . $repo . '/releases?per_page=30', 1800);
+            foreach ($releases as $release) {
+                if (!is_array($release) || !empty($release['draft']) || !empty($release['prerelease'])) {
+                    continue;
+                }
+                $tag = $release['tag_name'] ?? $release['name'] ?? null;
+                if (is_string($tag) && $tag !== '' && !$this->isPrereleaseVersion($tag)) {
+                    return $tag;
+                }
+            }
+        } catch (RuntimeException) {
+            // Fall back to repository tags.
+        }
+
+        try {
+            $tags = $this->getJson('https://api.github.com/repos/' . $repo . '/tags?per_page=30', 1800);
+            foreach ($tags as $tag) {
+                $name = is_array($tag) ? ($tag['name'] ?? null) : (is_string($tag) ? $tag : null);
+                if (is_string($name) && $name !== '' && !$this->isPrereleaseVersion($name)) {
+                    return $name;
+                }
+            }
+        } catch (RuntimeException) {
             return null;
         }
-        $name = $first['name'] ?? null;
 
-        return is_string($name) && $name !== '' ? $name : null;
+        return null;
+    }
+
+    protected function isPrereleaseVersion(string $version): bool
+    {
+        return (bool) preg_match(
+            '/(?:^|[-_.])(alpha|beta|rc|pre|preview|snapshot|dev|nightly|canary)(?:[-_.\d]|$)/i',
+            $version,
+        );
     }
 }

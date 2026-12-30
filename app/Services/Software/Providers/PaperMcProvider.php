@@ -23,23 +23,11 @@ class PaperMcProvider extends AbstractSoftwareProvider
         $projectData = $this->getJson('https://fill.papermc.io/v3/projects/' . rawurlencode($project), 600);
 
         $versions = is_array($projectData['versions'] ?? null) ? $projectData['versions'] : [];
-        $latestVersion = $this->latestVersion($versions);
+        [$targetVersion, $latestBuild] = $this->latestStableBuild($project, $versions);
 
         $installed = $detector->detectMinecraft($server, $source, $variables);
         $installedVersion = $installed['version'];
         $installedBuild = $installed['build'];
-
-        $targetVersion = $latestVersion;
-
-        $latestBuild = null;
-        if ($targetVersion !== null && $targetVersion !== '') {
-            $buildData = $this->getJson(
-                'https://fill.papermc.io/v3/projects/' . rawurlencode($project)
-                . '/versions/' . rawurlencode($targetVersion),
-                300,
-            );
-            $latestBuild = $this->extractBuild($buildData['builds'] ?? []);
-        }
 
         $updateAvailable = null;
         if ($installedVersion !== null && $targetVersion !== null) {
@@ -63,26 +51,64 @@ class PaperMcProvider extends AbstractSoftwareProvider
     }
 
     /**
-     * The PaperMC project endpoint lists version groups newest first; the
-     * first entry is the group currently advertised as latest.
+     * PaperMC publishes experimental versions before they are promoted. Walk
+     * the newest game versions and select the newest STABLE build instead of
+     * treating BETA/ALPHA-only versions as the update target.
      *
      * @param array<mixed> $versions
+     *
+     * @return array{0: string|null, 1: string|null}
      */
-    protected function latestVersion(array $versions): ?string
+    protected function latestStableBuild(string $project, array $versions): array
     {
+        $candidates = [];
         foreach ($versions as $group) {
             if (is_array($group)) {
                 foreach ($group as $version) {
                     if (is_string($version) && $version !== '') {
-                        return $version;
+                        $candidates[$version] = true;
                     }
                 }
             } elseif (is_string($group) && $group !== '') {
-                return $group;
+                $candidates[$group] = true;
             }
         }
 
-        return null;
+        $checked = 0;
+        foreach (array_keys($candidates) as $version) {
+            $version = (string) $version;
+            if ($this->isPrereleaseVersion($version)) {
+                continue;
+            }
+            if (++$checked > 12) {
+                break;
+            }
+
+            try {
+                $builds = $this->getJson(
+                    'https://fill.papermc.io/v3/projects/' . rawurlencode($project)
+                    . '/versions/' . rawurlencode($version) . '/builds?channel=STABLE',
+                    300,
+                );
+            } catch (\RuntimeException) {
+                continue;
+            }
+
+            $build = $this->extractBuild($builds);
+            if ($build !== null) {
+                return [$version, $build];
+            }
+        }
+
+        return [null, null];
+    }
+
+    protected function isPrereleaseVersion(string $version): bool
+    {
+        return (bool) preg_match(
+            '/(?:^|[-_.])(alpha|beta|rc|pre|preview|snapshot)(?:[-_.\d]|$)/i',
+            $version,
+        );
     }
 
     protected function extractBuild(mixed $builds): ?string
@@ -96,7 +122,7 @@ class PaperMcProvider extends AbstractSoftwareProvider
             return (string) $first;
         }
         if (is_array($first)) {
-            $value = $first['build'] ?? $first['buildNumber'] ?? $first['number'] ?? null;
+            $value = $first['id'] ?? $first['build'] ?? $first['buildNumber'] ?? $first['number'] ?? null;
             if (is_scalar($value)) {
                 return (string) $value;
             }

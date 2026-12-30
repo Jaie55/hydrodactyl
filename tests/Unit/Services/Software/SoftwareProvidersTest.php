@@ -28,24 +28,27 @@ class SoftwareProvidersTest extends TestCase
         Cache::flush();
     }
 
-    public function testPaperMcProviderReportsLatestMinecraftVersionAndBuild(): void
+    public function testPaperMcProviderReportsLatestStableMinecraftVersionAndBuild(): void
     {
         Http::fake([
             'https://fill.papermc.io/v3/projects/paper' => Http::response([
                 'versions' => [
-                    '26.4' => ['26.4.1', '26.4'],
-                    '1.21' => ['1.21.4', '1.21.3'],
+                    '26.4' => ['26.4.1', '26.4', '26.4-rc-2'],
+                    '26.3' => ['26.3'],
                 ],
             ]),
-            'https://fill.papermc.io/v3/projects/paper/versions/26.4.1' => Http::response([
-                'builds' => [50, 49, 48],
+            'https://fill.papermc.io/v3/projects/paper/versions/26.4.1/builds?channel=STABLE' => Http::response([]),
+            'https://fill.papermc.io/v3/projects/paper/versions/26.4/builds?channel=STABLE' => Http::response([]),
+            'https://fill.papermc.io/v3/projects/paper/versions/26.3/builds?channel=STABLE' => Http::response([
+                ['id' => 278, 'channel' => 'STABLE'],
+                ['id' => 277, 'channel' => 'STABLE'],
             ]),
         ]);
 
         $detector = Mockery::mock(SoftwareInstalledVersionDetector::class);
         $detector->shouldReceive('detectMinecraft')
             ->once()
-            ->andReturn(['version' => '1.21.4', 'build' => '232']);
+            ->andReturn(['version' => '26.3', 'build' => '271']);
 
         $source = [
             'provider' => 'papermc',
@@ -58,18 +61,18 @@ class SoftwareProvidersTest extends TestCase
             new Egg(),
             new Server(),
             $source,
-            ['MINECRAFT_VERSION' => '1.21.4', 'BUILD_NUMBER' => 'latest'],
+            ['MINECRAFT_VERSION' => '26.3', 'BUILD_NUMBER' => '271'],
             $detector,
         );
 
-        $this->assertSame('1.21.4', $result['installed_version']);
-        $this->assertSame('232', $result['installed_build']);
-        $this->assertSame('26.4.1', $result['latest_version']);
-        $this->assertSame('50', $result['latest_build']);
+        $this->assertSame('26.3', $result['installed_version']);
+        $this->assertSame('271', $result['installed_build']);
+        $this->assertSame('26.3', $result['latest_version']);
+        $this->assertSame('278', $result['latest_build']);
         $this->assertTrue($result['update_available']);
         $this->assertSame([
-            'MINECRAFT_VERSION' => '26.4.1',
-            'BUILD_NUMBER' => '50',
+            'MINECRAFT_VERSION' => '26.3',
+            'BUILD_NUMBER' => '278',
         ], $result['variables']);
     }
 
@@ -441,6 +444,70 @@ class SoftwareProvidersTest extends TestCase
             __('ui.server.software.update.image_unavailable', ['version' => '1.3.0']),
             $result['message'],
         );
+    }
+
+    public function testGithubProviderIgnoresPrereleasesWhenFallingBackToTags(): void
+    {
+        Http::fake([
+            'https://api.github.com/repos/acme/tool/releases/latest' => Http::response('', 404),
+            'https://api.github.com/repos/acme/tool/releases?per_page=30' => Http::response([]),
+            'https://api.github.com/repos/acme/tool/tags?per_page=30' => Http::response([
+                ['name' => 'v2.0.0-rc.1'],
+                ['name' => 'v2.0.0-beta.2'],
+                ['name' => 'v1.9.0'],
+            ]),
+        ]);
+
+        $source = [
+            'provider' => 'github',
+            'label' => 'Tool',
+            'repo' => 'acme/tool',
+            'variables' => ['version' => 'VERSION', 'build' => null, 'build_type' => null],
+        ];
+
+        $result = (new GithubProvider())->check(
+            new Egg(),
+            new Server(),
+            $source,
+            ['VERSION' => '1.8.0'],
+            Mockery::mock(SoftwareInstalledVersionDetector::class),
+        );
+
+        $this->assertSame('1.8.0', $result['installed_version']);
+        $this->assertSame('v1.9.0', $result['latest_version']);
+        $this->assertTrue($result['update_available']);
+    }
+
+    public function testGithubProviderSkipsMarkedPrereleaseLatestRelease(): void
+    {
+        Http::fake([
+            'https://api.github.com/repos/acme/tool/releases/latest' => Http::response([
+                'tag_name' => 'v3.0.0-rc.1',
+                'prerelease' => true,
+            ]),
+            'https://api.github.com/repos/acme/tool/releases?per_page=30' => Http::response([
+                ['tag_name' => 'v3.0.0-rc.1', 'prerelease' => true],
+                ['tag_name' => 'v2.5.0', 'prerelease' => false],
+            ]),
+        ]);
+
+        $source = [
+            'provider' => 'github',
+            'label' => 'Tool',
+            'repo' => 'acme/tool',
+            'variables' => ['version' => 'VERSION', 'build' => null, 'build_type' => null],
+        ];
+
+        $result = (new GithubProvider())->check(
+            new Egg(),
+            new Server(),
+            $source,
+            ['VERSION' => '2.0.0'],
+            Mockery::mock(SoftwareInstalledVersionDetector::class),
+        );
+
+        $this->assertSame('v2.5.0', $result['latest_version']);
+        $this->assertTrue($result['update_available']);
     }
 
     public function testGithubProviderFallsBackToDetectedFileVersion(): void
