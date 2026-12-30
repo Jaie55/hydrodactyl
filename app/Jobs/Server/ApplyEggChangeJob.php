@@ -18,6 +18,7 @@ use Illuminate\Foundation\Bus\Dispatchable;
 use Pterodactyl\Facades\Activity;
 use Pterodactyl\Models\ServerOperation;
 use Pterodactyl\Services\Servers\ReinstallServerService;
+use Pterodactyl\Services\Software\SoftwareInstalledVersionDetector;
 use Pterodactyl\Services\Elytra\ElytraJobService;
 use Pterodactyl\Services\Servers\StartupModificationService;
 use Pterodactyl\Services\Servers\EggVariableSyncService;
@@ -431,6 +432,7 @@ class ApplyEggChangeJob extends Job implements ShouldQueue
 
             $operation->updateProgress(__('exceptions.server_operations.progress_reinstalling'));
             $reinstallServerService->handle($updatedServer);
+            SoftwareInstalledVersionDetector::forgetGithubVersion((int) $this->server->id);
 
             $operation->updateProgress(__('exceptions.server_operations.progress_finalizing'));
         });

@@ -128,4 +128,14 @@ return [
             'plugin' => 'plugins',
         ],
     ],
+
+    'software_update' => [
+        'timeout' => (int) env('SOFTWARE_UPDATE_TIMEOUT', 15),
+        'outbound_limits' => [
+            // Public GitHub API allows 60 requests per hour per IP.
+            'api.github.com' => ['max' => 50, 'decay' => 3600],
+            'api.steamcmd.net' => ['max' => 180, 'decay' => 3600],
+            'default' => ['max' => 120, 'decay' => 60],
+        ],
+    ],
 ];

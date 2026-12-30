@@ -465,6 +465,38 @@ class SoftwareProvidersTest extends TestCase
         $this->assertSame(['TS_VERSION' => '3.13.9'], $result['variables']);
     }
 
+    public function testOutboundRequestsAreGloballyRateLimitedPerHost(): void
+    {
+        Cache::flush();
+        config()->set('hydrodactyl.software_update.outbound_limits', [
+            'api.github.com' => ['max' => 2, 'decay' => 60],
+            'default' => ['max' => 10, 'decay' => 60],
+        ]);
+
+        $provider = new class extends \Pterodactyl\Services\Software\Providers\AbstractSoftwareProvider {
+            public function check(
+                \Pterodactyl\Models\Egg $egg,
+                \Pterodactyl\Models\Server $server,
+                array $source,
+                array $variables,
+                SoftwareInstalledVersionDetector $detector,
+            ): array {
+                return $this->result($source, []);
+            }
+
+            public function guard(string $url): void
+            {
+                $this->guardOutboundRequest($url);
+            }
+        };
+
+        $provider->guard('https://api.github.com/repos/a/b');
+        $provider->guard('https://api.github.com/repos/b/c');
+
+        $this->expectException(\RuntimeException::class);
+        $provider->guard('https://api.github.com/repos/c/d');
+    }
+
     public function testGenericProviderIsAlwaysUpdatableWithoutVersionComparison(): void
     {
         $detector = Mockery::mock(SoftwareInstalledVersionDetector::class);

@@ -27,7 +27,7 @@ import {
 import type { IconSvgElement } from '@hugeicons/react';
 import { useStoreState } from 'easy-peasy';
 import { Fragment, lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
-import { Route, Routes, useLocation, useParams } from 'react-router-dom';
+import { Route, Routes, useLocation } from 'react-router-dom';
 import { httpErrorToHuman } from '@/api/http';
 import useSoftwareUpdateStatus from '@/api/swr/getSoftwareUpdateStatus';
 import CommandMenu from '@/components/elements/commandk/CmdK';
@@ -73,7 +73,6 @@ const customNavIconMap: Record<string, IconSvgElement> = {
 };
 
 const UnifiedRouter = () => {
-    const _params = useParams<'id'>();
     const location = useLocation();
     const isServerRoute = location.pathname.startsWith('/server/');
 
@@ -186,7 +185,7 @@ const UnifiedRouter = () => {
                 .filter((item) => item.label.trim() !== '' && item.url.trim() !== '')
                 .map((item, index) => ({
                     to: item.url,
-                    icon: customNavIconMap[item.icon] ?? customNavIconMap.link,
+                    icon: customNavIconMap[item.icon] ?? Link01Icon,
                     text: item.label,
                     tabName: `custom-nav-${index}`,
                     ref: customNavigationRefs[index] ?? CustomNavigationOne,
@@ -450,7 +449,7 @@ const UnifiedRouter = () => {
                                                                     : `/server/${id}/${route}`
                                                             }
                                                             element={
-                                                                <PermissionRoute permission={permission}>
+                                                                <PermissionRoute permission={permission ?? undefined}>
                                                                     <Suspense fallback={null}>
                                                                         <Component />
                                                                     </Suspense>

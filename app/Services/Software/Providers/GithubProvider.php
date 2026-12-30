@@ -31,7 +31,7 @@ class GithubProvider extends AbstractSoftwareProvider
             ? $this->concrete($variables[$versionVariable] ?? null)
             : null;
         if ($installedVersion === null) {
-            $installedVersion = $detector->detectGithubVersion($server);
+            $installedVersion = $detector->detectGithubVersion($server, $this->fresh);
         }
 
         $updateAvailable = null;

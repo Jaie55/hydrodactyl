@@ -2,6 +2,7 @@
 
 namespace Pterodactyl\Tests\Unit\Services\Software;
 
+use Illuminate\Support\Facades\Cache;
 use Mockery;
 use Pterodactyl\Tests\TestCase;
 use Pterodactyl\Repositories\Wings\DaemonFileRepository as WingsFileRepository;
@@ -16,6 +17,7 @@ class SoftwareInstalledVersionDetectorTest extends TestCase
     public function setUp(): void
     {
         parent::setUp();
+        Cache::flush();
 
         $this->detector = new SoftwareInstalledVersionDetector(
             Mockery::mock(WingsFileRepository::class),
@@ -91,6 +93,34 @@ class SoftwareInstalledVersionDetectorTest extends TestCase
 
         $this->assertSame('2.1.20', $detector->readJsonValue($server, 'data/base/info.json', 'version'));
         $this->assertSame('3.13.9', $detector->detectTeamspeakVersion($server));
+    }
+
+    public function testCachesGithubVersionDetectionPerServerUntilFresh(): void
+    {
+        $node = new \Pterodactyl\Models\Node();
+        $node->daemonType = 'wings';
+        $server = new \Pterodactyl\Models\Server();
+        $server->id = 123;
+        $server->setRelation('node', $node);
+
+        $repository = Mockery::mock(WingsFileRepository::class);
+        $repository->shouldReceive('setServer')->andReturnSelf();
+        $repository->shouldReceive('getContent')->times(3)->andReturn(
+            '<meta content="0; url=https://github.com/JustArchiNET/ArchiSteamFarm/releases/tag/6.3.11.7">'
+        );
+
+        $detector = new SoftwareInstalledVersionDetector(
+            $repository,
+            Mockery::mock(ElytraFileRepository::class),
+            Mockery::mock(CalagopusFileRepository::class),
+        );
+
+        $this->assertSame('6.3.11.7', $detector->detectGithubVersion($server));
+        $this->assertSame('6.3.11.7', $detector->detectGithubVersion($server));
+        $this->assertSame('6.3.11.7', $detector->detectGithubVersion($server, true));
+
+        SoftwareInstalledVersionDetector::forgetGithubVersion(123);
+        $this->assertSame('6.3.11.7', $detector->detectGithubVersion($server));
     }
 
     public function testReadsVersionHistoryFromPaperDotFolder(): void

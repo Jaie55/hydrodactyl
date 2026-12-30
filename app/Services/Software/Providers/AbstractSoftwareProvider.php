@@ -4,6 +4,7 @@ namespace Pterodactyl\Services\Software\Providers;
 
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\RateLimiter;
 use Pterodactyl\Services\Software\Contracts\SoftwareUpdateProvider;
 use RuntimeException;
 
@@ -32,6 +33,7 @@ abstract class AbstractSoftwareProvider implements SoftwareUpdateProvider
         $key = 'software-update:json:' . md5($url);
 
         $fetch = function () use ($url): array {
+            $this->guardOutboundRequest($url);
             $response = Http::withHeaders([
                 'User-Agent' => $this->userAgent(),
                 'Accept' => 'application/json',
@@ -69,6 +71,7 @@ abstract class AbstractSoftwareProvider implements SoftwareUpdateProvider
         $key = 'software-update:text:' . md5($url);
 
         $fetch = function () use ($url): string {
+            $this->guardOutboundRequest($url);
             $response = Http::withHeaders([
                 'User-Agent' => $this->userAgent(),
                 'Accept' => '*/*',
@@ -96,6 +99,32 @@ abstract class AbstractSoftwareProvider implements SoftwareUpdateProvider
     protected function userAgent(): string
     {
         return 'Hydrodactyl-SoftwareUpdater/1.0 (+https://hydrodactyl.dev)';
+    }
+
+    /**
+     * Keep outbound provider traffic within shared API quotas, especially the
+     * unauthenticated GitHub API limit shared by every server on this panel.
+     */
+    protected function guardOutboundRequest(string $url): void
+    {
+        $host = strtolower((string) parse_url($url, PHP_URL_HOST));
+        if ($host === '') {
+            return;
+        }
+
+        $limits = config('hydrodactyl.software_update.outbound_limits', []);
+        $limit = is_array($limits[$host] ?? null)
+            ? $limits[$host]
+            : (is_array($limits['default'] ?? null) ? $limits['default'] : ['max' => 120, 'decay' => 60]);
+        $max = max(1, (int) ($limit['max'] ?? 120));
+        $decay = max(1, (int) ($limit['decay'] ?? 60));
+        $key = 'software-update:outbound:' . $host;
+
+        if (RateLimiter::tooManyAttempts($key, $max)) {
+            throw new RuntimeException('Outbound request limit reached for ' . $host);
+        }
+
+        RateLimiter::hit($key, $decay);
     }
 
     /**

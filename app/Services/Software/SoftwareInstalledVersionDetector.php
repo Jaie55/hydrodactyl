@@ -2,6 +2,7 @@
 
 namespace Pterodactyl\Services\Software;
 
+use Illuminate\Support\Facades\Cache;
 use Pterodactyl\Models\Server;
 use Pterodactyl\Repositories\Calagopus\DaemonFileRepository as CalagopusFileRepository;
 use Pterodactyl\Repositories\Elytra\DaemonFileRepository as ElytraFileRepository;
@@ -61,8 +62,18 @@ class SoftwareInstalledVersionDetector
      * Read a version marker from files commonly shipped by GitHub projects,
      * used when the egg has no explicit version variable.
      */
-    public function detectGithubVersion(Server $server): ?string
+    public function detectGithubVersion(Server $server, bool $fresh = false): ?string
     {
+        $key = self::githubVersionCacheKey((int) $server->id);
+        if (!$fresh && Cache::has($key)) {
+            $cached = Cache::get($key);
+
+            return is_array($cached) && is_string($cached['version'] ?? null) && $cached['version'] !== ''
+                ? $cached['version']
+                : null;
+        }
+
+        $version = null;
         foreach ([
             'Changelog.html',
             'Directory.Build.props',
@@ -78,11 +89,23 @@ class SoftwareInstalledVersionDetector
 
             $version = $this->parseGithubVersionFile($path, $contents);
             if ($version !== null) {
-                return $version;
+                break;
             }
         }
 
-        return null;
+        Cache::put($key, ['version' => $version], 300);
+
+        return $version;
+    }
+
+    public static function githubVersionCacheKey(int $serverId): string
+    {
+        return 'software-update:github-version:' . $serverId;
+    }
+
+    public static function forgetGithubVersion(int $serverId): void
+    {
+        Cache::forget(self::githubVersionCacheKey($serverId));
     }
 
     public function parseGithubVersionFile(string $path, string $contents): ?string
