@@ -12,6 +12,7 @@ use Pterodactyl\Models\ServerOperation;
 use Pterodactyl\Models\User;
 use Pterodactyl\Services\ServerOperations\ServerOperationService;
 use Pterodactyl\Services\ServerOperations\ServerStateValidationService;
+use Pterodactyl\Services\Servers\StartupModificationService;
 
 class SoftwareUpdateService
 {
@@ -22,6 +23,7 @@ class SoftwareUpdateService
         private SoftwareChannelResolver $channels,
         private ServerOperationService $operations,
         private ServerStateValidationService $stateValidation,
+        private StartupModificationService $startup,
     ) {
     }
 
@@ -139,6 +141,26 @@ class SoftwareUpdateService
         }
 
         $environment = $this->environmentForUpdate($server, [$channel['variable'] => $option['value']]);
+        $targetEvaluation = $this->evaluate($server, false, [$channel['variable'] => $option['value']]);
+        $targetResult = $targetEvaluation['result'];
+
+        if ($this->matchesInstalledVersion($targetResult)) {
+            $this->authorizeChange($server, $user, $environment, false);
+            if ($server->software_update_dismissed_key !== null) {
+                $server->forceFill(['software_update_dismissed_key' => null])->save();
+            }
+            $this->startup->setUserLevel(User::USER_LEVEL_ADMIN)->handle($server, [
+                'environment' => $environment,
+            ]);
+
+            return [
+                'message' => __('ui.server.software.channel.updated_no_reinstall'),
+                'operation_id' => null,
+                'status' => 'completed',
+                'reinstalled' => false,
+            ];
+        }
+
         $this->authorizeChange($server, $user, $environment, $shouldBackup);
         if ($shouldBackup && (int) $server->backup_limit === 0) {
             $shouldBackup = false;
@@ -242,15 +264,17 @@ class SoftwareUpdateService
     }
 
     /**
+     * @param array<string, string> $variableOverrides
+     *
      * @return array{source: array<string, mixed>, variables: array<string, string>, result: array<string, mixed>}
      */
-    protected function evaluate(Server $server, bool $refresh = false): array
+    protected function evaluate(Server $server, bool $refresh = false, array $variableOverrides = []): array
     {
         $server->loadMissing(['egg.variables', 'node']);
 
         /** @var \Pterodactyl\Models\Egg $egg */
         $egg = $server->egg;
-        $variables = $this->serverVariables($server);
+        $variables = array_merge($this->serverVariables($server), $variableOverrides);
         $source = $this->resolver->resolve($egg, $variables);
         $provider = $this->providers->for($source['provider']);
 
@@ -303,6 +327,40 @@ class SoftwareUpdateService
             'variables' => $variables,
             'result' => $result,
         ];
+    }
+
+    /**
+     * Whether the currently installed version/build already matches the target
+     * returned for the evaluated channel, so a reinstall can be skipped.
+     *
+     * @param array<string, mixed> $result
+     */
+    protected function matchesInstalledVersion(array $result): bool
+    {
+        $installedVersion = is_scalar($result['installed_version'] ?? null)
+            ? trim((string) $result['installed_version'])
+            : '';
+        $targetVersion = is_scalar($result['latest_version'] ?? null)
+            ? trim((string) $result['latest_version'])
+            : '';
+        if ($installedVersion === '' || $targetVersion === '') {
+            return false;
+        }
+        if (strcasecmp($installedVersion, $targetVersion) !== 0) {
+            return false;
+        }
+
+        $installedBuild = is_scalar($result['installed_build'] ?? null)
+            ? trim((string) $result['installed_build'])
+            : '';
+        $targetBuild = is_scalar($result['latest_build'] ?? null)
+            ? trim((string) $result['latest_build'])
+            : '';
+        if ($targetBuild !== '' && strcasecmp($installedBuild, $targetBuild) !== 0) {
+            return false;
+        }
+
+        return true;
     }
 
     /**

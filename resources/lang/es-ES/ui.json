@@ -4723,9 +4723,9 @@
                     "confirm_title": "¿Cambiar canal de versiones?",
                     "current": "Canal actual",
                     "current_custom": "Versión personalizada: {version}",
-                    "description": "Cambia entre los canales o ramas de versión disponibles. El servidor se reinstalará manteniendo tus datos.",
+                    "description": "Cambia entre los canales o ramas de versión disponibles. Si la versión instalada no coincide ya, el servidor se reinstalará manteniendo tus datos.",
                     "invalid": "El canal seleccionado no es válido para este software.",
-                    "modal_warning": "El servidor se detendrá y se reinstalará con el canal de versión seleccionado.",
+                    "modal_warning": "Si la versión instalada no coincide ya, el servidor se detendrá y se reinstalará con el canal de versión seleccionado.",
                     "options": {
                         "experimental": "Experimental",
                         "latest": "Última",
@@ -4735,6 +4735,7 @@
                     },
                     "queued": "Cambio de canal en cola correctamente.",
                     "title": "Canal de versiones",
+                    "updated_no_reinstall": "Canal de versión actualizado. La versión instalada ya coincide, así que no ha hecho falta reinstalar.",
                     "unsupported": "Este software no admite canales de versión."
                 },
                 "configuration": {

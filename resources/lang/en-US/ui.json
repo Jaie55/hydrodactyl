@@ -4829,9 +4829,9 @@
                     "confirm_title": "Switch version channel?",
                     "current": "Current channel",
                     "current_custom": "Custom version: {version}",
-                    "description": "Switch between the available version channels or branches. The server will be reinstalled while keeping your data.",
+                    "description": "Switch between the available version channels or branches. If the installed version does not already match, the server will be reinstalled while keeping your data.",
                     "invalid": "The selected channel is not valid for this software.",
-                    "modal_warning": "Your server will be stopped and reinstalled with the selected version channel.",
+                    "modal_warning": "If the installed version does not already match, your server will be stopped and reinstalled with the selected version channel.",
                     "options": {
                         "experimental": "Experimental",
                         "latest": "Latest",
@@ -4841,6 +4841,7 @@
                     },
                     "queued": "Channel switch queued successfully.",
                     "title": "Version Channel",
+                    "updated_no_reinstall": "Version channel updated. The installed version already matches it, so no reinstall was needed.",
                     "unsupported": "This software does not support version channels."
                 },
                 "configuration": {

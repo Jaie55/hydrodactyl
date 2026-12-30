@@ -13,6 +13,7 @@ use Pterodactyl\Models\Server;
 use Pterodactyl\Models\ServerOperation;
 use Pterodactyl\Models\ServerVariable;
 use Pterodactyl\Models\User;
+use Pterodactyl\Services\Software\SoftwareInstalledVersionDetector;
 use Pterodactyl\Services\Software\SoftwareUpdateService;
 use Pterodactyl\Tests\Integration\Api\Client\ClientApiIntegrationTestCase;
 
@@ -210,6 +211,44 @@ class SoftwareUpdateServiceTest extends ClientApiIntegrationTestCase
                 && $job->environment['SOFTWARE_VERSION'] === '1.3.0'
                 && $job->shouldWipe === false;
         });
+    }
+
+    public function testChannelChangeToEquivalentVersionUpdatesVariableWithoutReinstall(): void
+    {
+        Cache::flush();
+        Queue::fake();
+        Http::fake([
+            'https://launchermeta.mojang.com/mc/game/version_manifest.json' => Http::response([
+                'latest' => ['release' => '26.4.1', 'snapshot' => '26.4.1'],
+            ]),
+        ]);
+
+        $detector = \Mockery::mock(SoftwareInstalledVersionDetector::class);
+        $detector->shouldReceive('detectMinecraft')->andReturn(['version' => '26.4.1', 'build' => null]);
+        $this->app->instance(SoftwareInstalledVersionDetector::class, $detector);
+
+        [$user, $server, $egg] = $this->createMinecraftServer(
+            'Vanilla Minecraft',
+            'curl https://launchermeta.mojang.com/mc/game/version_manifest.json',
+            ['VANILLA_VERSION' => 'latest'],
+        );
+
+        $result = app(SoftwareUpdateService::class)->changeChannel($server->fresh(), $user, 'snapshot', true);
+
+        $this->assertFalse($result['reinstalled']);
+        $this->assertNull($result['operation_id']);
+        $this->assertSame('completed', $result['status']);
+        Queue::assertNotPushed(ApplyEggChangeJob::class);
+
+        $variableId = EggVariable::query()
+            ->where('egg_id', $egg->id)
+            ->where('env_variable', 'VANILLA_VERSION')
+            ->value('id');
+        $this->assertDatabaseHas('server_variables', [
+            'server_id' => $server->id,
+            'variable_id' => $variableId,
+            'variable_value' => 'snapshot',
+        ]);
     }
 
     public function testUnknownEggFallsBackToGenericReinstallableUpdate(): void
