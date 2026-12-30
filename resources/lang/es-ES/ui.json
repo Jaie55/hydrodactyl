@@ -4727,6 +4727,8 @@
                     "invalid": "El canal seleccionado no es válido para este software.",
                     "modal_warning": "Si la versión instalada no coincide ya, el servidor se detendrá y se reinstalará con el canal de versión seleccionado.",
                     "options": {
+                        "alpha": "Alpha",
+                        "beta": "Beta",
                         "experimental": "Experimental",
                         "latest": "Última",
                         "recommended": "Recomendada",

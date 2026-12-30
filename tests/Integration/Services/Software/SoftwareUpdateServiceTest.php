@@ -166,6 +166,56 @@ class SoftwareUpdateServiceTest extends ClientApiIntegrationTestCase
         $service->changeChannel($server->fresh(), $user, 'latest', false);
     }
 
+    public function testPaperChannelChangeQueuesTargetVersionAndBuild(): void
+    {
+        Cache::flush();
+        Queue::fake();
+        Http::fake([
+            'https://fill.papermc.io/v3/projects/paper' => Http::response([
+                'versions' => [
+                    '26.4' => ['26.4.1', '26.4'],
+                    '26.3' => ['26.3'],
+                ],
+            ]),
+            'https://fill.papermc.io/v3/projects/paper/versions/26.4.1/builds?channel=STABLE' => Http::response([]),
+            'https://fill.papermc.io/v3/projects/paper/versions/26.4.1/builds?channel=BETA' => Http::response([
+                ['id' => 94, 'channel' => 'BETA'],
+            ]),
+            'https://fill.papermc.io/v3/projects/paper/versions/26.4.1/builds?channel=ALPHA' => Http::response([
+                ['id' => 87, 'channel' => 'ALPHA'],
+            ]),
+            'https://fill.papermc.io/v3/projects/paper/versions/26.4/builds?channel=STABLE' => Http::response([]),
+            'https://fill.papermc.io/v3/projects/paper/versions/26.3/builds?channel=STABLE' => Http::response([
+                ['id' => 278, 'channel' => 'STABLE'],
+            ]),
+            'https://fill.papermc.io/v3/projects/paper/versions/26.3/builds/271' => Http::response([
+                'id' => 271,
+                'channel' => 'STABLE',
+            ]),
+        ]);
+
+        $detector = \Mockery::mock(SoftwareInstalledVersionDetector::class);
+        $detector->shouldReceive('detectMinecraft')->andReturn(['version' => '26.3', 'build' => '271']);
+        $this->app->instance(SoftwareInstalledVersionDetector::class, $detector);
+
+        [$user, $server, $egg] = $this->createMinecraftServer(
+            'Paper',
+            'curl https://fill.papermc.io/v3/projects/paper',
+            ['MINECRAFT_VERSION' => 'latest', 'BUILD_NUMBER' => 'latest'],
+        );
+
+        $result = app(SoftwareUpdateService::class)->changeChannel($server->fresh(), $user, 'beta', false);
+
+        $this->assertSame('pending', $result['status']);
+        Queue::assertPushed(ApplyEggChangeJob::class, function (ApplyEggChangeJob $job) use ($server, $egg) {
+            return $job->server->id === $server->id
+                && $job->eggId === $egg->id
+                && $job->environment['MINECRAFT_VERSION'] === '26.4.1'
+                && $job->environment['BUILD_NUMBER'] === '94'
+                && $job->shouldWipe === false;
+        });
+    }
+
     public function testImageBasedSoftwareUpdateQueuesTargetImageAndVersionVariable(): void
     {
         Cache::flush();

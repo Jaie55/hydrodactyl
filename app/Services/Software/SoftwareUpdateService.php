@@ -140,8 +140,11 @@ class SoftwareUpdateService
             ]);
         }
 
-        $environment = $this->environmentForUpdate($server, [$channel['variable'] => $option['value']]);
-        $targetEvaluation = $this->evaluate($server, false, [$channel['variable'] => $option['value']]);
+        $channelVariables = is_array($option['variables'] ?? null) && $option['variables'] !== []
+            ? $option['variables']
+            : [$channel['variable'] => $option['value']];
+        $environment = $this->environmentForUpdate($server, $channelVariables);
+        $targetEvaluation = $this->evaluate($server, false, $channelVariables);
         $targetResult = $targetEvaluation['result'];
 
         if ($this->matchesInstalledVersion($targetResult)) {
@@ -178,7 +181,7 @@ class SoftwareUpdateService
                 'provider' => $evaluation['source']['provider'],
                 'strategy' => $evaluation['source']['update_strategy'] ?? 'reinstall',
                 'egg_id' => $server->egg_id,
-                'variables' => [$channel['variable']],
+                'variables' => array_keys($channelVariables),
             ],
             __('ui.server.software.channel.queued'),
         );

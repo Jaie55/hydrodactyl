@@ -118,7 +118,7 @@ class SoftwareChannelResolver
     /**
      * @param array{options: array<int, array{value: string, label: string}>} $channel
      *
-     * @return array{value: string, label: string}|null
+     * @return array{value: string, label: string, variables?: array<string, string>}|null
      */
     public function option(array $channel, string $value): ?array
     {

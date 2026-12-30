@@ -4833,6 +4833,8 @@
                     "invalid": "The selected channel is not valid for this software.",
                     "modal_warning": "If the installed version does not already match, your server will be stopped and reinstalled with the selected version channel.",
                     "options": {
+                        "alpha": "Alpha",
+                        "beta": "Beta",
                         "experimental": "Experimental",
                         "latest": "Latest",
                         "recommended": "Recommended",

@@ -83,6 +83,8 @@ const SoftwareUpdateNotice = ({
     const [channelSelection, setChannelSelection] = useState<string | null>(null);
     const channelOptionLabel = (label: string) => {
         const labels: Record<string, string> = {
+            alpha: t('ui.server.software.channel.options.alpha'),
+            beta: t('ui.server.software.channel.options.beta'),
             stable: t('ui.server.software.channel.options.stable'),
             experimental: t('ui.server.software.channel.options.experimental'),
             snapshot: t('ui.server.software.channel.options.snapshot'),

@@ -38,10 +38,21 @@ class SoftwareProvidersTest extends TestCase
                 ],
             ]),
             'https://fill.papermc.io/v3/projects/paper/versions/26.4.1/builds?channel=STABLE' => Http::response([]),
+            'https://fill.papermc.io/v3/projects/paper/versions/26.4.1/builds?channel=BETA' => Http::response([
+                ['id' => 94, 'channel' => 'BETA'],
+                ['id' => 93, 'channel' => 'BETA'],
+            ]),
+            'https://fill.papermc.io/v3/projects/paper/versions/26.4.1/builds?channel=ALPHA' => Http::response([
+                ['id' => 87, 'channel' => 'ALPHA'],
+            ]),
             'https://fill.papermc.io/v3/projects/paper/versions/26.4/builds?channel=STABLE' => Http::response([]),
             'https://fill.papermc.io/v3/projects/paper/versions/26.3/builds?channel=STABLE' => Http::response([
                 ['id' => 278, 'channel' => 'STABLE'],
                 ['id' => 277, 'channel' => 'STABLE'],
+            ]),
+            'https://fill.papermc.io/v3/projects/paper/versions/26.3/builds/271' => Http::response([
+                'id' => 271,
+                'channel' => 'STABLE',
             ]),
         ]);
 
@@ -61,7 +72,7 @@ class SoftwareProvidersTest extends TestCase
             new Egg(),
             new Server(),
             $source,
-            ['MINECRAFT_VERSION' => '26.3', 'BUILD_NUMBER' => '271'],
+            ['MINECRAFT_VERSION' => 'latest', 'BUILD_NUMBER' => 'latest'],
             $detector,
         );
 
@@ -73,6 +84,66 @@ class SoftwareProvidersTest extends TestCase
         $this->assertSame([
             'MINECRAFT_VERSION' => '26.3',
             'BUILD_NUMBER' => '278',
+        ], $result['variables']);
+        $this->assertSame('stable', $result['channel']['current'] ?? null);
+        $this->assertSame(['stable', 'beta', 'alpha'], array_column($result['channel']['options'] ?? [], 'value'));
+        $this->assertSame(
+            ['MINECRAFT_VERSION' => '26.4.1', 'BUILD_NUMBER' => '94'],
+            $result['channel']['options'][1]['variables'] ?? null,
+        );
+    }
+
+    public function testPaperMcProviderTargetsSelectedBetaChannel(): void
+    {
+        Http::fake([
+            'https://fill.papermc.io/v3/projects/paper' => Http::response([
+                'versions' => [
+                    '26.4' => ['26.4.1', '26.4'],
+                    '26.3' => ['26.3'],
+                ],
+            ]),
+            'https://fill.papermc.io/v3/projects/paper/versions/26.4.1/builds?channel=STABLE' => Http::response([]),
+            'https://fill.papermc.io/v3/projects/paper/versions/26.4.1/builds?channel=BETA' => Http::response([
+                ['id' => 94, 'channel' => 'BETA'],
+            ]),
+            'https://fill.papermc.io/v3/projects/paper/versions/26.4.1/builds?channel=ALPHA' => Http::response([
+                ['id' => 87, 'channel' => 'ALPHA'],
+            ]),
+            'https://fill.papermc.io/v3/projects/paper/versions/26.4/builds?channel=STABLE' => Http::response([]),
+            'https://fill.papermc.io/v3/projects/paper/versions/26.3/builds?channel=STABLE' => Http::response([
+                ['id' => 278, 'channel' => 'STABLE'],
+            ]),
+            'https://fill.papermc.io/v3/projects/paper/versions/26.3/builds/271' => Http::response([
+                'id' => 271,
+                'channel' => 'STABLE',
+            ]),
+        ]);
+
+        $detector = Mockery::mock(SoftwareInstalledVersionDetector::class);
+        $detector->shouldReceive('detectMinecraft')
+            ->once()
+            ->andReturn(['version' => '26.3', 'build' => '271']);
+
+        $result = (new PaperMcProvider())->check(
+            new Egg(),
+            new Server(),
+            [
+                'provider' => 'papermc',
+                'label' => 'Paper',
+                'project' => 'paper',
+                'variables' => ['version' => 'MINECRAFT_VERSION', 'build' => 'BUILD_NUMBER', 'build_type' => null],
+            ],
+            ['MINECRAFT_VERSION' => '26.4.1', 'BUILD_NUMBER' => '94'],
+            $detector,
+        );
+
+        $this->assertSame('beta', $result['channel']['current'] ?? null);
+        $this->assertSame('26.4.1', $result['latest_version']);
+        $this->assertSame('94', $result['latest_build']);
+        $this->assertTrue($result['update_available']);
+        $this->assertSame([
+            'MINECRAFT_VERSION' => '26.4.1',
+            'BUILD_NUMBER' => '94',
         ], $result['variables']);
     }
 
