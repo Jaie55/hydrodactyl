@@ -17,7 +17,7 @@ class SoftwareChannelResolver
      *     options: array<int, array{value: string, label: string}>
      * }|null
      */
-    public function resolve(array $source, array $variables): ?array
+    public function resolve(array $source, array $variables, ?string $inferredChannel = null): ?array
     {
         $provider = (string) ($source['provider'] ?? '');
         $variable = null;
@@ -66,6 +66,14 @@ class SoftwareChannelResolver
             $current = $options[0]['value'];
         } elseif ($current === null && in_array($provider, ['vanilla', 'fabric', 'quilt'], true)) {
             $current = self::minecraftChannel($raw);
+        }
+        if ($current === null && is_string($inferredChannel) && $inferredChannel !== '') {
+            foreach ($options as $option) {
+                if (strcasecmp($option['value'], $inferredChannel) === 0) {
+                    $current = $option['value'];
+                    break;
+                }
+            }
         }
 
         return [

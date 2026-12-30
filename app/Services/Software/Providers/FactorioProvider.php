@@ -4,6 +4,7 @@ namespace Pterodactyl\Services\Software\Providers;
 
 use Pterodactyl\Models\Egg;
 use Pterodactyl\Models\Server;
+use Pterodactyl\Services\Software\SoftwareChannelResolver;
 use Pterodactyl\Services\Software\SoftwareInstalledVersionDetector;
 
 class FactorioProvider extends AbstractSoftwareProvider
@@ -43,6 +44,10 @@ class FactorioProvider extends AbstractSoftwareProvider
             $overrides[$versionVariable] = $channel === 'experimental' ? 'experimental' : 'latest';
         }
 
+        $rawVersion = $versionVariable ? trim((string) ($variables[$versionVariable] ?? '')) : '';
+        $inferredChannel = $this->inferChannel($rawVersion, $releases);
+        $resolvedChannel = (new SoftwareChannelResolver())->resolve($source, $variables, $inferredChannel);
+
         return $this->result($source, [
             'installed_version' => $installedVersion,
             'installed_build' => null,
@@ -51,6 +56,50 @@ class FactorioProvider extends AbstractSoftwareProvider
             'update_available' => $updateAvailable,
             'can_update' => true,
             'variables' => $overrides,
+            'channel' => $resolvedChannel,
         ]);
+    }
+
+    /**
+     * @param array<string, mixed> $releases
+     */
+    protected function inferChannel(string $version, array $releases): ?string
+    {
+        $version = trim($version);
+        if ($version === '' || in_array(strtolower($version), ['latest', 'experimental'], true)) {
+            return null;
+        }
+
+        $stableRelease = is_array($releases['stable'] ?? null) ? $releases['stable'] : [];
+        $experimentalRelease = is_array($releases['experimental'] ?? null) ? $releases['experimental'] : [];
+        $stable = is_scalar($stableRelease['headless'] ?? null)
+            ? trim((string) $stableRelease['headless'])
+            : '';
+        $experimental = is_scalar($experimentalRelease['headless'] ?? null)
+            ? trim((string) $experimentalRelease['headless'])
+            : '';
+        if ($stable === '' && $experimental === '') {
+            return null;
+        }
+
+        if ($stable !== '' && $experimental !== '') {
+            if ($this->compareVersions($experimental, $stable) !== 0) {
+                if ($this->compareVersions($version, $experimental) === 0) {
+                    return 'experimental';
+                }
+                if ($this->compareVersions($version, $stable) > 0) {
+                    return 'experimental';
+                }
+            }
+
+            return 'latest';
+        }
+
+        $known = $stable !== '' ? $stable : $experimental;
+        if ($stable !== '') {
+            return $this->compareVersions($version, $known) <= 0 ? 'latest' : null;
+        }
+
+        return $this->compareVersions($version, $known) >= 0 ? 'experimental' : null;
     }
 }

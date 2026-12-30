@@ -403,7 +403,7 @@ class SoftwareProvidersTest extends TestCase
 
         $detector = Mockery::mock(SoftwareInstalledVersionDetector::class);
         $detector->shouldReceive('readJsonValue')
-            ->twice()
+            ->times(4)
             ->with(Mockery::type(Server::class), 'data/base/info.json', 'version')
             ->andReturn('2.1.20');
 
@@ -435,6 +435,24 @@ class SoftwareProvidersTest extends TestCase
         );
         $this->assertSame('2.1.30', $experimental['latest_version']);
         $this->assertSame(['FACTORIO_VERSION' => 'experimental'], $experimental['variables']);
+
+        $pinnedStable = (new FactorioProvider())->check(
+            new Egg(),
+            new Server(),
+            $source,
+            ['FACTORIO_VERSION' => '2.1.28'],
+            $detector,
+        );
+        $this->assertSame('latest', $pinnedStable['channel']['current'] ?? null);
+
+        $pinnedExperimental = (new FactorioProvider())->check(
+            new Egg(),
+            new Server(),
+            $source,
+            ['FACTORIO_VERSION' => '2.1.29'],
+            $detector,
+        );
+        $this->assertSame('experimental', $pinnedExperimental['channel']['current'] ?? null);
     }
 
     public function testAltvProviderComparesInstalledUpdateFile(): void
