@@ -164,6 +164,11 @@ class SoftwareSourceResolverTest extends TestCase
             'port2' => '',
         ]);
         $this->assertSame('generic', $this->resolver->resolve($generic)['provider']);
+
+        $pythonGeneric = $this->makeEgg('python generic', "git clone \${GIT_ADDRESS} .", [
+            'GIT_ADDRESS' => '',
+        ]);
+        $this->assertSame('generic', $this->resolver->resolve($pythonGeneric)['provider']);
     }
 
     public function testResolvesGithubReposFromApiUrlsAssignmentsAndVariables(): void
@@ -221,7 +226,7 @@ class SoftwareSourceResolverTest extends TestCase
         ]);
         $source = $this->resolver->resolve($emptyGit);
         $this->assertSame('github', $source['provider']);
-        $this->assertNull($source['repo']);
+        $this->assertSame('Someone/Tool', $source['repo']);
     }
 
     public function testDetectsVersionVariableUsedByScript(): void

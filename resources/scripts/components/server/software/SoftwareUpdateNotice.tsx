@@ -76,6 +76,7 @@ const SoftwareUpdateNotice = ({
     const latestDisplay = status ? joinVersion(status.latest_version, status.latest_build) : null;
     const updateAvailable = status?.update_available === true;
     const upToDate = status?.update_available === false;
+    const hasVersionInfo = installedDisplay !== null || latestDisplay !== null;
     const channel = status?.channel ?? null;
     const [channelSelection, setChannelSelection] = useState<string | null>(null);
     const channelOptionLabel = (label: string) => {
@@ -217,19 +218,21 @@ const SoftwareUpdateNotice = ({
                                               ? t('ui.server.software.update.dismissed')
                                               : updateAvailable
                                                 ? t('ui.server.software.update.update_available')
-                                                : t('ui.server.software.update.available')}
+                                                : t('ui.server.software.update.unknown_status')}
                                     </p>
-                                    <div className='mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs sm:text-sm text-cream-400/80'>
-                                        <span>
-                                            {t('ui.server.software.update.installed_label')}:{' '}
-                                            {installedDisplay ?? t('ui.server.software.update.unknown_version')}
-                                        </span>
-                                        {latestDisplay && (
+                                    {hasVersionInfo && (
+                                        <div className='mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs sm:text-sm text-cream-400/80'>
                                             <span>
-                                                {t('ui.server.software.update.latest_label')}: {latestDisplay}
+                                                {t('ui.server.software.update.installed_label')}:{' '}
+                                                {installedDisplay ?? t('ui.server.software.update.unknown_version')}
                                             </span>
-                                        )}
-                                    </div>
+                                            {latestDisplay && (
+                                                <span>
+                                                    {t('ui.server.software.update.latest_label')}: {latestDisplay}
+                                                </span>
+                                            )}
+                                        </div>
+                                    )}
                                     {status.message && (
                                         <p className='mt-2 text-xs sm:text-sm text-cream-400/80'>{status.message}</p>
                                     )}

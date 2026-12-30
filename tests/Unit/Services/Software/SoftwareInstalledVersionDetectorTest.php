@@ -152,6 +152,83 @@ class SoftwareInstalledVersionDetectorTest extends TestCase
         $this->assertSame('272', $markers['build']);
     }
 
+    public function testDetectsMinecraftVersionFromFabricVersionsDirectory(): void
+    {
+        Cache::flush();
+        $node = new \Pterodactyl\Models\Node();
+        $node->daemonType = 'wings';
+        $server = new \Pterodactyl\Models\Server();
+        $server->id = 321;
+        $server->setRelation('node', $node);
+
+        $repository = Mockery::mock(WingsFileRepository::class);
+        $repository->shouldReceive('setServer')->andReturnSelf();
+        $repository->shouldReceive('getContent')->andThrow(new \RuntimeException('missing'));
+        $repository->shouldReceive('getDirectory')->with('versions')->once()->andReturn([
+            ['name' => '26.2', 'directory' => true, 'file' => false],
+        ]);
+        $repository->shouldNotReceive('downloadFile');
+
+        $detector = new SoftwareInstalledVersionDetector(
+            $repository,
+            Mockery::mock(ElytraFileRepository::class),
+            Mockery::mock(CalagopusFileRepository::class),
+        );
+
+        $installed = $detector->detectMinecraft($server, [
+            'provider' => 'fabric',
+            'variables' => ['version' => 'MC_VERSION', 'build' => 'LOADER_VERSION'],
+        ], ['MC_VERSION' => 'latest', 'LOADER_VERSION' => '0.16.10']);
+
+        $this->assertSame('26.2', $installed['version']);
+        $this->assertSame('0.16.10', $installed['build']);
+    }
+
+    public function testDetectsMinecraftVersionFromInstalledJarAndCachesIt(): void
+    {
+        Cache::flush();
+        $node = new \Pterodactyl\Models\Node();
+        $node->daemonType = 'wings';
+        $server = new \Pterodactyl\Models\Server();
+        $server->id = 322;
+        $server->setRelation('node', $node);
+
+        $repository = Mockery::mock(WingsFileRepository::class);
+        $repository->shouldReceive('setServer')->andReturnSelf();
+        $repository->shouldReceive('getContent')->andThrow(new \RuntimeException('missing'));
+        $repository->shouldReceive('getDirectory')->with('versions')->twice()->andThrow(new \RuntimeException('missing'));
+        $repository->shouldReceive('getDirectory')->with('/')->twice()->andReturn([
+            ['name' => 'server.jar', 'file' => true, 'directory' => false, 'size' => 1234, 'modified' => '2026-12-31T19:27:18+01:00'],
+        ]);
+        $repository->shouldReceive('downloadFile')
+            ->once()
+            ->with('server.jar', Mockery::type('string'), 134217728)
+            ->andReturnUsing(function (string $path, string $destination) {
+                $zip = new \ZipArchive();
+                $this->assertTrue($zip->open($destination, \ZipArchive::CREATE | \ZipArchive::OVERWRITE));
+                $zip->addFromString('version.json', json_encode(['id' => '26.4.1']));
+                $zip->close();
+            });
+
+        $detector = new SoftwareInstalledVersionDetector(
+            $repository,
+            Mockery::mock(ElytraFileRepository::class),
+            Mockery::mock(CalagopusFileRepository::class),
+        );
+
+        $source = [
+            'provider' => 'vanilla',
+            'variables' => ['version' => 'VANILLA_VERSION', 'build' => null],
+        ];
+        $variables = ['VANILLA_VERSION' => 'latest', 'SERVER_JARFILE' => 'server.jar'];
+
+        $installed = $detector->detectMinecraft($server, $source, $variables);
+        $this->assertSame('26.4.1', $installed['version']);
+
+        $cached = $detector->detectMinecraft($server, $source, $variables);
+        $this->assertSame('26.4.1', $cached['version']);
+    }
+
     public function testParsesServerLogsForPaperFabricAndForge(): void
     {
         $paper = $this->detector->parseServerLog(

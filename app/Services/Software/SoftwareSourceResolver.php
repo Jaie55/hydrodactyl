@@ -164,12 +164,14 @@ class SoftwareSourceResolver
         }
 
         $repo = $this->detectGithubRepo($script, $merged, $defaults);
-        if (
-            $repo !== null
-            || array_key_exists('GITHUB_PACKAGE', $defaults)
-            || array_key_exists('GIT_ADDRESS', $defaults)
-            || array_key_exists('GIT_REPO', $defaults)
-        ) {
+        $hasGithubConfig = false;
+        foreach (['GITHUB_PACKAGE', 'GIT_ADDRESS', 'GIT_REPO'] as $key) {
+            if (array_key_exists($key, $merged) && trim((string) ($merged[$key] ?? '')) !== '') {
+                $hasGithubConfig = true;
+                break;
+            }
+        }
+        if ($repo !== null || $hasGithubConfig) {
             return $this->source('github', $name, [
                 'repo' => $repo,
                 'variables' => [
@@ -286,8 +288,10 @@ class SoftwareSourceResolver
     {
         if (array_key_exists('GIT_ADDRESS', $defaults) || array_key_exists('GIT_ADDRESS', $variables)) {
             $git = trim((string) ($variables['GIT_ADDRESS'] ?? $defaults['GIT_ADDRESS'] ?? ''));
-
-            return $this->extractGithubRepo($git);
+            $repo = $this->extractGithubRepo($git);
+            if ($repo !== null) {
+                return $repo;
+            }
         }
 
         $packageKeys = ['GITHUB_PACKAGE', 'GITHUB_REPO', 'GIT_REPO', 'REPOSITORY'];

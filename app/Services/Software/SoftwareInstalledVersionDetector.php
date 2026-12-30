@@ -52,10 +52,163 @@ class SoftwareInstalledVersionDetector
             $build ??= $markers['build'];
         }
 
+        if ($version === null) {
+            $version = $this->detectMinecraftVersionFromFiles($server, $variables);
+        }
+
         return [
             'version' => $version,
             'build' => $build,
         ];
+    }
+
+    /**
+     * Detect the installed Minecraft version when the egg variable only stores
+     * a channel alias such as "latest" or "snapshot". Fabric/Quilt keep the
+     * game jar under versions/<version>/; Vanilla ships server.jar whose
+     * version.json identifies the exact release or snapshot.
+     *
+     * @param array<string, string> $variables
+     */
+    public function detectMinecraftVersionFromFiles(Server $server, array $variables): ?string
+    {
+        try {
+            $versions = $this->repository($server)->setServer($server)->getDirectory('versions');
+            $candidates = [];
+            foreach ($versions as $item) {
+                if (!is_array($item) || ($item['directory'] ?? false) !== true) {
+                    continue;
+                }
+                $name = trim((string) ($item['name'] ?? ''));
+                if ($name === '' || $name === '.' || $name === '..') {
+                    continue;
+                }
+                if (preg_match('/^[0-9A-Za-z][0-9A-Za-z._+-]*$/', $name)) {
+                    $candidates[] = $name;
+                }
+            }
+            if ($candidates !== []) {
+                sort($candidates, SORT_NATURAL);
+
+                return end($candidates) ?: null;
+            }
+        } catch (\Throwable) {
+            // Fabric/Quilt layouts are optional; fall back to inspecting jars.
+        }
+
+        return $this->detectMinecraftJarVersion($server, $variables);
+    }
+
+    /**
+     * @param array<string, string> $variables
+     */
+    public function detectMinecraftJarVersion(Server $server, array $variables): ?string
+    {
+        try {
+            $items = $this->repository($server)->setServer($server)->getDirectory('/');
+        } catch (\Throwable) {
+            return null;
+        }
+
+        $jars = [];
+        foreach ($items as $item) {
+            if (!is_array($item) || ($item['file'] ?? false) !== true) {
+                continue;
+            }
+            $name = trim((string) ($item['name'] ?? ''));
+            $size = (int) ($item['size'] ?? 0);
+            if ($name === '' || $size <= 0 || $size > 134217728 || !str_ends_with(strtolower($name), '.jar')) {
+                continue;
+            }
+            $jars[$name] = $item;
+        }
+        if ($jars === []) {
+            return null;
+        }
+
+        $configured = trim((string) ($variables['SERVER_JARFILE'] ?? $variables['SERVER_JAR'] ?? ''));
+        $preferred = array_values(array_unique(array_filter([
+            $configured,
+            'server.jar',
+            'minecraft-server.jar',
+        ])));
+        $ordered = [];
+        foreach ($preferred as $name) {
+            if (isset($jars[$name])) {
+                $ordered[$name] = $jars[$name];
+            }
+        }
+        foreach ($jars as $name => $item) {
+            if (!isset($ordered[$name])) {
+                $ordered[$name] = $item;
+            }
+        }
+
+        foreach ($ordered as $name => $item) {
+            $version = $this->readMinecraftJarVersion($server, $name, $item);
+            if ($version !== null) {
+                return $version;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * @param array<string, mixed> $item
+     */
+    protected function readMinecraftJarVersion(Server $server, string $name, array $item): ?string
+    {
+        $signature = (string) ($item['modified'] ?? '') . '|' . (string) ($item['size'] ?? '');
+        $key = 'software-update:minecraft-jar:' . (int) $server->id . ':' . md5($name);
+        $cached = Cache::get($key);
+        if (is_array($cached) && ($cached['signature'] ?? null) === $signature) {
+            return is_string($cached['version'] ?? null) && $cached['version'] !== ''
+                ? $cached['version']
+                : null;
+        }
+
+        $temporary = tempnam(sys_get_temp_dir(), 'hydro-mc-jar-');
+        if ($temporary === false) {
+            return null;
+        }
+
+        try {
+            $this->repository($server)->setServer($server)->downloadFile($name, $temporary, 134217728);
+            $version = $this->parseMinecraftJarVersion($temporary);
+            Cache::put($key, ['signature' => $signature, 'version' => $version], 3600);
+
+            return $version;
+        } catch (\Throwable) {
+            return null;
+        } finally {
+            @unlink($temporary);
+        }
+    }
+
+    public function parseMinecraftJarVersion(string $path): ?string
+    {
+        if (!class_exists(\ZipArchive::class)) {
+            return null;
+        }
+
+        $zip = new \ZipArchive();
+        if ($zip->open($path) !== true) {
+            return null;
+        }
+
+        try {
+            $contents = $zip->getFromName('version.json');
+            if (!is_string($contents)) {
+                return null;
+            }
+            $data = json_decode($contents, true);
+            $id = is_array($data) ? ($data['id'] ?? null) : null;
+
+            return is_string($id) && trim($id) !== '' ? trim($id) : null;
+        } finally {
+            $zip->close();
+        }
     }
 
     /**

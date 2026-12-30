@@ -4953,6 +4953,7 @@
                     "backup_description": "Creating a backup before updating is recommended.",
                     "check_button": "Check for updates",
                     "check_failed": "Could not check for updates right now. You can still reinstall the egg to update.",
+                    "unknown_status": "Could not check automatically",
                     "check_rate_limited": "You are checking for updates too often. Try again in :seconds seconds.",
                     "check_rate_limited_toast": "You are checking for updates too fast. Wait {seconds} seconds.",
                     "checking": "Checking...",
