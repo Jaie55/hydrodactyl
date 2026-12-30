@@ -365,6 +365,10 @@ class SoftwareSourceResolver
         if (!preg_match('#^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$#', $repo)) {
             return null;
         }
+        $segments = explode('/', $repo, 2);
+        if (in_array($segments[0], ['.', '..'], true) || in_array($segments[1], ['.', '..'], true)) {
+            return null;
+        }
 
         return $repo;
     }

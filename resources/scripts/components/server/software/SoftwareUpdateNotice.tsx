@@ -151,6 +151,7 @@ const SoftwareUpdateNotice = ({
         try {
             const response = await updateSoftware(uuid, { should_backup: shouldBackup });
             setConfirmOpen(false);
+            setShouldBackup(false);
             toast.success(response.message || t('ui.server.software.update.operation_queued'));
             onUpdateStarted(response.operation_id);
         } catch (error) {
@@ -162,7 +163,7 @@ const SoftwareUpdateNotice = ({
     };
 
     const handleChannelConfirm = async () => {
-        if (!channelTarget) return;
+        if (channelTarget === null) return;
         setChannelSubmitting(true);
         try {
             const response = await changeSoftwareChannel(uuid, channelTarget, {
@@ -264,7 +265,7 @@ const SoftwareUpdateNotice = ({
                                         ? t('ui.server.software.update.checking')
                                         : t('ui.server.software.update.check_button')}
                                 </Button>
-                                {!upToDate && !status.dismissed && (
+                                {updateAvailable && !status.dismissed && (
                                     <Button
                                         variant='destructive'
                                         className='w-full sm:w-56 gap-2'
@@ -363,9 +364,9 @@ const SoftwareUpdateNotice = ({
                 />
             )}
 
-            {channel && channelTarget && (
+            {channel && channelTarget !== null && (
                 <SoftwareChannelModal
-                    visible={!!channelTarget}
+                    visible={channelTarget !== null}
                     submitting={channelSubmitting}
                     currentEggName={currentEggName}
                     currentLabel={channelCurrentLabel}

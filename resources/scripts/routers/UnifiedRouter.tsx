@@ -102,7 +102,7 @@ const UnifiedRouter = () => {
         isServerRoute &&
         canSoftware &&
         !!softwareUpdateStatus?.can_update &&
-        softwareUpdateStatus.update_available !== false &&
+        softwareUpdateStatus.update_available === true &&
         !softwareUpdateStatus.dismissed;
 
     // The plugin/mod installer is only relevant for Minecraft servers whose egg

@@ -14,7 +14,7 @@ class ChangeSoftwareChannelRequest extends ClientApiRequest
     public function rules(): array
     {
         return [
-            'channel' => ['required', 'string', 'max:64'],
+            'channel' => ['present', 'nullable', 'string', 'max:255'],
             'should_backup' => ['sometimes', 'boolean'],
         ];
     }

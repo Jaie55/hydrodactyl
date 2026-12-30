@@ -30,6 +30,8 @@ class SoftwareChannelResolverTest extends TestCase
         $this->assertNull($vanilla['current']);
         $this->assertSame('1.21.4', $vanilla['current_value']);
         $this->assertSame('snapshot', $resolver->option($vanilla, 'snapshot')['value']);
+        $this->assertNotNull($resolver->option(['options' => [['value' => '', 'label' => 'stable']]], ''));
+        $this->assertNull($resolver->option($vanilla, 'not-a-channel'));
 
         $this->assertNull($resolver->resolve([
             'provider' => 'papermc',

@@ -236,6 +236,34 @@ class SoftwareProvidersTest extends TestCase
         $this->assertTrue($result['can_update']);
     }
 
+    public function testSteamProviderKeepsInstalledBuildWhenFallbackRequestFails(): void
+    {
+        Http::fake([
+            'https://api.steamcmd.net/v1/info/380870' => Http::response(['data' => []]),
+            'https://api.steampowered.com/ISteamApps/UpToDateCheck/v1/*' => Http::response('', 500),
+        ]);
+
+        $detector = Mockery::mock(SoftwareInstalledVersionDetector::class);
+        $detector->shouldReceive('detectSteamBuild')->once()->andReturn('10105838');
+
+        $result = (new SteamProvider())->check(
+            new Egg(),
+            new Server(),
+            [
+                'provider' => 'steam',
+                'label' => 'Project Zomboid',
+                'app_id' => 380870,
+                'variables' => ['version' => null, 'build' => null, 'build_type' => null, 'app_id' => 'SRCDS_APPID'],
+            ],
+            ['SRCDS_APPID' => '380870'],
+            $detector,
+        );
+
+        $this->assertSame('10105838', $result['installed_version']);
+        $this->assertNull($result['update_available']);
+        $this->assertSame(__('ui.server.software.update.steam_check_unavailable'), $result['message']);
+    }
+
     public function testSteamProviderUsesSteamCmdBranchesAndBuildsChannelOptions(): void
     {
         Http::fake([

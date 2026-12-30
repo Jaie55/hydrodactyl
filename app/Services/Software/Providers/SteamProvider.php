@@ -129,10 +129,24 @@ class SteamProvider extends AbstractSoftwareProvider
     protected function fallbackUpToDateCheck(array $source, string $build, ?array $channel): array
     {
         $appId = (int) $source['app_id'];
-        $payload = $this->getJson(
-            'https://api.steampowered.com/ISteamApps/UpToDateCheck/v1/?appid=' . $appId . '&version=' . rawurlencode($build),
-            300,
-        );
+        try {
+            $payload = $this->getJson(
+                'https://api.steampowered.com/ISteamApps/UpToDateCheck/v1/?appid=' . $appId . '&version=' . rawurlencode($build),
+                300,
+            );
+        } catch (\Throwable) {
+            return $this->result($source, [
+                'installed_version' => $build,
+                'installed_build' => null,
+                'latest_version' => null,
+                'latest_build' => null,
+                'update_available' => null,
+                'can_update' => true,
+                'message' => __('ui.server.software.update.steam_check_unavailable'),
+                'variables' => [],
+                'channel' => $channel,
+            ]);
+        }
         $response = is_array($payload['response'] ?? null) ? $payload['response'] : [];
         $upToDate = $response['up_to_date'] ?? null;
         if (!is_bool($upToDate)) {
@@ -218,7 +232,11 @@ class SteamProvider extends AbstractSoftwareProvider
         $normalizedRaw = $rawBranch === '' || strcasecmp($rawBranch, 'public') === 0 ? '' : $rawBranch;
 
         foreach ($branches as $key => $info) {
-            if (!is_scalar($info['buildid'] ?? null)) {
+            $key = (string) $key;
+            if (!is_array($info) || !is_scalar($info['buildid'] ?? null)) {
+                continue;
+            }
+            if (!preg_match('/^[A-Za-z0-9_.-]+$/', $key)) {
                 continue;
             }
             if (!empty($info['pwdrequired']) || !empty($info['private'])) {
