@@ -546,7 +546,7 @@ class SoftwareProvidersTest extends TestCase
         );
 
         $this->assertSame('1.8.0', $result['installed_version']);
-        $this->assertSame('v1.9.0', $result['latest_version']);
+        $this->assertSame('1.9.0', $result['latest_version']);
         $this->assertTrue($result['update_available']);
     }
 
@@ -578,8 +578,9 @@ class SoftwareProvidersTest extends TestCase
             Mockery::mock(SoftwareInstalledVersionDetector::class),
         );
 
-        $this->assertSame('v2.5.0', $result['latest_version']);
+        $this->assertSame('2.5.0', $result['latest_version']);
         $this->assertTrue($result['update_available']);
+        $this->assertSame(['VERSION' => 'v2.5.0'], $result['variables']);
     }
 
     public function testGithubProviderFallsBackToDetectedFileVersion(): void

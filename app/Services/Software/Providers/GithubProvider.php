@@ -24,9 +24,10 @@ class GithubProvider extends AbstractSoftwareProvider
             ]);
         }
 
-        $latestVersion = $this->latestRelease($repo);
+        $latestTag = $this->latestRelease($repo);
+        $latestVersion = $this->normalizeVersion($latestTag);
         if (($source['update_strategy'] ?? 'reinstall') === 'image') {
-            return $this->checkImageRelease($egg, $server, $source, $variables, $latestVersion);
+            return $this->checkImageRelease($egg, $server, $source, $variables, $latestTag);
         }
 
         $versionVariable = $source['variables']['version'] ?? null;
@@ -36,24 +37,22 @@ class GithubProvider extends AbstractSoftwareProvider
         if ($installedVersion === null) {
             $installedVersion = $detector->detectGithubVersion($server, $this->fresh);
         }
+        $installedVersion = $this->normalizeVersion($installedVersion);
 
         $updateAvailable = null;
         if ($installedVersion !== null && $latestVersion !== null) {
-            $installedClean = ltrim($installedVersion, 'vV');
-            $latestClean = ltrim($latestVersion, 'vV');
-
-            if ($installedClean === $latestClean) {
+            if ($installedVersion === $latestVersion) {
                 $updateAvailable = false;
-            } elseif (preg_match('/^\d+(\.\d+)+/', $installedClean) && preg_match('/^\d+(\.\d+)+/', $latestClean)) {
-                $updateAvailable = version_compare($installedClean, $latestClean) < 0;
+            } elseif (preg_match('/^\d+(\.\d+)+/', $installedVersion) && preg_match('/^\d+(\.\d+)+/', $latestVersion)) {
+                $updateAvailable = version_compare($installedVersion, $latestVersion) < 0;
             } else {
                 $updateAvailable = true;
             }
         }
 
         $overrides = [];
-        if ($versionVariable && $latestVersion !== null) {
-            $overrides[$versionVariable] = $latestVersion;
+        if ($versionVariable && $latestTag !== null) {
+            $overrides[$versionVariable] = $latestTag;
         }
 
         return $this->result($source, [
