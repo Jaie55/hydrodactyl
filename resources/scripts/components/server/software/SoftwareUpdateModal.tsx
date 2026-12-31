@@ -1,8 +1,8 @@
 import { TriangleExclamation } from '@gravity-ui/icons';
 import type { SoftwareUpdateStatus } from '@/api/server/softwareUpdate';
-import { Checkbox } from '@/components/elements/CheckboxNew';
 import Modal from '@/components/elements/Modal';
 import Spinner from '@/components/elements/Spinner';
+import { Switch } from '@/components/elements/SwitchV2';
 import { Button } from '@/components/ui/button';
 import { useTranslation } from '@/i18n/I18nProvider';
 import { ServerContext } from '@/state/server';
@@ -71,27 +71,29 @@ const SoftwareUpdateModal = ({
                 </div>
 
                 {canBackup && (
-                    <div className='p-4 bg-mocha-400/60 border border-mocha-300/60 rounded-lg'>
-                        <h3 className='text-lg font-semibold text-cream-100 mb-4'>
+                    <div className='space-y-4'>
+                        <h3 className='text-lg font-semibold text-cream-100'>
                             {t('ui.server.software.review.safety_options')}
                         </h3>
-                        <div className='flex items-center justify-between gap-4 py-3 px-3 bg-mocha-600/70 rounded-lg'>
-                            <div className='min-w-0'>
+                        <div className='flex items-center justify-between p-4 bg-mocha-400/60 border border-mocha-300/60 rounded-lg hover:border-brand-400/60 transition-colors'>
+                            <div className='flex-1 min-w-0 pr-4'>
                                 <label
                                     htmlFor='software-update-backup'
-                                    className='text-sm font-medium text-cream-100 cursor-pointer'
+                                    className='text-sm font-medium text-cream-100 block mb-1 cursor-pointer'
                                 >
                                     {t('ui.server.software.update.create_backup')}
                                 </label>
-                                <p className='mt-1 text-xs text-cream-400/70'>
+                                <p className='text-xs leading-relaxed text-cream-400/70'>
                                     {t('ui.server.software.update.backup_description')}
                                 </p>
                             </div>
-                            <Checkbox
-                                id='software-update-backup'
-                                checked={shouldBackup}
-                                onCheckedChange={(value) => onBackupChange(value === true)}
-                            />
+                            <div className='flex-shrink-0'>
+                                <Switch
+                                    id='software-update-backup'
+                                    checked={shouldBackup}
+                                    onCheckedChange={onBackupChange}
+                                />
+                            </div>
                         </div>
                     </div>
                 )}

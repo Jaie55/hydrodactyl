@@ -294,6 +294,8 @@ class SoftwareInstalledVersionDetector
             'composer.json',
             'VERSION',
             'version.txt',
+            'ServerPlugins/TShockAPI.deps.json',
+            'TShockAPI.deps.json',
         ] as $path) {
             $contents = $this->readFile($server, $path, 65536);
             if ($contents === null) {
@@ -346,6 +348,25 @@ class SoftwareInstalledVersionDetector
             $version = is_array($data) ? ($data['version'] ?? null) : null;
 
             return is_string($version) && trim($version) !== '' ? trim($version) : null;
+        }
+
+        if ($filename === 'tshockapi.deps.json') {
+            $data = json_decode($contents, true);
+            $targets = is_array($data) && is_array($data['targets'] ?? null) ? $data['targets'] : [];
+            foreach ($targets as $target) {
+                if (!is_array($target)) {
+                    continue;
+                }
+                foreach (array_keys($target) as $package) {
+                    if (preg_match('#^TShockAPI/([^/]+)$#i', (string) $package, $matches)) {
+                        $version = trim($matches[1]);
+
+                        return $version !== '' ? $version : null;
+                    }
+                }
+            }
+
+            return null;
         }
 
         if ($filename === 'version' || $filename === 'version.txt') {

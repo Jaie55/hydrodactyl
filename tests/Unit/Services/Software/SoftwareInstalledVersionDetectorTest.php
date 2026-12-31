@@ -62,6 +62,16 @@ class SoftwareInstalledVersionDetectorTest extends TestCase
             '{"name":"demo","version":"1.2.3"}'
         ));
         $this->assertSame('2.0.0', $this->detector->parseGithubVersionFile('VERSION', "2.0.0\n"));
+        $this->assertSame('6.2.1', $this->detector->parseGithubVersionFile(
+            'ServerPlugins/TShockAPI.deps.json',
+            json_encode([
+                'targets' => [
+                    '.NETCoreApp,Version=v9.0' => [
+                        'TShockAPI/6.2.1' => ['runtime' => ['TShockAPI.dll' => []]],
+                    ],
+                ],
+            ])
+        ));
         $this->assertNull($this->detector->parseGithubVersionFile('log.txt', 'random log'));
     }
 
