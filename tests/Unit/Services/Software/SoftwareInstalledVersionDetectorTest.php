@@ -229,6 +229,29 @@ class SoftwareInstalledVersionDetectorTest extends TestCase
         $this->assertSame('26.4.1', $cached['version']);
     }
 
+    public function testDetectsPaperBuildFromJarMetadata(): void
+    {
+        $path = tempnam(sys_get_temp_dir(), 'hydro-paper-jar-');
+        $this->assertNotFalse($path);
+
+        $zip = new \ZipArchive();
+        $this->assertTrue($zip->open($path, \ZipArchive::CREATE | \ZipArchive::OVERWRITE));
+        $zip->addFromString('version.json', json_encode(['id' => '26.4.1']));
+        $zip->addFromString(
+            'META-INF/libraries/io/papermc/paper/paper-api/26.4.1.build.94-beta/paper-api-26.4.1.build.94-beta.jar',
+            '',
+        );
+        $zip->close();
+
+        try {
+            $metadata = $this->detector->parseMinecraftJarMetadata($path);
+            $this->assertSame('26.4.1', $metadata['version']);
+            $this->assertSame('94', $metadata['build']);
+        } finally {
+            @unlink($path);
+        }
+    }
+
     public function testParsesServerLogsForPaperFabricAndForge(): void
     {
         $paper = $this->detector->parseServerLog(

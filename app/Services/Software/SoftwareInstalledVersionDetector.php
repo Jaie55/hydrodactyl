@@ -41,8 +41,13 @@ class SoftwareInstalledVersionDetector
         $build = $markers['build'];
 
         $provider = (string) ($source['provider'] ?? '');
-        if ($version === null && in_array($provider, ['vanilla', 'fabric', 'quilt', 'papermc', 'purpur'], true)) {
-            $version = $this->detectMinecraftVersionFromFiles($server, $variables);
+        if (
+            in_array($provider, ['vanilla', 'fabric', 'quilt', 'papermc', 'purpur'], true)
+            && ($version === null || ($build === null && in_array($provider, ['papermc', 'purpur'], true)))
+        ) {
+            $fileMetadata = $this->detectMinecraftFileMetadata($server, $variables);
+            $version ??= $fileMetadata['version'];
+            $build ??= $fileMetadata['build'];
         }
 
         $version ??= $versionVar ? $this->concrete($variables[$versionVar] ?? null) : null;
@@ -60,14 +65,15 @@ class SoftwareInstalledVersionDetector
     }
 
     /**
-     * Detect the installed Minecraft version when the egg variable only stores
-     * a channel alias such as "latest" or "snapshot". Fabric/Quilt keep the
-     * game jar under versions/<version>/; Vanilla ships server.jar whose
-     * version.json identifies the exact release or snapshot.
+     * Detect the installed Minecraft version/build from local layouts and JAR
+     * metadata. Fabric/Quilt keep the game jar under versions/<version>/;
+     * PaperMC and Vanilla ship jars whose metadata identifies the build.
      *
      * @param array<string, string> $variables
+     *
+     * @return array{version: string|null, build: string|null}
      */
-    public function detectMinecraftVersionFromFiles(Server $server, array $variables): ?string
+    public function detectMinecraftFileMetadata(Server $server, array $variables): array
     {
         try {
             $versions = $this->repository($server)->setServer($server)->getDirectory('versions');
@@ -87,24 +93,34 @@ class SoftwareInstalledVersionDetector
             if ($candidates !== []) {
                 sort($candidates, SORT_NATURAL);
 
-                return end($candidates) ?: null;
+                return ['version' => end($candidates) ?: null, 'build' => null];
             }
         } catch (\Throwable) {
             // Fabric/Quilt layouts are optional; fall back to inspecting jars.
         }
 
-        return $this->detectMinecraftJarVersion($server, $variables);
+        return $this->detectMinecraftJarMetadata($server, $variables);
     }
 
     /**
      * @param array<string, string> $variables
      */
-    public function detectMinecraftJarVersion(Server $server, array $variables): ?string
+    public function detectMinecraftVersionFromFiles(Server $server, array $variables): ?string
+    {
+        return $this->detectMinecraftFileMetadata($server, $variables)['version'];
+    }
+
+    /**
+     * @param array<string, string> $variables
+     *
+     * @return array{version: string|null, build: string|null}
+     */
+    public function detectMinecraftJarMetadata(Server $server, array $variables): array
     {
         try {
             $items = $this->repository($server)->setServer($server)->getDirectory('/');
         } catch (\Throwable) {
-            return null;
+            return ['version' => null, 'build' => null];
         }
 
         $jars = [];
@@ -120,7 +136,7 @@ class SoftwareInstalledVersionDetector
             $jars[$name] = $item;
         }
         if ($jars === []) {
-            return null;
+            return ['version' => null, 'build' => null];
         }
 
         $configured = trim((string) ($variables['SERVER_JARFILE'] ?? $variables['SERVER_JAR'] ?? ''));
@@ -142,70 +158,112 @@ class SoftwareInstalledVersionDetector
         }
 
         foreach ($ordered as $name => $item) {
-            $version = $this->readMinecraftJarVersion($server, $name, $item);
-            if ($version !== null) {
-                return $version;
+            $metadata = $this->readMinecraftJarMetadata($server, $name, $item);
+            if ($metadata['version'] !== null || $metadata['build'] !== null) {
+                return $metadata;
             }
         }
 
-        return null;
+        return ['version' => null, 'build' => null];
+    }
+
+    /**
+     * @param array<string, string> $variables
+     */
+    public function detectMinecraftJarVersion(Server $server, array $variables): ?string
+    {
+        return $this->detectMinecraftJarMetadata($server, $variables)['version'];
     }
 
     /**
      * @param array<string, mixed> $item
+     *
+     * @return array{version: string|null, build: string|null}
      */
-    protected function readMinecraftJarVersion(Server $server, string $name, array $item): ?string
+    protected function readMinecraftJarMetadata(Server $server, string $name, array $item): array
     {
         $signature = (string) ($item['modified'] ?? '') . '|' . (string) ($item['size'] ?? '');
-        $key = 'software-update:minecraft-jar:' . (int) $server->id . ':' . md5($name);
+        $key = 'software-update:minecraft-jar:v2:' . (int) $server->id . ':' . md5($name);
         $cached = Cache::get($key);
         if (is_array($cached) && ($cached['signature'] ?? null) === $signature) {
-            return is_string($cached['version'] ?? null) && $cached['version'] !== ''
-                ? $cached['version']
-                : null;
+            return [
+                'version' => is_string($cached['version'] ?? null) && $cached['version'] !== ''
+                    ? $cached['version']
+                    : null,
+                'build' => is_string($cached['build'] ?? null) && $cached['build'] !== ''
+                    ? $cached['build']
+                    : null,
+            ];
         }
 
         $temporary = tempnam(sys_get_temp_dir(), 'hydro-mc-jar-');
         if ($temporary === false) {
-            return null;
+            return ['version' => null, 'build' => null];
         }
 
         try {
             $this->repository($server)->setServer($server)->downloadFile($name, $temporary, 134217728);
-            $version = $this->parseMinecraftJarVersion($temporary);
-            Cache::put($key, ['signature' => $signature, 'version' => $version], 3600);
+            $metadata = $this->parseMinecraftJarMetadata($temporary);
+            Cache::put($key, [
+                'signature' => $signature,
+                'version' => $metadata['version'],
+                'build' => $metadata['build'],
+            ], 3600);
 
-            return $version;
+            return $metadata;
         } catch (\Throwable) {
-            return null;
+            return ['version' => null, 'build' => null];
         } finally {
             @unlink($temporary);
         }
     }
 
-    public function parseMinecraftJarVersion(string $path): ?string
+    /**
+     * @return array{version: string|null, build: string|null}
+     */
+    public function parseMinecraftJarMetadata(string $path): array
     {
         if (!class_exists(\ZipArchive::class)) {
-            return null;
+            return ['version' => null, 'build' => null];
         }
 
         $zip = new \ZipArchive();
         if ($zip->open($path) !== true) {
-            return null;
+            return ['version' => null, 'build' => null];
         }
 
         try {
+            $version = null;
             $contents = $zip->getFromName('version.json');
-            if (!is_string($contents)) {
-                return null;
+            if (is_string($contents)) {
+                $data = json_decode($contents, true);
+                $id = is_array($data) ? ($data['id'] ?? null) : null;
+                if (is_string($id) && trim($id) !== '') {
+                    $version = trim($id);
+                }
             }
-            $data = json_decode($contents, true);
-            $id = is_array($data) ? ($data['id'] ?? null) : null;
 
-            return is_string($id) && trim($id) !== '' ? trim($id) : null;
+            $build = null;
+            for ($i = 0; $i < $zip->numFiles; $i++) {
+                $name = $zip->getNameIndex($i);
+                if (!is_string($name) || !str_starts_with($name, 'META-INF/libraries/io/papermc/')) {
+                    continue;
+                }
+                if (preg_match('#/[^/]+\.build\.(\d+)(?:-[^/]+)?/#i', $name, $matches)) {
+                    $build = $matches[1];
+                    break;
+                }
+            }
+
+            return ['version' => $version, 'build' => $build];
         } finally {
             $zip->close();
         }
+    }
+
+    public function parseMinecraftJarVersion(string $path): ?string
+    {
+        return $this->parseMinecraftJarMetadata($path)['version'];
     }
 
     /**
