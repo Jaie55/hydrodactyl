@@ -677,6 +677,7 @@ class SoftwareProvidersTest extends TestCase
             $detector,
         );
         $this->assertSame('experimental', $pinnedExperimental['channel']['current'] ?? null);
+        $this->assertSame('2.1.30', $pinnedExperimental['latest_version']);
     }
 
     public function testAltvProviderComparesInstalledUpdateFile(): void

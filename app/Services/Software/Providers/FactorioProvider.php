@@ -17,12 +17,12 @@ class FactorioProvider extends AbstractSoftwareProvider
         SoftwareInstalledVersionDetector $detector,
     ): array {
         $versionVariable = $source['variables']['version'] ?? null;
-        $selected = $versionVariable
-            ? strtolower(trim((string) ($variables[$versionVariable] ?? 'latest')))
-            : 'latest';
-        $channel = $selected === 'experimental' ? 'experimental' : 'stable';
-
         $releases = $this->getJson('https://factorio.com/api/latest-releases', 1800);
+        $rawVersion = $versionVariable ? trim((string) ($variables[$versionVariable] ?? '')) : '';
+        $inferredChannel = $this->inferChannel($rawVersion, $releases);
+        $resolvedChannel = (new SoftwareChannelResolver())->resolve($source, $variables, $inferredChannel);
+        $channel = ($resolvedChannel['current'] ?? null) === 'experimental' ? 'experimental' : 'stable';
+
         $latestVersion = $releases[$channel]['headless'] ?? null;
         $latestVersion = is_scalar($latestVersion) ? trim((string) $latestVersion) : null;
         if ($latestVersion === '') {
@@ -43,10 +43,6 @@ class FactorioProvider extends AbstractSoftwareProvider
         if ($versionVariable && $latestVersion !== null) {
             $overrides[$versionVariable] = $channel === 'experimental' ? 'experimental' : 'latest';
         }
-
-        $rawVersion = $versionVariable ? trim((string) ($variables[$versionVariable] ?? '')) : '';
-        $inferredChannel = $this->inferChannel($rawVersion, $releases);
-        $resolvedChannel = (new SoftwareChannelResolver())->resolve($source, $variables, $inferredChannel);
 
         return $this->result($source, [
             'installed_version' => $installedVersion,
