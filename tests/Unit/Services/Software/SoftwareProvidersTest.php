@@ -525,6 +525,7 @@ class SoftwareProvidersTest extends TestCase
             'https://api.github.com/repos/acme/tool/tags?per_page=30' => Http::response([
                 ['name' => 'v2.0.0-rc.1'],
                 ['name' => 'v2.0.0-beta.2'],
+                ['name' => 'v2.0.0;rm -rf /'],
                 ['name' => 'v1.9.0'],
             ]),
         ]);

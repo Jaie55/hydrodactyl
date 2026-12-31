@@ -225,7 +225,7 @@ class GithubProvider extends AbstractSoftwareProvider
             $release = $this->getJson('https://api.github.com/repos/' . $repo . '/releases/latest', 1800);
             if (is_array($release) && empty($release['draft']) && empty($release['prerelease'])) {
                 $tag = $release['tag_name'] ?? $release['name'] ?? null;
-                if (is_string($tag) && $tag !== '' && !$this->isPrereleaseVersion($tag)) {
+                if ($this->isUsableReleaseTag($tag)) {
                     return $tag;
                 }
             }
@@ -240,7 +240,7 @@ class GithubProvider extends AbstractSoftwareProvider
                     continue;
                 }
                 $tag = $release['tag_name'] ?? $release['name'] ?? null;
-                if (is_string($tag) && $tag !== '' && !$this->isPrereleaseVersion($tag)) {
+                if ($this->isUsableReleaseTag($tag)) {
                     return $tag;
                 }
             }
@@ -252,7 +252,7 @@ class GithubProvider extends AbstractSoftwareProvider
             $tags = $this->getJson('https://api.github.com/repos/' . $repo . '/tags?per_page=30', 1800);
             foreach ($tags as $tag) {
                 $name = is_array($tag) ? ($tag['name'] ?? null) : (is_string($tag) ? $tag : null);
-                if (is_string($name) && $name !== '' && !$this->isPrereleaseVersion($name)) {
+                if ($this->isUsableReleaseTag($name)) {
                     return $name;
                 }
             }
@@ -261,6 +261,16 @@ class GithubProvider extends AbstractSoftwareProvider
         }
 
         return null;
+    }
+
+    /**
+     * @param mixed $tag
+     */
+    protected function isUsableReleaseTag($tag): bool
+    {
+        return is_string($tag)
+            && preg_match('#^[A-Za-z0-9._+/@:-]{1,128}$#', $tag) === 1
+            && !$this->isPrereleaseVersion($tag);
     }
 
     protected function isPrereleaseVersion(string $version): bool

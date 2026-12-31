@@ -234,17 +234,22 @@ class SoftwareInstalledVersionDetector
 
         try {
             $version = null;
-            $contents = $zip->getFromName('version.json');
-            if (is_string($contents)) {
-                $data = json_decode($contents, true);
-                $id = is_array($data) ? ($data['id'] ?? null) : null;
-                if (is_string($id) && trim($id) !== '') {
-                    $version = trim($id);
+            $versionEntry = $zip->statName('version.json');
+            $versionSize = is_array($versionEntry) ? (int) ($versionEntry['size'] ?? 0) : 0;
+            if ($versionSize >= 0 && $versionSize <= 65536) {
+                $contents = $zip->getFromName('version.json');
+                if (is_string($contents)) {
+                    $data = json_decode($contents, true);
+                    $id = is_array($data) ? ($data['id'] ?? null) : null;
+                    if (is_string($id) && trim($id) !== '') {
+                        $version = trim($id);
+                    }
                 }
             }
 
             $build = null;
-            for ($i = 0; $i < $zip->numFiles; $i++) {
+            $entryLimit = min($zip->numFiles, 50000);
+            for ($i = 0; $i < $entryLimit; $i++) {
                 $name = $zip->getNameIndex($i);
                 if (!is_string($name) || !str_starts_with($name, 'META-INF/libraries/io/papermc/')) {
                     continue;
