@@ -76,7 +76,7 @@ const NodeOverviewContainer = () => {
           ? t('ui.admin.nodes.daemon_unreachable')
           : !status.version
             ? t('ui.admin.nodes.daemon_unknown')
-            : `v${status.version} (${
+            : `v${status.version.replace(/^v+/i, '')} (${
                   status.up_to_date === true
                       ? t('ui.admin.nodes.daemon_up_to_date')
                       : status.up_to_date === false
