@@ -8,7 +8,6 @@
         "target": "ES2015",
         "paths": {
             "@/*": ["./resources/scripts/*"],
-            "@hugeicons/core-free-icons": ["./node_modules/@hugeicons/core-free-icons/dist/types/index.d.ts"],
             "@lang/*": ["./resources/lang/*"],
             "@definitions/*": ["./resources/scripts/api/definitions/*"],
             "@feature/*": ["./resources/scripts/components/server/features/*"]
